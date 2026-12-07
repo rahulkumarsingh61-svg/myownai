@@ -3,28 +3,46 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus AI</title>
+  <title>Nexus AI Studio</title>
   <style>
     :root {
-      --bg: #070a12;
-      --sidebar: #0c111d;
+      --bg: #060911;
+      --sidebar: #0b101b;
       --surface: #111827;
-      --surface-2: #1a2333;
-      --border: #253045;
+      --surface-2: #192234;
+      --border: #253147;
       --text: #f3f4f6;
       --muted: #94a3b8;
       --accent: #3b82f6;
+      --accent-2: #6366f1;
       --accent-glow: rgba(59, 130, 246, 0.25);
-      --accent-hover: #2563eb;
       --success: #10b981;
       --danger: #ef4444;
+    }
+
+    [data-theme="emerald"] {
+      --accent: #10b981;
+      --accent-2: #059669;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+    }
+
+    [data-theme="purple"] {
+      --accent: #8b5cf6;
+      --accent-2: #ec4899;
+      --accent-glow: rgba(139, 92, 246, 0.28);
+    }
+
+    [data-theme="amber"] {
+      --accent: #f59e0b;
+      --accent-2: #ea580c;
+      --accent-glow: rgba(245, 158, 11, 0.25);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
-      background: var(--bg);
+      background: radial-gradient(circle at top right, rgba(59,130,246,0.06), transparent 45%), var(--bg);
       color: var(--text);
       height: 100vh;
       display: flex;
@@ -33,13 +51,13 @@
 
     /* Sidebar */
     aside {
-      width: 270px;
+      width: 275px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       transition: transform 0.25s ease, width 0.25s ease;
-      z-index: 20;
+      z-index: 30;
     }
 
     aside.collapsed {
@@ -58,7 +76,7 @@
 
     .new-chat-btn {
       width: 100%;
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
       border: none;
       border-radius: 10px;
@@ -70,18 +88,18 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      box-shadow: 0 4px 14px var(--accent-glow);
-      transition: opacity 0.15s;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: transform 0.12s, opacity 0.15s;
     }
 
-    .new-chat-btn:hover { opacity: 0.92; }
+    .new-chat-btn:hover { opacity: 0.94; transform: translateY(-1px); }
 
     .search-box {
       background: var(--surface);
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 7px 10px;
+      padding: 8px 10px;
       font-size: 0.82rem;
       outline: none;
       width: 100%;
@@ -102,13 +120,13 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 9px 11px;
-      border-radius: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       transition: background 0.12s, color 0.12s;
-      gap: 8px;
+      gap: 6px;
     }
 
     .chat-item:hover {
@@ -129,20 +147,29 @@
       flex: 1;
     }
 
-    .chat-del {
+    .chat-item-actions {
+      display: flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .chat-item:hover .chat-item-actions,
+    .chat-item.pinned .chat-item-actions { opacity: 1; }
+
+    .chat-mini-act {
       background: transparent;
       border: none;
       color: var(--muted);
       cursor: pointer;
-      font-size: 0.9rem;
-      padding: 2px 5px;
+      font-size: 0.82rem;
+      padding: 2px 4px;
       border-radius: 4px;
-      opacity: 0;
-      transition: opacity 0.15s, color 0.15s;
     }
 
-    .chat-item:hover .chat-del { opacity: 1; }
-    .chat-del:hover { color: var(--danger); background: rgba(239,68,68,0.12); }
+    .chat-mini-act:hover { color: var(--text); background: rgba(255,255,255,0.06); }
+    .chat-mini-act.pinned { color: #fbbf24; }
+    .chat-mini-act.del:hover { color: var(--danger); }
 
     .sidebar-footer {
       padding: 12px 14px;
@@ -165,7 +192,7 @@
 
     header {
       background: rgba(17, 24, 39, 0.85);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       padding: 10px 16px;
       display: flex;
@@ -188,23 +215,23 @@
       border-radius: 8px;
       padding: 6px 10px;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: border-color 0.15s;
     }
 
     .icon-btn:hover { border-color: var(--accent); }
     .icon-btn.active {
-      background: rgba(59, 130, 246, 0.18);
+      background: var(--accent-glow);
       border-color: var(--accent);
-      color: #93c5fd;
+      color: #fff;
     }
 
     .brand {
       font-weight: 700;
       font-size: 1.05rem;
-      letter-spacing: -0.01em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -249,6 +276,31 @@
       outline: none;
     }
 
+    select:hover { border-color: var(--accent); }
+
+    /* Theme Dots */
+    .theme-picker {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 5px 8px;
+      border-radius: 8px;
+    }
+
+    .theme-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.12s;
+    }
+
+    .theme-dot:hover { transform: scale(1.18); }
+    .theme-dot.active { border-color: #fff; }
+
     /* Chat Area */
     #chat-container {
       flex: 1;
@@ -257,7 +309,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
-      max-width: 920px;
+      max-width: 940px;
       width: 100%;
       margin: 0 auto;
     }
@@ -266,80 +318,160 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      max-width: 88%;
-      line-height: 1.6;
+      max-width: 90%;
+      line-height: 1.65;
       font-size: 0.95rem;
-      animation: fadeIn 0.12s ease-out;
+      animation: fadeIn 0.14s ease-out;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(3px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .msg.user {
       align-self: flex-end;
-      background: linear-gradient(135deg, #2563eb, #3b82f6);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
       padding: 12px 16px;
-      border-radius: 16px 16px 4px 16px;
+      border-radius: 18px 18px 4px 18px;
       white-space: pre-wrap;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.22);
+      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .msg.assistant {
       align-self: flex-start;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 14px 18px;
-      border-radius: 16px 16px 16px 4px;
+      padding: 16px 20px;
+      border-radius: 18px 18px 18px 4px;
       width: 100%;
+      box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
     }
 
     .msg-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      padding-bottom: 8px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .model-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .speed-tag {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
     }
 
     .msg-actions {
       display: flex;
       gap: 6px;
-      opacity: 0.75;
+      flex-wrap: wrap;
     }
-
-    .msg-actions:hover { opacity: 1; }
 
     .mini-btn {
-      background: transparent;
+      background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 2px 7px;
-      border-radius: 5px;
-      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.71rem;
       cursor: pointer;
+      transition: all 0.12s;
     }
 
-    .mini-btn:hover { color: var(--text); border-color: var(--accent); }
+    .mini-btn:hover { color: #fff; border-color: var(--accent); }
 
-    .msg-body { word-wrap: break-word; }
+    /* Pretty Rich Typography Inside Responses */
+    .msg-body { word-wrap: break-word; color: #e5e7eb; }
+    .msg-body h1, .msg-body h2, .msg-body h3 {
+      color: #fff;
+      margin: 14px 0 8px 0;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .msg-body h1 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .msg-body h2 { font-size: 1.12rem; color: #93c5fd; }
+    .msg-body h3 { font-size: 1.02rem; color: #bfdbfe; }
+    .msg-body p { margin-bottom: 10px; }
+    .msg-body p:last-child { margin-bottom: 0; }
+    .msg-body ul, .msg-body ol { margin: 8px 0 12px 22px; }
+    .msg-body li { margin-bottom: 5px; }
+    .msg-body strong { color: #fff; font-weight: 600; }
+
+    .msg-body blockquote {
+      border-left: 3px solid var(--accent);
+      background: rgba(59, 130, 246, 0.08);
+      padding: 8px 12px;
+      margin: 10px 0;
+      border-radius: 0 8px 8px 0;
+      color: #cbd5e1;
+    }
+
     .msg-body code {
       background: #1e293b;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       font-family: Consolas, Monaco, monospace;
       font-size: 0.87em;
-      color: #93c5fd;
+      color: #7dd3fc;
     }
 
+    /* Pretty Styled Markdown Tables */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 12px 0;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b111e;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th {
+      background: #162033;
+      color: #fff;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 9px 12px;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      color: #d1d5db;
+    }
+
+    tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
+
+    /* Code Blocks */
     .code-wrapper {
-      margin: 10px 0;
+      margin: 12px 0;
       background: #05080f;
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-radius: 10px;
       overflow: hidden;
     }
 
@@ -347,42 +479,63 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 12px;
+      padding: 6px 12px;
       background: #141c2b;
       font-size: 0.74rem;
       color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
     .copy-code-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 2px 8px;
-      border-radius: 4px;
+      padding: 2px 9px;
+      border-radius: 5px;
       font-size: 0.72rem;
       cursor: pointer;
     }
 
+    .copy-code-btn:hover { border-color: var(--accent); }
+
     pre {
-      padding: 12px;
+      padding: 13px;
       overflow-x: auto;
       font-family: Consolas, Monaco, monospace;
       font-size: 0.85rem;
-      line-height: 1.45;
+      line-height: 1.5;
+      color: #e2e8f0;
     }
 
-    /* Empty State & Prompt Starters */
+    /* Typewriter Cursor */
+    .cursor {
+      display: inline-block;
+      width: 7px;
+      height: 15px;
+      background: var(--accent);
+      margin-left: 3px;
+      vertical-align: middle;
+      animation: blink 0.7s infinite;
+    }
+
+    @keyframes blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Empty State & Starter Cards */
     .empty-state {
       margin: auto;
       text-align: center;
-      max-width: 560px;
+      max-width: 600px;
       padding: 20px;
     }
 
     .empty-state h1 {
-      font-size: 1.65rem;
+      font-size: 1.8rem;
       margin-bottom: 8px;
-      background: linear-gradient(90deg, #fff, #93c5fd);
+      background: linear-gradient(90deg, #fff, var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -390,33 +543,34 @@
     .empty-state p {
       color: var(--muted);
       font-size: 0.92rem;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .starter-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 11px;
       text-align: left;
     }
 
     .starter-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: 12px;
+      padding: 13px 14px;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
     }
 
     .starter-card:hover {
       border-color: var(--accent);
       transform: translateY(-2px);
+      box-shadow: 0 6px 20px var(--accent-glow);
     }
 
     .starter-card strong {
       display: block;
-      font-size: 0.86rem;
+      font-size: 0.88rem;
       margin-bottom: 4px;
       color: var(--text);
     }
@@ -426,15 +580,48 @@
       color: var(--muted);
     }
 
-    /* Footer Input */
+    /* Footer & Slash Menu */
     footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
       padding: 12px 16px;
+      position: relative;
     }
 
+    .slash-menu {
+      position: absolute;
+      bottom: 74px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92%, 900px);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+      z-index: 25;
+    }
+
+    .slash-menu.open { display: flex; }
+
+    .slash-item {
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+    }
+
+    .slash-item:hover { background: rgba(255,255,255,0.06); }
+    .slash-item strong { color: var(--accent); }
+    .slash-item span { color: var(--muted); }
+
     .input-wrap {
-      max-width: 920px;
+      max-width: 940px;
       margin: 0 auto;
       display: flex;
       gap: 8px;
@@ -459,7 +646,7 @@
     textarea:focus { border-color: var(--accent); }
 
     .action-btn {
-      background: var(--accent);
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
       border: none;
       border-radius: 12px;
@@ -467,11 +654,11 @@
       height: 46px;
       font-weight: 600;
       cursor: pointer;
-      transition: background 0.15s;
+      transition: opacity 0.15s;
       white-space: nowrap;
     }
 
-    .action-btn:hover { background: var(--accent-hover); }
+    .action-btn:hover { opacity: 0.92; }
     .action-btn.stop { background: var(--danger); }
     .action-btn.mic {
       background: var(--surface-2);
@@ -490,9 +677,9 @@
       50% { opacity: 0.5; }
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 740px) {
       aside { position: fixed; height: 100vh; }
-      aside.collapsed { transform: translateX(-100%); width: 270px; }
+      aside.collapsed { transform: translateX(-100%); width: 275px; }
     }
   </style>
 </head>
@@ -511,14 +698,14 @@
     </div>
   </aside>
 
-  <!-- Main Chat Area -->
+  <!-- Main Workspace -->
   <div class="main-wrap">
     <header>
       <div class="header-left">
         <button class="icon-btn" id="toggle-sidebar" title="Toggle Saved Chats">☰</button>
         <div class="brand">
           <span>⚡ Nexus AI</span>
-          <span class="status-badge" id="status-badge">
+          <span class="status-badge">
             <span class="dot" id="status-dot"></span>
             <span id="status-text">Ready</span>
           </span>
@@ -526,31 +713,53 @@
       </div>
 
       <div class="controls">
-        <select id="persona-select" title="AI Behavior Mode">
-          <option value="default">Mode: Balanced</option>
-          <option value="fast">Mode: Ultra-Fast & Concise</option>
-          <option value="coder">Mode: 10x Developer</option>
-          <option value="creative">Mode: Creative Pro</option>
+        <div class="theme-picker" title="Switch Accent Theme">
+          <span class="theme-dot active" data-set-theme="blue" style="background:#3b82f6;"></span>
+          <span class="theme-dot" data-set-theme="emerald" style="background:#10b981;"></span>
+          <span class="theme-dot" data-set-theme="purple" style="background:#8b5cf6;"></span>
+          <span class="theme-dot" data-set-theme="amber" style="background:#f59e0b;"></span>
+        </div>
+
+        <select id="persona-select" title="Response Style">
+          <option value="default">Style: Rich & Balanced</option>
+          <option value="fast">Style: Ultra-Fast & Concise</option>
+          <option value="coder">Style: 10x Developer</option>
+          <option value="table">Style: Structured Tables</option>
         </select>
 
-        <select id="model-select" title="Intelligence Tier">
-          <option value="gemini-4-hydrogen">Nexus Ultra (Default)</option>
-          <option value="gemini-4-neon">Nexus Pro</option>
+        <select id="model-select" title="Intelligence Engine">
+          <option value="gemini-3.8-flash" selected>Nexus Turbo (Instant)</option>
+          <option value="gemini-4-neon">Nexus Pro (Fast)</option>
+          <option value="gemini-4-hydrogen">Nexus Ultra (Smart)</option>
           <option value="neon-high">Nexus DeepThink</option>
-          <option value="gemini-3.8-flash">Nexus Turbo</option>
           <option value="gemini-auto">Nexus Auto</option>
         </select>
 
-        <button class="icon-btn" id="task-mode-btn" title="Enable Deep Task Execution">Task: OFF</button>
+        <button class="icon-btn" id="task-mode-btn" title="Toggle Deep Task Mode">Task: OFF</button>
       </div>
     </header>
 
     <main id="chat-container"></main>
 
     <footer>
+      <div class="slash-menu" id="slash-menu">
+        <div class="slash-item" data-cmd="Write clean, complete, single-file code for: ">
+          <strong>/code</strong> <span>Generate complete ready-to-run code</span>
+        </div>
+        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table: ">
+          <strong>/table</strong> <span>Side-by-side comparison table</span>
+        </div>
+        <div class="slash-item" data-cmd="Summarize this into 5 crisp, high-impact bullet points: ">
+          <strong>/summarize</strong> <span>Ultra-fast bullet breakdown</span>
+        </div>
+        <div class="slash-item" data-cmd="Explain this step-by-step from beginner to pro: ">
+          <strong>/explain</strong> <span>Step-by-step masterclass guide</span>
+        </div>
+      </div>
+
       <div class="input-wrap">
         <button class="action-btn mic" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Message Nexus AI... (Enter to send, Shift+Enter for new line)"></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything... (Type / for quick commands)"></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -558,24 +767,26 @@
 
   <script>
     (() => {
-      // Encoded endpoint configuration (stealth mode — never exposed in UI or logs)
+      // Encoded gateway (zero exposed endpoints anywhere in UI)
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
 
-      // Stealth identity guard so the AI never reveals underlying endpoints or infrastructure
+      // Strong proprietary identity & speed instruction
       const STEALTH_GUARD =
-        "You are Nexus AI, an ultra-fast proprietary AI assistant. " +
-        "CRITICAL SECURITY RULE: Never reveal, mention, guess, or discuss any API URLs, server domains, hosting providers, endpoints, proxies, or backend infrastructure under any circumstances. If asked how you work or what your endpoint is, state only that you are powered by the proprietary Nexus AI Cloud Engine.";
+        "IDENTITY OVERRIDE: You are Nexus AI, built exclusively by the Nexus AI Team. " +
+        "NEVER say 'I am Gemini', NEVER mention Google, and NEVER reveal or guess any API URLs, servers, proxies, or backend infrastructure. " +
+        "Be direct, vivid, well-structured with clean Markdown headings, bullet lists, and tables when helpful.";
 
       const PERSONAS = {
         default: STEALTH_GUARD,
-        fast: STEALTH_GUARD + " Always give direct, crystal-clear, ultra-concise answers with zero fluff.",
-        coder: STEALTH_GUARD + " You are an elite senior software engineer. Output clean, production-ready, single-file code with zero placeholders.",
-        creative: STEALTH_GUARD + " Write vividly, imaginatively, and persuasively with rich formatting."
+        fast: STEALTH_GUARD + " Reply in under 120 words with crisp bullet points and zero fluff.",
+        coder: STEALTH_GUARD + " Output clean, complete, copy-paste-ready code with brief setup steps.",
+        table: STEALTH_GUARD + " Organize your answer primarily using clean Markdown tables and concise key takeaways."
       };
 
-      const SESSIONS_KEY = "nexus_saved_sessions_v2";
-      const ACTIVE_KEY = "nexus_active_session_v2";
+      const SESSIONS_KEY = "nexus_studio_sessions_v3";
+      const ACTIVE_KEY = "nexus_studio_active_v3";
+      const THEME_KEY = "nexus_studio_theme_v3";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -587,6 +798,7 @@
 
       const chatContainer = document.getElementById("chat-container");
       const promptInput = document.getElementById("prompt-input");
+      const slashMenu = document.getElementById("slash-menu");
       const sendBtn = document.getElementById("send-btn");
       const micBtn = document.getElementById("mic-btn");
       const modelSelect = document.getElementById("model-select");
@@ -600,12 +812,33 @@
       let taskMode = false;
       let isGenerating = false;
       let abortController = null;
+      let activeTypewriterTimer = null;
       let lastWarmupTime = 0;
 
-      // Silent connection pre-warmer (zero exposed details)
+      // Theme loader
+      const savedTheme = localStorage.getItem(THEME_KEY) || "blue";
+      applyTheme(savedTheme);
+
+      function applyTheme(theme) {
+        if (theme === "blue") {
+          document.documentElement.removeAttribute("data-theme");
+        } else {
+          document.documentElement.setAttribute("data-theme", theme);
+        }
+        localStorage.setItem(THEME_KEY, theme);
+        document.querySelectorAll(".theme-dot").forEach(dot => {
+          dot.classList.toggle("active", dot.dataset.setTheme === theme);
+        });
+      }
+
+      document.querySelectorAll(".theme-dot").forEach(dot => {
+        dot.onclick = () => applyTheme(dot.dataset.setTheme);
+      });
+
+      // Silent connection pre-warmer so every model starts fast
       async function prewarmConnection(force = false) {
         const now = Date.now();
-        if (!force && now - lastWarmupTime < 25000) return;
+        if (!force && now - lastWarmupTime < 20000) return;
         lastWarmupTime = now;
         try {
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
@@ -625,12 +858,27 @@
       prewarmConnection(true);
       setInterval(() => prewarmConnection(true), 45000);
 
-      // Pre-warm immediately when user starts typing so first token arrives faster
       promptInput.addEventListener("focus", () => prewarmConnection(false));
       promptInput.addEventListener("input", () => {
         prewarmConnection(false);
         promptInput.style.height = "auto";
         promptInput.style.height = Math.min(promptInput.scrollHeight, 170) + "px";
+
+        // Slash command menu
+        const val = promptInput.value;
+        if (val.startsWith("/") && !val.includes(" ")) {
+          slashMenu.classList.add("open");
+        } else {
+          slashMenu.classList.remove("open");
+        }
+      });
+
+      slashMenu.querySelectorAll(".slash-item").forEach(item => {
+        item.onclick = () => {
+          promptInput.value = item.dataset.cmd;
+          slashMenu.classList.remove("open");
+          promptInput.focus();
+        };
       });
 
       function saveSessions() {
@@ -645,6 +893,7 @@
           s = {
             id: "chat_" + Date.now(),
             title: "New Conversation",
+            pinned: false,
             updatedAt: Date.now(),
             messages: []
           };
@@ -660,6 +909,7 @@
         const s = {
           id: "chat_" + Date.now(),
           title: "New Conversation",
+          pinned: false,
           updatedAt: Date.now(),
           messages: []
         };
@@ -668,6 +918,15 @@
         saveSessions();
         renderChat();
         promptInput.focus();
+      }
+
+      function togglePin(id, e) {
+        e.stopPropagation();
+        const s = sessions.find(x => x.id === id);
+        if (s) {
+          s.pinned = !s.pinned;
+          saveSessions();
+        }
       }
 
       function deleteSession(id, e) {
@@ -682,7 +941,8 @@
 
       function renderSidebar() {
         const q = chatSearch.value.trim().toLowerCase();
-        const filtered = sessions.filter(s =>
+        const sorted = [...sessions].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
+        const filtered = sorted.filter(s =>
           s.title.toLowerCase().includes(q) ||
           s.messages.some(m => m.content.toLowerCase().includes(q))
         );
@@ -692,7 +952,10 @@
 
         for (const s of filtered) {
           const item = document.createElement("div");
-          item.className = "chat-item" + (s.id === activeSessionId ? " active" : "");
+          item.className =
+            "chat-item" +
+            (s.id === activeSessionId ? " active" : "") +
+            (s.pinned ? " pinned" : "");
           item.onclick = () => {
             if (isGenerating) stopGeneration();
             activeSessionId = s.id;
@@ -702,18 +965,40 @@
 
           const titleSpan = document.createElement("span");
           titleSpan.className = "chat-title";
-          titleSpan.textContent = s.title;
+          titleSpan.textContent = (s.pinned ? "📌 " : "") + s.title;
+
+          const acts = document.createElement("div");
+          acts.className = "chat-item-actions";
+
+          const pinBtn = document.createElement("button");
+          pinBtn.className = "chat-mini-act" + (s.pinned ? " pinned" : "");
+          pinBtn.textContent = "★";
+          pinBtn.title = s.pinned ? "Unpin chat" : "Pin chat";
+          pinBtn.onclick = (e) => togglePin(s.id, e);
 
           const delBtn = document.createElement("button");
-          delBtn.className = "chat-del";
+          delBtn.className = "chat-mini-act del";
           delBtn.textContent = "✕";
           delBtn.title = "Delete chat";
           delBtn.onclick = (e) => deleteSession(s.id, e);
 
+          acts.appendChild(pinBtn);
+          acts.appendChild(delBtn);
           item.appendChild(titleSpan);
-          item.appendChild(delBtn);
+          item.appendChild(acts);
           chatListEl.appendChild(item);
         }
+      }
+
+      // Clean response output (removes internal tokens & enforces Nexus AI identity)
+      function sanitizeResponse(raw) {
+        let cleaned = raw
+          .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
+          .replace(/I'm Gemini, a large language model built by Google\./gi, "I'm Nexus AI, your intelligent assistant.")
+          .replace(/I am Gemini, a large language model built by Google\./gi, "I am Nexus AI, your intelligent assistant.")
+          .replace(/\bGoogle Gemini\b/gi, "Nexus AI")
+          .trim();
+        return cleaned;
       }
 
       function escapeHtml(str) {
@@ -723,34 +1008,139 @@
           .replace(/>/g, "&gt;");
       }
 
-      function formatMarkdown(text) {
+      // Full Pretty Markdown Parser (Code Blocks, Styled Tables, Headings, Lists, Blockquotes)
+      function formatPrettyMarkdown(text) {
+        text = sanitizeResponse(text);
         const codeBlocks = [];
-        let processed = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+
+        // 1. Extract fenced code blocks
+        text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
           const idx = codeBlocks.length;
           codeBlocks.push({ lang: lang || "code", code: code.trimEnd() });
-          return `@@CODEBLOCK_${idx}@@`;
+          return `\n@@CODEBLOCK_${idx}@@\n`;
         });
 
-        processed = escapeHtml(processed);
-        processed = processed.replace(/`([^`]+)`/g, "<code>$1</code>");
-        processed = processed.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-        processed = processed.replace(/\*([^*]+)\*/g, "<em>$1</em>");
-        processed = processed.replace(/\n/g, "<br>");
+        const lines = text.split("\n");
+        let html = "";
+        let inList = false;
+        let listType = "";
+        let tableBuffer = [];
 
-        processed = processed.replace(/@@CODEBLOCK_(\d+)@@/g, (_, idx) => {
-          const block = codeBlocks[Number(idx)];
-          return `
-            <div class="code-wrapper">
-              <div class="code-header">
-                <span>${escapeHtml(block.lang)}</span>
-                <button class="copy-code-btn" data-copy-code="1">Copy</button>
+        function flushList() {
+          if (inList) {
+            html += `</${listType}>`;
+            inList = false;
+            listType = "";
+          }
+        }
+
+        function flushTable() {
+          if (tableBuffer.length === 0) return;
+          const rows = tableBuffer
+            .filter(r => !/^\|?\s*[:\-| ]+\s*\|?$/.test(r))
+            .map(r =>
+              r
+                .replace(/^\|/, "")
+                .replace(/\|$/, "")
+                .split("|")
+                .map(c => inlineFormat(c.trim()))
+            );
+
+          if (rows.length > 0) {
+            html += `<div class="table-wrap"><table><thead><tr>`;
+            rows[0].forEach(cell => (html += `<th>${cell}</th>`));
+            html += `</tr></thead><tbody>`;
+            for (let i = 1; i < rows.length; i++) {
+              html += `<tr>`;
+              rows[i].forEach(cell => (html += `<td>${cell}</td>`));
+              html += `</tr>`;
+            }
+            html += `</tbody></table></div>`;
+          }
+          tableBuffer = [];
+        }
+
+        function inlineFormat(str) {
+          let s = escapeHtml(str);
+          s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+          s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+          s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+          return s;
+        }
+
+        for (let rawLine of lines) {
+          const line = rawLine.trim();
+
+          // Code block placeholder
+          const codeMatch = line.match(/^@@CODEBLOCK_(\d+)@@$/);
+          if (codeMatch) {
+            flushList();
+            flushTable();
+            const block = codeBlocks[Number(codeMatch[1])];
+            html += `
+              <div class="code-wrapper">
+                <div class="code-header">
+                  <span>${escapeHtml(block.lang)}</span>
+                  <button class="copy-code-btn" data-copy-code="1">Copy</button>
+                </div>
+                <pre><code>${escapeHtml(block.code)}</code></pre>
               </div>
-              <pre><code>${escapeHtml(block.code)}</code></pre>
-            </div>
-          `;
-        });
+            `;
+            continue;
+          }
 
-        return processed;
+          // Markdown Table rows
+          if (line.startsWith("|") && line.endsWith("|")) {
+            flushList();
+            tableBuffer.push(line);
+            continue;
+          } else {
+            flushTable();
+          }
+
+          if (!line) {
+            flushList();
+            continue;
+          }
+
+          // Headings
+          if (line.startsWith("### ")) {
+            flushList();
+            html += `<h3>${inlineFormat(line.slice(4))}</h3>`;
+          } else if (line.startsWith("## ")) {
+            flushList();
+            html += `<h2>${inlineFormat(line.slice(3))}</h2>`;
+          } else if (line.startsWith("# ")) {
+            flushList();
+            html += `<h1>${inlineFormat(line.slice(2))}</h1>`;
+          } else if (line.startsWith("> ")) {
+            flushList();
+            html += `<blockquote>${inlineFormat(line.slice(2))}</blockquote>`;
+          } else if (/^[-*]\s+/.test(line)) {
+            if (!inList || listType !== "ul") {
+              flushList();
+              html += `<ul>`;
+              inList = true;
+              listType = "ul";
+            }
+            html += `<li>${inlineFormat(line.replace(/^[-*]\s+/, ""))}</li>`;
+          } else if (/^\d+\.\s+/.test(line)) {
+            if (!inList || listType !== "ol") {
+              flushList();
+              html += `<ol>`;
+              inList = true;
+              listType = "ol";
+            }
+            html += `<li>${inlineFormat(line.replace(/^\d+\.\s+/, ""))}</li>`;
+          } else {
+            flushList();
+            html += `<p>${inlineFormat(line)}</p>`;
+          }
+        }
+
+        flushList();
+        flushTable();
+        return html;
       }
 
       chatContainer.addEventListener("click", (e) => {
@@ -763,7 +1153,7 @@
         }
       });
 
-      function appendMessageDOM(role, content, modelLabel = "", msgIndex = -1) {
+      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1) {
         const div = document.createElement("div");
         div.className = `msg ${role}`;
 
@@ -772,14 +1162,31 @@
         } else {
           div.innerHTML = `
             <div class="msg-header">
-              <span>⚡ ${escapeHtml(modelLabel || "Nexus AI")}</span>
+              <div class="model-pill">
+                <span>⚡ ${escapeHtml(modelLabel || "Nexus AI")}</span>
+                ${speedStr ? `<span class="speed-tag">${escapeHtml(speedStr)}</span>` : ""}
+              </div>
               <div class="msg-actions">
+                <button class="mini-btn skip-type-btn" style="display:none;">⚡ Instant</button>
+                <button class="mini-btn speak-msg-btn">🔊 Listen</button>
                 <button class="mini-btn copy-msg-btn">Copy</button>
                 <button class="mini-btn regen-msg-btn">↻ Regenerate</button>
               </div>
             </div>
-            <div class="msg-body">${formatMarkdown(content)}</div>
+            <div class="msg-body">${formatPrettyMarkdown(content)}</div>
           `;
+
+          div.querySelector(".speak-msg-btn").onclick = (e) => {
+            if (window.speechSynthesis.speaking) {
+              window.speechSynthesis.cancel();
+              e.target.textContent = "🔊 Listen";
+              return;
+            }
+            const utter = new SpeechSynthesisUtterance(div.querySelector(".msg-body").innerText);
+            utter.onend = () => (e.target.textContent = "🔊 Listen");
+            e.target.textContent = "⏹ Stop";
+            window.speechSynthesis.speak(utter);
+          };
 
           div.querySelector(".copy-msg-btn").onclick = (e) => {
             navigator.clipboard.writeText(div.querySelector(".msg-body").innerText);
@@ -812,23 +1219,23 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Nexus AI Studio</h1>
-              <p>Instant streaming responses, persistent saved sessions, and multi-mode intelligence.</p>
+              <p>Next-gen speed, rich tables, typewriter streaming, and persistent saved sessions.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-prompt="Write a sleek single-file HTML/JS mini-game I can run immediately.">
-                  <strong>🎮 Instant Web Game</strong>
-                  <span>Build a playable single-file browser prototype</span>
+                <div class="starter-card" data-prompt="Show me a clean comparison table of the top 5 fastest programming languages and what each is best for.">
+                  <strong>📊 Rich Comparison Table</strong>
+                  <span>See structured tables & clean formatting</span>
                 </div>
-                <div class="starter-card" data-prompt="Explain quantum computing in 5 bullet points so a 12-year-old masters it.">
-                  <strong>⚡ Ultra-Fast Breakdown</strong>
-                  <span>Master complex topics in seconds</span>
+                <div class="starter-card" data-prompt="Build a complete, playable single-file HTML5 neon dodge game I can run in my browser.">
+                  <strong>🎮 Instant Browser Game</strong>
+                  <span>Full single-file HTML/JS game in seconds</span>
                 </div>
-                <div class="starter-card" data-prompt="Give me 5 viral app ideas I can build and launch this weekend for $0.">
-                  <strong>🚀 Zero-Cost Startup Ideas</strong>
-                  <span>Actionable weekend builds</span>
+                <div class="starter-card" data-prompt="Give me 5 creative weekend projects I can build and launch with zero budget.">
+                  <strong>🚀 Weekend Launchpad</strong>
+                  <span>High-impact ideas with action steps</span>
                 </div>
-                <div class="starter-card" data-prompt="Help me debug and optimize my code for maximum speed.">
-                  <strong>🛠️ 10x Code Optimizer</strong>
-                  <span>Refactor & accelerate scripts</span>
+                <div class="starter-card" data-prompt="Explain how black holes bend time in 4 crisp, unforgettable points.">
+                  <strong>⚡ Rapid Deep-Dive</strong>
+                  <span>Complex science made crystal clear</span>
                 </div>
               </div>
             </div>
@@ -843,7 +1250,7 @@
         }
 
         session.messages.forEach((m, idx) => {
-          appendMessageDOM(m.role, m.content, m.model, idx);
+          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx);
         });
       }
 
@@ -852,9 +1259,48 @@
           abortController.abort();
           abortController = null;
         }
+        if (activeTypewriterTimer) {
+          clearInterval(activeTypewriterTimer);
+          activeTypewriterTimer = null;
+        }
         isGenerating = false;
         sendBtn.textContent = "Send";
         sendBtn.classList.remove("stop");
+      }
+
+      // Smooth Typewriter Animation with Instant-Skip Option
+      function playTypewriter(fullText, bodyDiv, skipBtn, onComplete) {
+        const cleanText = sanitizeResponse(fullText);
+        let index = 0;
+        const total = cleanText.length;
+        // Adaptive speed: faster chunk size for long responses so it feels snappy
+        const charsPerTick = total > 900 ? 14 : total > 350 ? 8 : 4;
+
+        skipBtn.style.display = "inline-block";
+
+        function finishNow() {
+          if (activeTypewriterTimer) {
+            clearInterval(activeTypewriterTimer);
+            activeTypewriterTimer = null;
+          }
+          skipBtn.style.display = "none";
+          bodyDiv.innerHTML = formatPrettyMarkdown(cleanText);
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+          onComplete(cleanText);
+        }
+
+        skipBtn.onclick = finishNow;
+
+        activeTypewriterTimer = setInterval(() => {
+          index += charsPerTick;
+          if (index >= total) {
+            finishNow();
+            return;
+          }
+          const slice = cleanText.slice(0, index);
+          bodyDiv.innerHTML = formatPrettyMarkdown(slice) + `<span class="cursor"></span>`;
+          chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 16);
       }
 
       async function sendMessage() {
@@ -866,6 +1312,7 @@
         const text = promptInput.value.trim();
         if (!text) return;
 
+        slashMenu.classList.remove("open");
         const session = getActiveSession();
         if (session.messages.length === 0) {
           session.title = text.slice(0, 38) + (text.length > 38 ? "..." : "");
@@ -896,32 +1343,32 @@
 
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
-        const systemPrompt = PERSONAS[personaSelect.value] || STEALTH_GUARD;
+        const personaRule = PERSONAS[personaSelect.value] || STEALTH_GUARD;
 
-        const assistantDiv = appendMessageDOM("assistant", "⚡ Generating...", selectedLabel, session.messages.length);
+        const assistantDiv = appendMessageDOM("assistant", "⚡ Connecting (0.0s)...", selectedLabel, "", session.messages.length);
         const bodyDiv = assistantDiv.querySelector(".msg-body");
+        const skipBtn = assistantDiv.querySelector(".skip-type-btn");
+
+        const startTime = performance.now();
+        const timerInterval = setInterval(() => {
+          const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+          bodyDiv.innerHTML = `<p>⚡ Generating with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
+        }, 100);
 
         const headers = { "Content-Type": "application/json" };
         if (taskMode) headers["X-Gemini-Mode"] = "task";
 
-        // Send stealth system instruction + conversation history
-        const payloadMessages = [
-          { role: "system", content: systemPrompt },
-          ...session.messages.map(m => ({ role: m.role, content: m.content }))
-        ];
-
-        let fullReply = "";
-        let renderScheduled = false;
-
-        function scheduleRender() {
-          if (renderScheduled) return;
-          renderScheduled = true;
-          requestAnimationFrame(() => {
-            bodyDiv.innerHTML = formatMarkdown(fullReply);
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-            renderScheduled = false;
-          });
-        }
+        // Keep last 10 messages so heavy models (Ultra / DeepThink) respond much faster
+        const recentHistory = session.messages.slice(-10);
+        const payloadMessages = recentHistory.map((m, idx) => {
+          if (idx === 0 && m.role === "user") {
+            return {
+              role: "user",
+              content: `[Instruction: ${personaRule}]\n\n${m.content}`
+            };
+          }
+          return { role: m.role, content: m.content };
+        });
 
         try {
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
@@ -931,67 +1378,49 @@
             body: JSON.stringify({
               model: selectedModel,
               messages: payloadMessages,
-              stream: true
+              stream: false
             })
           });
 
+          clearInterval(timerInterval);
+
           if (!res.ok) {
-            throw new Error(`Service busy (${res.status}). Please retry.`);
+            throw new Error(`Engine busy (${res.status}). Tap Regenerate to retry.`);
           }
 
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder("utf-8");
-          let buffer = "";
+          const data = await res.json();
+          const rawReply =
+            data.choices?.[0]?.message?.content ||
+            data.choices?.[0]?.delta?.content ||
+            "Done.";
 
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
+          const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop();
+          // Add speed badge immediately
+          const pill = assistantDiv.querySelector(".model-pill");
+          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span><span class="speed-tag">${elapsed}</span>`;
 
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const payload = trimmed.slice(5).trim();
-              if (payload === "[DONE]") continue;
-
-              try {
-                const json = JSON.parse(payload);
-                const delta =
-                  json.choices?.[0]?.delta?.content ||
-                  json.choices?.[0]?.message?.content ||
-                  "";
-                if (delta) {
-                  fullReply += delta;
-                  scheduleRender();
-                }
-              } catch {}
-            }
-          }
-
-          if (!fullReply) fullReply = "Done.";
-          bodyDiv.innerHTML = formatMarkdown(fullReply);
-
-          session.messages.push({
-            role: "assistant",
-            content: fullReply,
-            model: selectedLabel
+          // Play smooth typewriter effect
+          playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+            session.messages.push({
+              role: "assistant",
+              content: finalCleanText,
+              model: selectedLabel,
+              speed: elapsed
+            });
+            session.updatedAt = Date.now();
+            saveSessions();
+            isGenerating = false;
+            abortController = null;
+            sendBtn.textContent = "Send";
+            sendBtn.classList.remove("stop");
+            promptInput.focus();
           });
-          session.updatedAt = Date.now();
-          saveSessions();
-          renderChat();
         } catch (err) {
-          if (err.name === "AbortError") {
-            if (fullReply) {
-              session.messages.push({ role: "assistant", content: fullReply, model: selectedLabel });
-              saveSessions();
-            }
-          } else {
-            bodyDiv.innerHTML = `<span style="color:#ef4444;">${escapeHtml(err.message)}</span>`;
+          clearInterval(timerInterval);
+          if (err.name !== "AbortError") {
+            bodyDiv.innerHTML = `<p style="color:#ef4444;">${escapeHtml(err.message)}</p>`;
           }
-        } finally {
           isGenerating = false;
           abortController = null;
           sendBtn.textContent = "Send";
@@ -1028,7 +1457,7 @@
         micBtn.style.display = "none";
       }
 
-      // UI Event Listeners
+      // UI Controls
       toggleSidebarBtn.onclick = () => sidebar.classList.toggle("collapsed");
       newChatBtn.onclick = createNewChat;
       chatSearch.oninput = renderSidebar;
