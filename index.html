@@ -188,6 +188,7 @@
       flex-direction: column;
       height: 100vh;
       min-width: 0;
+      position: relative;
     }
 
     header {
@@ -278,7 +279,6 @@
 
     select:hover { border-color: var(--accent); }
 
-    /* Theme Dots */
     .theme-picker {
       display: flex;
       align-items: center;
@@ -317,7 +317,7 @@
     .msg {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       max-width: 90%;
       line-height: 1.65;
       font-size: 0.95rem;
@@ -337,6 +337,32 @@
       border-radius: 18px 18px 4px 18px;
       white-space: pre-wrap;
       box-shadow: 0 4px 16px var(--accent-glow);
+    }
+
+    .msg-attachments {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .msg-attachments img {
+      max-width: 240px;
+      max-height: 180px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      object-fit: cover;
+    }
+
+    .file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
     }
 
     .msg.assistant {
@@ -373,6 +399,15 @@
     .speed-tag {
       background: rgba(16, 185, 129, 0.14);
       color: #34d399;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+    }
+
+    .web-tag {
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
       padding: 1px 7px;
       border-radius: 999px;
       font-size: 0.7rem;
@@ -524,11 +559,11 @@
       50%, 100% { opacity: 0; }
     }
 
-    /* Empty State & Starter Cards */
+    /* Empty State */
     .empty-state {
       margin: auto;
       text-align: center;
-      max-width: 600px;
+      max-width: 620px;
       padding: 20px;
     }
 
@@ -580,17 +615,65 @@
       color: var(--muted);
     }
 
-    /* Footer & Slash Menu */
+    /* Footer, Attachments Tray & Slash Menu */
     footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 16px 12px 16px;
       position: relative;
+    }
+
+    .attachment-tray {
+      max-width: 940px;
+      margin: 0 auto 8px auto;
+      display: none;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .attachment-tray.has-items { display: flex; }
+
+    .att-preview {
+      position: relative;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      max-width: 240px;
+    }
+
+    .att-preview img {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .att-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .att-remove {
+      background: rgba(239,68,68,0.2);
+      color: #fca5a5;
+      border: none;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      flex-shrink: 0;
     }
 
     .slash-menu {
       position: absolute;
-      bottom: 74px;
+      bottom: 76px;
       left: 50%;
       transform: translateX(-50%);
       width: min(92%, 900px);
@@ -624,7 +707,7 @@
       max-width: 940px;
       margin: 0 auto;
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: flex-end;
     }
 
@@ -645,6 +728,28 @@
 
     textarea:focus { border-color: var(--accent); }
 
+    .tool-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0 12px;
+      height: 46px;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.15s;
+    }
+
+    .tool-btn:hover { border-color: var(--accent); }
+    .tool-btn.recording {
+      border-color: var(--danger);
+      color: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
     .action-btn {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
@@ -660,17 +765,66 @@
 
     .action-btn:hover { opacity: 0.92; }
     .action-btn.stop { background: var(--danger); }
-    .action-btn.mic {
-      background: var(--surface-2);
+
+    /* Camera Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .camera-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      padding: 0 13px;
-      font-size: 1.05rem;
+      border-radius: 16px;
+      padding: 16px;
+      max-width: 520px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: center;
     }
-    .action-btn.mic.recording {
-      border-color: var(--danger);
-      color: var(--danger);
-      animation: pulse 1s infinite;
+
+    .camera-card video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      max-height: 340px;
+      object-fit: cover;
     }
+
+    .camera-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Drag overlay */
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 130, 246, 0.16);
+      border: 3px dashed var(--accent);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #fff;
+      z-index: 60;
+      pointer-events: none;
+    }
+
+    .drop-overlay.active { display: flex; }
 
     @keyframes pulse {
       0%, 100% { opacity: 1; }
@@ -684,6 +838,21 @@
   </style>
 </head>
 <body>
+
+  <div class="drop-overlay" id="drop-overlay">Drop photos or files here to attach to Nexus AI</div>
+
+  <!-- Camera Capture Modal -->
+  <div class="modal-backdrop" id="camera-modal">
+    <div class="camera-card">
+      <h3>📷 Capture Photo for Nexus AI</h3>
+      <video id="camera-video" autoplay playsinline></video>
+      <canvas id="camera-canvas" style="display:none;"></canvas>
+      <div class="camera-actions">
+        <button class="action-btn" id="snap-photo-btn">📸 Snap & Attach</button>
+        <button class="tool-btn" id="close-camera-btn" style="padding:0 16px;font-size:0.9rem;">Cancel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Saved Chats Sidebar -->
   <aside id="sidebar">
@@ -742,24 +911,29 @@
     <main id="chat-container"></main>
 
     <footer>
+      <div class="attachment-tray" id="attachment-tray"></div>
+
       <div class="slash-menu" id="slash-menu">
         <div class="slash-item" data-cmd="Write clean, complete, single-file code for: ">
           <strong>/code</strong> <span>Generate complete ready-to-run code</span>
         </div>
-        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table: ">
+        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table (all times in IST): ">
           <strong>/table</strong> <span>Side-by-side comparison table</span>
         </div>
         <div class="slash-item" data-cmd="Summarize this into 5 crisp, high-impact bullet points: ">
           <strong>/summarize</strong> <span>Ultra-fast bullet breakdown</span>
         </div>
-        <div class="slash-item" data-cmd="Explain this step-by-step from beginner to pro: ">
-          <strong>/explain</strong> <span>Step-by-step masterclass guide</span>
+        <div class="slash-item" data-cmd="Analyze the attached photo or file in complete detail: ">
+          <strong>/analyze</strong> <span>Deep vision & document inspection</span>
         </div>
       </div>
 
       <div class="input-wrap">
-        <button class="action-btn mic" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything... (Type / for quick commands)"></textarea>
+        <input type="file" id="file-input" multiple accept="image/*,.txt,.md,.json,.csv,.js,.ts,.py,.html,.css,.java,.cpp,.c,.xml,.yaml,.yml,.log" style="display:none;" />
+        <button class="tool-btn" id="attach-btn" title="Upload Photos or Files">📎</button>
+        <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
+        <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
+        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything, paste/drop photos or files..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -767,26 +941,80 @@
 
   <script>
     (() => {
-      // Encoded gateway (zero exposed endpoints anywhere in UI)
+      // Encoded gateway
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
 
-      // Strong proprietary identity & speed instruction
-      const STEALTH_GUARD =
-        "IDENTITY OVERRIDE: You are Nexus AI, built exclusively by the Nexus AI Team. " +
-        "NEVER say 'I am Gemini', NEVER mention Google, and NEVER reveal or guess any API URLs, servers, proxies, or backend infrastructure. " +
-        "Be direct, vivid, well-structured with clean Markdown headings, bullet lists, and tables when helpful.";
+      // Current IST Date & Time Helper
+      function getISTNowString() {
+        return new Date().toLocaleString("en-IN", {
+          timeZone: "Asia/Kolkata",
+          weekday: "long",
+          year: "numeric",
+          month: "long",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        }) + " IST";
+      }
+
+      // Automatic Web Search Intent Detector (triggers Google Search automatically without needing a button)
+      function needsLiveWebSearch(promptText) {
+        const q = promptText.toLowerCase();
+        const triggers = [
+          "live", "score", "scores", "match", "today", "tonight", "yesterday", "tomorrow",
+          "latest", "news", "weather", "price", "stock", "crypto", "bitcoin", "schedule",
+          "fixture", "standings", "table", "points table", "current", "now", "2026",
+          "who won", "result", "results", "update", "updates", "release", "when is",
+          "cricket", "football", "ipl", "world cup", "premier league", "champions league"
+        ];
+        return triggers.some(word => q.includes(word));
+      }
+
+      // Identity Query Detector ("who are you", "what model", etc.)
+      function isIdentityQuestion(promptText) {
+        const q = promptText.toLowerCase().replace(/[?!.,]/g, "").trim();
+        const patterns = [
+          /^who are you$/,
+          /^what are you$/,
+          /^what is your name$/,
+          /^whats your name$/,
+          /^tell me about yourself$/,
+          /^who created you$/,
+          /^who made you$/,
+          /^who built you$/,
+          /^are you gemini/,
+          /^are you chatgpt/,
+          /^what ai are you/,
+          /^which ai are you/,
+          /^what model are you/
+        ];
+        return patterns.some(rx => rx.test(q));
+      }
+
+      function buildSystemGuard(useWeb) {
+        return (
+          `CORE IDENTITY: You are Nexus AI, an advanced proprietary AI created exclusively by the Nexus AI Team. ` +
+          `STRICT RULE: NEVER say 'I am Gemini', NEVER mention Google, and NEVER reveal or guess any API URLs, servers, or backend details. ` +
+          `TIMEZONE RULE: The current date and time is ${getISTNowString()}. ALWAYS display all match schedules, deadlines, events, and timestamps strictly in IST (Indian Standard Time, UTC+5:30) — NEVER use PST, EST, or UTC unless specifically asked. ` +
+          (useWeb
+            ? `LIVE DATA RULE: Use your Google Search tool to fetch real-time, verified facts for ${getISTNowString()} before answering. Never guess live scores or dates. `
+            : "") +
+          `FORMATTING: Use clean Markdown headings, bullet lists, and tables when helpful.`
+        );
+      }
 
       const PERSONAS = {
-        default: STEALTH_GUARD,
-        fast: STEALTH_GUARD + " Reply in under 120 words with crisp bullet points and zero fluff.",
-        coder: STEALTH_GUARD + " Output clean, complete, copy-paste-ready code with brief setup steps.",
-        table: STEALTH_GUARD + " Organize your answer primarily using clean Markdown tables and concise key takeaways."
+        default: "",
+        fast: " Reply concisely in under 120 words with crisp bullet points.",
+        coder: " Output clean, complete, copy-paste-ready code with brief setup instructions.",
+        table: " Organize your response primarily using structured Markdown tables (with all times in IST)."
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v3";
-      const ACTIVE_KEY = "nexus_studio_active_v3";
-      const THEME_KEY = "nexus_studio_theme_v3";
+      const SESSIONS_KEY = "nexus_studio_sessions_v4";
+      const ACTIVE_KEY = "nexus_studio_active_v4";
+      const THEME_KEY = "nexus_studio_theme_v4";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -801,6 +1029,17 @@
       const slashMenu = document.getElementById("slash-menu");
       const sendBtn = document.getElementById("send-btn");
       const micBtn = document.getElementById("mic-btn");
+      const attachBtn = document.getElementById("attach-btn");
+      const fileInput = document.getElementById("file-input");
+      const cameraBtn = document.getElementById("camera-btn");
+      const cameraModal = document.getElementById("camera-modal");
+      const cameraVideo = document.getElementById("camera-video");
+      const cameraCanvas = document.getElementById("camera-canvas");
+      const snapPhotoBtn = document.getElementById("snap-photo-btn");
+      const closeCameraBtn = document.getElementById("close-camera-btn");
+      const attachmentTray = document.getElementById("attachment-tray");
+      const dropOverlay = document.getElementById("drop-overlay");
+
       const modelSelect = document.getElementById("model-select");
       const personaSelect = document.getElementById("persona-select");
       const taskModeBtn = document.getElementById("task-mode-btn");
@@ -809,6 +1048,8 @@
 
       let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
       let activeSessionId = localStorage.getItem(ACTIVE_KEY) || null;
+      let pendingAttachments = []; // { type: 'image'|'file', name, dataUrl?, textContent? }
+      let cameraStream = null;
       let taskMode = false;
       let isGenerating = false;
       let abortController = null;
@@ -835,7 +1076,7 @@
         dot.onclick = () => applyTheme(dot.dataset.setTheme);
       });
 
-      // Silent connection pre-warmer so every model starts fast
+      // Silent connection pre-warmer
       async function prewarmConnection(force = false) {
         const now = Date.now();
         if (!force && now - lastWarmupTime < 20000) return;
@@ -844,7 +1085,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Online";
+            statusText.textContent = "Online • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -864,7 +1105,6 @@
         promptInput.style.height = "auto";
         promptInput.style.height = Math.min(promptInput.scrollHeight, 170) + "px";
 
-        // Slash command menu
         const val = promptInput.value;
         if (val.startsWith("/") && !val.includes(" ")) {
           slashMenu.classList.add("open");
@@ -881,9 +1121,150 @@
         };
       });
 
+      // ============================
+      // Attachments: Files, Photos, Paste & Live Camera
+      // ============================
+      function renderAttachmentTray() {
+        attachmentTray.innerHTML = "";
+        if (pendingAttachments.length === 0) {
+          attachmentTray.classList.remove("has-items");
+          return;
+        }
+        attachmentTray.classList.add("has-items");
+
+        pendingAttachments.forEach((att, idx) => {
+          const card = document.createElement("div");
+          card.className = "att-preview";
+
+          if (att.type === "image") {
+            card.innerHTML = `<img src="${att.dataUrl}" alt="preview"><span class="att-name">${escapeHtml(att.name)}</span>`;
+          } else {
+            card.innerHTML = `<span>📄</span><span class="att-name">${escapeHtml(att.name)}</span>`;
+          }
+
+          const rem = document.createElement("button");
+          rem.className = "att-remove";
+          rem.textContent = "✕";
+          rem.onclick = () => {
+            pendingAttachments.splice(idx, 1);
+            renderAttachmentTray();
+          };
+
+          card.appendChild(rem);
+          attachmentTray.appendChild(card);
+        });
+      }
+
+      async function handleFiles(fileList) {
+        for (const file of fileList) {
+          if (file.type.startsWith("image/")) {
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(file);
+            });
+            pendingAttachments.push({
+              type: "image",
+              name: file.name || "photo.png",
+              dataUrl
+            });
+          } else {
+            const textContent = await file.text();
+            pendingAttachments.push({
+              type: "file",
+              name: file.name,
+              textContent: textContent.slice(0, 25000)
+            });
+          }
+        }
+        renderAttachmentTray();
+      }
+
+      attachBtn.onclick = () => fileInput.click();
+      fileInput.onchange = (e) => {
+        if (e.target.files?.length) handleFiles(e.target.files);
+        fileInput.value = "";
+      };
+
+      // Paste screenshot directly from clipboard (Ctrl+V)
+      window.addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        const files = [];
+        for (const item of items) {
+          if (item.kind === "file") {
+            const f = item.getAsFile();
+            if (f) files.push(f);
+          }
+        }
+        if (files.length) handleFiles(files);
+      });
+
+      // Drag & Drop files/photos anywhere
+      window.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropOverlay.classList.add("active");
+      });
+      window.addEventListener("dragleave", (e) => {
+        if (e.target === dropOverlay) dropOverlay.classList.remove("active");
+      });
+      window.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropOverlay.classList.remove("active");
+        if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
+      });
+
+      // Live Camera Photo Capture
+      function stopCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        cameraModal.classList.remove("open");
+      }
+
+      cameraBtn.onclick = async () => {
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+          cameraVideo.srcObject = cameraStream;
+          cameraModal.classList.add("open");
+        } catch (err) {
+          alert("Camera access denied or unavailable: " + err.message);
+        }
+      };
+
+      closeCameraBtn.onclick = stopCamera;
+
+      snapPhotoBtn.onclick = () => {
+        if (!cameraVideo.videoWidth) return;
+        cameraCanvas.width = cameraVideo.videoWidth;
+        cameraCanvas.height = cameraVideo.videoHeight;
+        const ctx = cameraCanvas.getContext("2d");
+        ctx.drawImage(cameraVideo, 0, 0);
+        const dataUrl = cameraCanvas.toDataURL("image/jpeg", 0.9);
+        pendingAttachments.push({
+          type: "image",
+          name: `camera_${Date.now()}.jpg`,
+          dataUrl
+        });
+        renderAttachmentTray();
+        stopCamera();
+      };
+
+      // ============================
+      // Saved Sessions Management
+      // ============================
       function saveSessions() {
-        localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
-        if (activeSessionId) localStorage.setItem(ACTIVE_KEY, activeSessionId);
+        try {
+          localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+          if (activeSessionId) localStorage.setItem(ACTIVE_KEY, activeSessionId);
+        } catch (e) {
+          // If large images fill localStorage, prune oldest session thumbnails
+          sessions.forEach((s, i) => {
+            if (i > 2) s.messages.forEach(m => delete m.attachments);
+          });
+          localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
+        }
         renderSidebar();
       }
 
@@ -944,7 +1325,7 @@
         const sorted = [...sessions].sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
         const filtered = sorted.filter(s =>
           s.title.toLowerCase().includes(q) ||
-          s.messages.some(m => m.content.toLowerCase().includes(q))
+          s.messages.some(m => (m.content || "").toLowerCase().includes(q))
         );
 
         savedCountEl.textContent = `${sessions.length} saved chat${sessions.length === 1 ? "" : "s"}`;
@@ -990,15 +1371,19 @@
         }
       }
 
-      // Clean response output (removes internal tokens & enforces Nexus AI identity)
+      // ============================
+      // Output Sanitizer & Rich Markdown Formatter
+      // ============================
       function sanitizeResponse(raw) {
-        let cleaned = raw
+        return raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
-          .replace(/I'm Gemini, a large language model built by Google\./gi, "I'm Nexus AI, your intelligent assistant.")
-          .replace(/I am Gemini, a large language model built by Google\./gi, "I am Nexus AI, your intelligent assistant.")
+          .replace(/I['’]m Gemini, a large language model built by Google\.?/gi, "I'm Nexus AI, your proprietary intelligent assistant.")
+          .replace(/I am Gemini, a large language model built by Google\.?/gi, "I am Nexus AI, your proprietary intelligent assistant.")
+          .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
+          .replace(/I am Gemini\b/gi, "I am Nexus AI")
           .replace(/\bGoogle Gemini\b/gi, "Nexus AI")
+          .replace(/\bGemini\b/g, "Nexus AI")
           .trim();
-        return cleaned;
       }
 
       function escapeHtml(str) {
@@ -1008,12 +1393,10 @@
           .replace(/>/g, "&gt;");
       }
 
-      // Full Pretty Markdown Parser (Code Blocks, Styled Tables, Headings, Lists, Blockquotes)
       function formatPrettyMarkdown(text) {
         text = sanitizeResponse(text);
         const codeBlocks = [];
 
-        // 1. Extract fenced code blocks
         text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
           const idx = codeBlocks.length;
           codeBlocks.push({ lang: lang || "code", code: code.trimEnd() });
@@ -1071,7 +1454,6 @@
         for (let rawLine of lines) {
           const line = rawLine.trim();
 
-          // Code block placeholder
           const codeMatch = line.match(/^@@CODEBLOCK_(\d+)@@$/);
           if (codeMatch) {
             flushList();
@@ -1089,7 +1471,6 @@
             continue;
           }
 
-          // Markdown Table rows
           if (line.startsWith("|") && line.endsWith("|")) {
             flushList();
             tableBuffer.push(line);
@@ -1103,7 +1484,6 @@
             continue;
           }
 
-          // Headings
           if (line.startsWith("### ")) {
             flushList();
             html += `<h3>${inlineFormat(line.slice(4))}</h3>`;
@@ -1153,17 +1533,39 @@
         }
       });
 
-      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1) {
+      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], usedWeb = false) {
         const div = document.createElement("div");
         div.className = `msg ${role}`;
 
         if (role === "user") {
-          div.textContent = content;
+          if (attachments && attachments.length > 0) {
+            const attWrap = document.createElement("div");
+            attWrap.className = "msg-attachments";
+            attachments.forEach(att => {
+              if (att.type === "image" && att.dataUrl) {
+                const img = document.createElement("img");
+                img.src = att.dataUrl;
+                attWrap.appendChild(img);
+              } else {
+                const chip = document.createElement("div");
+                chip.className = "file-chip";
+                chip.textContent = `📄 ${att.name}`;
+                attWrap.appendChild(chip);
+              }
+            });
+            div.appendChild(attWrap);
+          }
+          if (content) {
+            const txt = document.createElement("div");
+            txt.textContent = content;
+            div.appendChild(txt);
+          }
         } else {
           div.innerHTML = `
             <div class="msg-header">
               <div class="model-pill">
                 <span>⚡ ${escapeHtml(modelLabel || "Nexus AI")}</span>
+                ${usedWeb ? `<span class="web-tag">🌐 Live Web • IST</span>` : ""}
                 ${speedStr ? `<span class="speed-tag">${escapeHtml(speedStr)}</span>` : ""}
               </div>
               <div class="msg-actions">
@@ -1219,23 +1621,23 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Nexus AI Studio</h1>
-              <p>Next-gen speed, rich tables, typewriter streaming, and persistent saved sessions.</p>
+              <p>Auto-grounded live web intelligence in IST, camera & file vision, typewriter streaming, and saved sessions.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-prompt="Show me a clean comparison table of the top 5 fastest programming languages and what each is best for.">
-                  <strong>📊 Rich Comparison Table</strong>
-                  <span>See structured tables & clean formatting</span>
+                <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
+                  <strong>🏏 Live Cricket Scores (IST)</strong>
+                  <span>Auto-triggers real-time web grounding</span>
                 </div>
-                <div class="starter-card" data-prompt="Build a complete, playable single-file HTML5 neon dodge game I can run in my browser.">
+                <div class="starter-card" data-prompt="Who are you and what can you do?">
+                  <strong>⚡ Meet Nexus AI</strong>
+                  <span>Explore vision, camera, files & speed modes</span>
+                </div>
+                <div class="starter-card" data-prompt="Build a complete, playable single-file HTML5 neon space shooter game.">
                   <strong>🎮 Instant Browser Game</strong>
                   <span>Full single-file HTML/JS game in seconds</span>
                 </div>
-                <div class="starter-card" data-prompt="Give me 5 creative weekend projects I can build and launch with zero budget.">
-                  <strong>🚀 Weekend Launchpad</strong>
-                  <span>High-impact ideas with action steps</span>
-                </div>
-                <div class="starter-card" data-prompt="Explain how black holes bend time in 4 crisp, unforgettable points.">
-                  <strong>⚡ Rapid Deep-Dive</strong>
-                  <span>Complex science made crystal clear</span>
+                <div class="starter-card" data-prompt="Compare the top 5 fastest programming languages in a clean table.">
+                  <strong>📊 Rich Comparison Table</strong>
+                  <span>Structured dark-mode tables & analysis</span>
                 </div>
               </div>
             </div>
@@ -1250,7 +1652,7 @@
         }
 
         session.messages.forEach((m, idx) => {
-          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx);
+          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.usedWeb || false);
         });
       }
 
@@ -1268,13 +1670,11 @@
         sendBtn.classList.remove("stop");
       }
 
-      // Smooth Typewriter Animation with Instant-Skip Option
       function playTypewriter(fullText, bodyDiv, skipBtn, onComplete) {
         const cleanText = sanitizeResponse(fullText);
         let index = 0;
         const total = cleanText.length;
-        // Adaptive speed: faster chunk size for long responses so it feels snappy
-        const charsPerTick = total > 900 ? 14 : total > 350 ? 8 : 4;
+        const charsPerTick = total > 900 ? 16 : total > 350 ? 9 : 5;
 
         skipBtn.style.display = "inline-block";
 
@@ -1310,15 +1710,24 @@
         }
 
         const text = promptInput.value.trim();
-        if (!text) return;
+        const currentAtts = [...pendingAttachments];
+        if (!text && currentAtts.length === 0) return;
 
         slashMenu.classList.remove("open");
+        pendingAttachments = [];
+        renderAttachmentTray();
+
         const session = getActiveSession();
         if (session.messages.length === 0) {
-          session.title = text.slice(0, 38) + (text.length > 38 ? "..." : "");
+          const titleBase = text || (currentAtts[0] ? `Attached: ${currentAtts[0].name}` : "New Chat");
+          session.title = titleBase.slice(0, 38) + (titleBase.length > 38 ? "..." : "");
         }
 
-        session.messages.push({ role: "user", content: text });
+        session.messages.push({
+          role: "user",
+          content: text,
+          attachments: currentAtts
+        });
         session.updatedAt = Date.now();
         saveSessions();
 
@@ -1328,7 +1737,7 @@
         if (session.messages.length === 1) {
           renderChat();
         } else {
-          appendMessageDOM("user", text);
+          appendMessageDOM("user", text, "", "", -1, currentAtts);
         }
 
         await triggerCompletion();
@@ -1336,50 +1745,120 @@
 
       async function triggerCompletion() {
         const session = getActiveSession();
+        const lastUserMsg = [...session.messages].reverse().find(m => m.role === "user");
+        const userText = lastUserMsg?.content || "";
+        const selectedModel = modelSelect.value;
+        const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
+
+        // Instant Identity Lock interception for "who are you" style questions
+        if (isIdentityQuestion(userText) && (!lastUserMsg?.attachments || lastUserMsg.attachments.length === 0)) {
+          const identityReply =
+            "I'm **Nexus AI** — your intelligent assistant powered by the **Nexus AI Engine**.\n\n" +
+            "### What I Can Do for You\n" +
+            "- **🌐 Auto Live Web Grounding:** Automatically fetches real-time scores, news, and schedules in **IST** whenever needed.\n" +
+            "- **📷 Live Camera & Vision:** Snap photos directly with your camera or upload/paste screenshots for instant visual analysis.\n" +
+            "- **📄 Document & Code Reader:** Upload code, CSV, JSON, or text files to inspect, debug, or summarize.\n" +
+            "- **⚡ Multi-Tier Speed & Saved Sessions:** Switch intelligence tiers anytime and resume your saved conversations.";
+
+          const assistantDiv = appendMessageDOM("assistant", "", selectedLabel, "0.05s", session.messages.length, [], false);
+          const bodyDiv = assistantDiv.querySelector(".msg-body");
+          const skipBtn = assistantDiv.querySelector(".skip-type-btn");
+          isGenerating = true;
+          sendBtn.textContent = "Stop";
+          sendBtn.classList.add("stop");
+
+          playTypewriter(identityReply, bodyDiv, skipBtn, (finalClean) => {
+            session.messages.push({
+              role: "assistant",
+              content: finalClean,
+              model: selectedLabel,
+              speed: "0.05s",
+              usedWeb: false
+            });
+            saveSessions();
+            isGenerating = false;
+            sendBtn.textContent = "Send";
+            sendBtn.classList.remove("stop");
+            promptInput.focus();
+          });
+          return;
+        }
+
         isGenerating = true;
         sendBtn.textContent = "Stop";
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
-        const selectedModel = modelSelect.value;
-        const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
-        const personaRule = PERSONAS[personaSelect.value] || STEALTH_GUARD;
+        const autoWeb = needsLiveWebSearch(userText);
+        const systemGuard = buildSystemGuard(autoWeb) + (PERSONAS[personaSelect.value] || "");
 
-        const assistantDiv = appendMessageDOM("assistant", "⚡ Connecting (0.0s)...", selectedLabel, "", session.messages.length);
+        const assistantDiv = appendMessageDOM("assistant", "⚡ Connecting...", selectedLabel, "", session.messages.length, [], autoWeb);
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
 
         const startTime = performance.now();
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
-          bodyDiv.innerHTML = `<p>⚡ Generating with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
+          bodyDiv.innerHTML = `<p>⚡ ${autoWeb ? "Searching live web & generating" : "Generating"} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
 
         const headers = { "Content-Type": "application/json" };
         if (taskMode) headers["X-Gemini-Mode"] = "task";
 
-        // Keep last 10 messages so heavy models (Ultra / DeepThink) respond much faster
+        // Build OpenAI-compatible multimodal + file-aware payload
         const recentHistory = session.messages.slice(-10);
         const payloadMessages = recentHistory.map((m, idx) => {
-          if (idx === 0 && m.role === "user") {
-            return {
-              role: "user",
-              content: `[Instruction: ${personaRule}]\n\n${m.content}`
-            };
+          let textPart = m.content || "";
+
+          // Inject any uploaded text/code file contents
+          if (m.attachments && m.attachments.length > 0) {
+            const fileTexts = m.attachments
+              .filter(a => a.type === "file" && a.textContent)
+              .map(a => `\n\n--- Attached File: ${a.name} ---\n${a.textContent}\n--- End of ${a.name} ---`)
+              .join("");
+            if (fileTexts) textPart += fileTexts;
           }
-          return { role: m.role, content: m.content };
+
+          // Prepend system & IST rules on the first message in the window
+          if (idx === 0 && m.role === "user") {
+            textPart = `[System Directive: ${systemGuard}]\n\n${textPart}`;
+          }
+
+          // If images are attached on this turn, format as multimodal content array
+          const images = (m.attachments || []).filter(a => a.type === "image" && a.dataUrl);
+          if (images.length > 0 && m.role === "user") {
+            const contentParts = [
+              { type: "text", text: textPart || "Analyze the attached image(s) in detail." }
+            ];
+            images.forEach(img => {
+              contentParts.push({
+                type: "image_url",
+                image_url: { url: img.dataUrl }
+              });
+            });
+            return { role: "user", content: contentParts };
+          }
+
+          return { role: m.role, content: textPart };
         });
 
         try {
+          const requestBody = {
+            model: selectedModel,
+            messages: payloadMessages,
+            stream: false
+          };
+
+          // Automatically attach Google Search grounding when live data is needed
+          if (autoWeb) {
+            requestBody.tools = [{ type: "google_search" }];
+          }
+
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
             method: "POST",
             headers,
             signal: abortController.signal,
-            body: JSON.stringify({
-              model: selectedModel,
-              messages: payloadMessages,
-              stream: false
-            })
+            body: JSON.stringify(requestBody)
           });
 
           clearInterval(timerInterval);
@@ -1396,17 +1875,19 @@
 
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-          // Add speed badge immediately
           const pill = assistantDiv.querySelector(".model-pill");
-          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span><span class="speed-tag">${elapsed}</span>`;
+          pill.innerHTML =
+            `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
+            (autoWeb ? `<span class="web-tag">🌐 Live Web • IST</span>` : "") +
+            `<span class="speed-tag">${elapsed}</span>`;
 
-          // Play smooth typewriter effect
           playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
             session.messages.push({
               role: "assistant",
               content: finalCleanText,
               model: selectedLabel,
-              speed: elapsed
+              speed: elapsed,
+              usedWeb: autoWeb
             });
             session.updatedAt = Date.now();
             saveSessions();
@@ -1433,7 +1914,7 @@
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
-        recognition.lang = "en-US";
+        recognition.lang = "en-IN";
         recognition.interimResults = false;
 
         micBtn.onclick = () => {
