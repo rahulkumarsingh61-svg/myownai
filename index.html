@@ -49,6 +49,145 @@
       overflow: hidden;
     }
 
+    /* ============================
+       AUTH / SIGN UP OVERLAY
+       ============================ */
+    .auth-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at 20% 20%, rgba(59,130,246,0.14), transparent 45%),
+                  radial-gradient(circle at 80% 80%, rgba(99,102,241,0.14), transparent 45%),
+                  #050810;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .auth-screen.hidden { display: none; }
+
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: rgba(17, 24, 39, 0.94);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .auth-brand h2 {
+      font-size: 1.45rem;
+      background: linear-gradient(90deg, #fff, var(--accent));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 4px;
+    }
+
+    .auth-brand p {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--sidebar);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .auth-tab.active {
+      background: var(--surface-2);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
+
+    .auth-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .auth-field label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .auth-input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+      width: 100%;
+    }
+
+    .auth-input:focus { border-color: var(--accent); }
+
+    .auth-error {
+      color: #f87171;
+      font-size: 0.8rem;
+      min-height: 18px;
+      text-align: center;
+    }
+
+    .auth-submit {
+      width: 100%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: opacity 0.15s;
+    }
+
+    .auth-submit:hover { opacity: 0.93; }
+
+    .auth-guest-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 10px;
+      padding: 9px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .auth-guest-btn:hover { color: #fff; border-color: var(--accent); }
+
     /* Sidebar */
     aside {
       width: 275px;
@@ -171,8 +310,62 @@
     .chat-mini-act.pinned { color: #fbbf24; }
     .chat-mini-act.del:hover { color: var(--danger); }
 
+    .sidebar-user-bar {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.02);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .user-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-name-wrap {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .user-name-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email-text {
+      font-size: 0.69rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
     .sidebar-footer {
-      padding: 12px 14px;
+      padding: 10px 14px;
       border-top: 1px solid var(--border);
       font-size: 0.76rem;
       color: var(--muted);
@@ -877,6 +1070,41 @@
 </head>
 <body>
 
+  <!-- Sign Up / Login Screen -->
+  <div class="auth-screen" id="auth-screen">
+    <form class="auth-card" id="auth-form">
+      <div class="auth-brand">
+        <h2>⚡ Nexus AI Studio</h2>
+        <p id="auth-subtitle">Create your free personal AI workspace</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-signup">Sign Up</button>
+        <button type="button" class="auth-tab" id="tab-login">Log In</button>
+      </div>
+
+      <div class="auth-field" id="name-field-wrap">
+        <label for="auth-name">Full Name</label>
+        <input type="text" id="auth-name" class="auth-input" placeholder="e.g. Rahul Singh" />
+      </div>
+
+      <div class="auth-field">
+        <label for="auth-email">Email Address</label>
+        <input type="email" id="auth-email" class="auth-input" placeholder="you@example.com" required />
+      </div>
+
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <input type="password" id="auth-password" class="auth-input" placeholder="Minimum 6 characters" required />
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <button type="submit" class="auth-submit" id="auth-submit-btn">Create Account</button>
+      <button type="button" class="auth-guest-btn" id="guest-btn">Continue as Guest →</button>
+    </form>
+  </div>
+
   <div class="drop-overlay" id="drop-overlay">Drop photos or files here to attach to Nexus AI</div>
 
   <!-- Camera Capture Modal -->
@@ -899,6 +1127,19 @@
       <input type="text" class="search-box" id="chat-search" placeholder="Search saved chats..." />
     </div>
     <div class="chat-list" id="chat-list"></div>
+
+    <!-- Logged-in User Profile Bar -->
+    <div class="sidebar-user-bar">
+      <div class="user-info">
+        <div class="user-avatar" id="user-avatar">G</div>
+        <div class="user-name-wrap">
+          <span class="user-name-text" id="user-name-text">Guest User</span>
+          <span class="user-email-text" id="user-email-text">guest@nexus.ai</span>
+        </div>
+      </div>
+      <button class="mini-btn" id="logout-btn" title="Switch Account or Sign Out">Log out</button>
+    </div>
+
     <div class="sidebar-footer">
       <span id="saved-count">0 saved chats</span>
       <button class="mini-btn" id="export-btn" title="Download current chat as Markdown">Export .md</button>
@@ -983,6 +1224,142 @@
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
 
+      // ==========================================================
+      // AUTHENTICATION & SIGN UP SYSTEM (SHA-256 + Per-User Storage)
+      // ==========================================================
+      const USERS_DB_KEY = "nexus_users_db_v1";
+      const CURRENT_USER_KEY = "nexus_current_user_v1";
+
+      const authScreen = document.getElementById("auth-screen");
+      const authForm = document.getElementById("auth-form");
+      const tabSignup = document.getElementById("tab-signup");
+      const tabLogin = document.getElementById("tab-login");
+      const authSubtitle = document.getElementById("auth-subtitle");
+      const nameFieldWrap = document.getElementById("name-field-wrap");
+      const authNameInput = document.getElementById("auth-name");
+      const authEmailInput = document.getElementById("auth-email");
+      const authPasswordInput = document.getElementById("auth-password");
+      const authErrorEl = document.getElementById("auth-error");
+      const authSubmitBtn = document.getElementById("auth-submit-btn");
+      const guestBtn = document.getElementById("guest-btn");
+
+      const userAvatarEl = document.getElementById("user-avatar");
+      const userNameTextEl = document.getElementById("user-name-text");
+      const userEmailTextEl = document.getElementById("user-email-text");
+      const logoutBtn = document.getElementById("logout-btn");
+
+      let authMode = "signup"; // "signup" | "login"
+      let currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || "null");
+
+      async function hashPassword(pw) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        authErrorEl.textContent = "";
+        if (mode === "signup") {
+          tabSignup.classList.add("active");
+          tabLogin.classList.remove("active");
+          nameFieldWrap.style.display = "flex";
+          authSubtitle.textContent = "Create your free personal AI workspace";
+          authSubmitBtn.textContent = "Create Account";
+        } else {
+          tabLogin.classList.add("active");
+          tabSignup.classList.remove("active");
+          nameFieldWrap.style.display = "none";
+          authSubtitle.textContent = "Sign in to your saved chats & workspace";
+          authSubmitBtn.textContent = "Log In";
+        }
+      }
+
+      tabSignup.onclick = () => setAuthMode("signup");
+      tabLogin.onclick = () => setAuthMode("login");
+
+      function getStorageKeysForUser(user) {
+        const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
+        return {
+          sessionsKey: `nexus_studio_sessions_${slug}_v12`,
+          activeKey: `nexus_studio_active_${slug}_v12`
+        };
+      }
+
+      function applyUserSession(user) {
+        currentUser = user;
+        localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+        authScreen.classList.add("hidden");
+
+        const displayName = user.name || "Guest User";
+        userNameTextEl.textContent = displayName;
+        userEmailTextEl.textContent = user.email || "guest@nexus.ai";
+        userAvatarEl.textContent = displayName.charAt(0).toUpperCase();
+        logoutBtn.textContent = user.isGuest ? "Sign Up" : "Log out";
+
+        const keys = getStorageKeysForUser(user);
+        SESSIONS_KEY = keys.sessionsKey;
+        ACTIVE_KEY = keys.activeKey;
+        sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
+        activeSessionId = localStorage.getItem(ACTIVE_KEY) || null;
+        renderSidebar();
+        renderChat();
+      }
+
+      authForm.onsubmit = async (e) => {
+        e.preventDefault();
+        authErrorEl.textContent = "";
+
+        const name = authNameInput.value.trim();
+        const email = authEmailInput.value.trim().toLowerCase();
+        const password = authPasswordInput.value;
+
+        if (!email || !password) {
+          authErrorEl.textContent = "Please fill in all required fields.";
+          return;
+        }
+        if (password.length < 6) {
+          authErrorEl.textContent = "Password must be at least 6 characters.";
+          return;
+        }
+
+        const usersDb = JSON.parse(localStorage.getItem(USERS_DB_KEY) || "{}");
+        const pwHash = await hashPassword(password);
+
+        if (authMode === "signup") {
+          if (!name) {
+            authErrorEl.textContent = "Please enter your name.";
+            return;
+          }
+          if (usersDb[email]) {
+            authErrorEl.textContent = "An account with this email already exists. Switch to Log In.";
+            return;
+          }
+          usersDb[email] = { name, email, pwHash, createdAt: Date.now() };
+          localStorage.setItem(USERS_DB_KEY, JSON.stringify(usersDb));
+          applyUserSession({ name, email, isGuest: false });
+        } else {
+          const existing = usersDb[email];
+          if (!existing || existing.pwHash !== pwHash) {
+            authErrorEl.textContent = "Invalid email or password.";
+            return;
+          }
+          applyUserSession({ name: existing.name, email: existing.email, isGuest: false });
+        }
+      };
+
+      guestBtn.onclick = () => {
+        applyUserSession({ name: "Guest User", email: "guest@nexus.ai", isGuest: true });
+      };
+
+      logoutBtn.onclick = () => {
+        if (isGenerating) stopGeneration();
+        localStorage.removeItem(CURRENT_USER_KEY);
+        currentUser = null;
+        authPasswordInput.value = "";
+        setAuthMode("signup");
+        authScreen.classList.remove("hidden");
+      };
+
       // Current IST Date & Time Helper
       function getISTNowString() {
         return new Date().toLocaleString("en-IN", {
@@ -1010,19 +1387,15 @@
         return null;
       }
 
-      // ==========================================================
-      // UNIVERSAL ZERO-LATENCY INTENT ROUTER (ALL QUERY TYPES)
-      // ==========================================================
+      // Universal Zero-Latency Intent Router
       function resolveUniversalIntent(promptText, hasAttachments, recentMessages) {
         const trimmed = promptText.trim();
 
-        // 1. Direct URL or bare domain in the current message -> URL_READ
         const directUrl = extractUrlFromText(trimmed);
         if (directUrl) {
           return { route: "URL_READ", url: directUrl };
         }
 
-        // 2. Follow-up reference to a URL discussed earlier in this chat
         const refersToPriorWeb = /\b(that|this|the)\s+(website|web|site|page|link|url|domain|app|portal)\b|\binside\s+(it|that|this)\b/i.test(trimmed);
         if (refersToPriorWeb && Array.isArray(recentMessages)) {
           for (let i = recentMessages.length - 1; i >= 0; i--) {
@@ -1033,56 +1406,45 @@
           }
         }
 
-        // 3. Pure greetings / pleasantries -> DIRECT
         if (!trimmed || /^(hi|hello|hey|yo|good morning|good evening|good afternoon|thanks|thank you|ok|okay|nice|cool)[!.,?]*$/i.test(trimmed)) {
           return { route: "DIRECT", url: null };
         }
 
-        // 4. Pure self-contained code, math, or creative tasks -> DIRECT
         const pureGenerative = /^(write|create|build|generate|make|code|program|refactor|debug|fix|solve|calculate|compute|translate|rewrite|proofread|poem|story|essay)\b/i;
         const needsFreshData = /\b(latest|live|today|tonight|now|current|2025|2026|2027|news|score|price|weather|schedule|update)\b/i;
         if (pureGenerative.test(trimmed) && !needsFreshData.test(trimmed)) {
           return { route: "DIRECT", url: null };
         }
 
-        // 5. Image / File vision inspection -> DIRECT
         if (hasAttachments && !needsFreshData.test(trimmed)) {
           return { route: "DIRECT", url: null };
         }
 
-        // 6. All other queries -> Live Web Grounding (IST)
         return { route: "SEARCH", url: null };
       }
 
-      // Multi-Source Live URL Reader (Same-Origin DOM + Jina + AllOrigins Fallback)
+      // Multi-Source Live URL Reader
       async function fetchUrlContext(targetUrl, signal) {
         if (!targetUrl) return "";
 
-        // Attempt 0: If user asks about the exact live app/domain currently open, inspect live DOM directly in 0ms!
         try {
           const parsedTarget = new URL(targetUrl);
           if (parsedTarget.hostname === window.location.hostname) {
             const pageTitle = document.title || "Nexus AI Studio";
-            const metaDesc = document.querySelector('meta[name="description"]')?.content || "";
             const headerBtns = Array.from(document.querySelectorAll("header button, header select"))
               .map(el => el.innerText.trim().replace(/\s+/g, " "))
               .filter(Boolean)
               .join(" | ");
-            const starters = Array.from(document.querySelectorAll(".starter-card"))
-              .map(el => el.innerText.trim().replace(/\s+/g, " - "))
-              .join("; ");
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Description: ${metaDesc || "Autonomous AI Studio web app with Saved Chats sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and Zero-Latency Intent Routing (Direct, Live Web in IST, and URL Reader)."}\n` +
+              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and Zero-Latency Intent Routing (Direct, Live Web in IST, and URL Reader).\n` +
               `Toolbar Controls: ${headerBtns}\n` +
-              (starters ? `Starter Capabilities: ${starters}\n` : "") +
               `--- End Live Webpage Inspection ---`
             );
           }
         } catch {}
 
-        // Attempt 1: r.jina.ai (clean Markdown extraction)
         try {
           const c1 = new AbortController();
           const t1 = setTimeout(() => c1.abort(), 6500);
@@ -1098,7 +1460,6 @@
           }
         } catch {}
 
-        // Attempt 2: AllOrigins raw HTML + visible text & metadata fallback
         try {
           const c2 = new AbortController();
           const t2 = setTimeout(() => c2.abort(), 6000);
@@ -1122,7 +1483,6 @@
         return "";
       }
 
-      // Identity Query Detector ("who are you", "who are you and what can you do", etc.)
       function isIdentityQuestion(promptText) {
         const q = promptText.toLowerCase().replace(/[?!.,]/g, "").trim();
         const patterns = [
@@ -1146,8 +1506,10 @@
       }
 
       function buildSystemDirective(route, targetUrl, hasUrlContext) {
+        const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
         return (
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
+          userGreeting +
           `Current IST: ${getISTNowString()}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (route === "SEARCH"
@@ -1175,9 +1537,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v11";
-      const ACTIVE_KEY = "nexus_studio_active_v11";
-      const THEME_KEY = "nexus_studio_theme_v11";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v12";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v12";
+      const THEME_KEY = "nexus_studio_theme_v12";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1209,8 +1571,8 @@
       const statusDot = document.getElementById("status-dot");
       const statusText = document.getElementById("status-text");
 
-      let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
-      let activeSessionId = localStorage.getItem(ACTIVE_KEY) || null;
+      let sessions = [];
+      let activeSessionId = null;
       let pendingAttachments = [];
       let cameraStream = null;
       let taskMode = false;
@@ -1284,9 +1646,7 @@
         };
       });
 
-      // ============================
-      // Attachments: Files, Photos, Paste & Live Camera
-      // ============================
+      // Attachments
       function renderAttachmentTray() {
         attachmentTray.innerHTML = "";
         if (pendingAttachments.length === 0) {
@@ -1411,9 +1771,7 @@
         stopCamera();
       };
 
-      // ============================
       // Saved Sessions Management
-      // ============================
       function saveSessions() {
         try {
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
@@ -1530,9 +1888,7 @@
         }
       }
 
-      // ============================
       // Output Sanitizer & Rich Markdown Formatter
-      // ============================
       function sanitizeResponse(raw) {
         return raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
@@ -1686,7 +2042,6 @@
         return html;
       }
 
-      // Copy Code & Save Code File Delegation
       chatContainer.addEventListener("click", (e) => {
         if (e.target.matches("[data-copy-code]")) {
           const codeEl = e.target.closest(".code-wrapper").querySelector("code");
@@ -1806,16 +2161,17 @@
         chatContainer.innerHTML = "";
 
         if (session.messages.length === 0) {
+          const welcomeName = currentUser && !currentUser.isGuest ? `, ${escapeHtml(currentUser.name.split(" ")[0])}` : "";
           chatContainer.innerHTML = `
             <div class="empty-state">
-              <h1>Nexus AI Studio</h1>
+              <h1>Welcome${welcomeName} to Nexus AI</h1>
               <p>Context-aware zero-latency routing across all models — handles live search (IST), URL reading & follow-ups, vision, and code.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
                   <span>Auto-triggers Live Web Grounding</span>
                 </div>
-                <div class="starter-card" data-prompt="Tell me about this website and what is inside it.">
+                <div class="starter-card" data-prompt="Tell me about this web https://app-nexus.duckdns.org/">
                   <strong>🔗 Live Webpage Reader</strong>
                   <span>Reads any domain or URL + follow-ups</span>
                 </div>
@@ -1941,15 +2297,14 @@
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
-        // Instant Identity Lock interception
         if (isIdentityQuestion(userText) && !hasAtts) {
           const identityReply =
             "I'm **Nexus AI** — your intelligent assistant powered by the **Nexus AI Engine**.\n\n" +
             "### What I Can Do for You\n" +
             "- **🧠 Universal Context-Aware Routing:** Automatically switches between fast Direct replies, Live Web Grounding in **IST**, and Live URL Reading (even on follow-up questions).\n" +
+            "- **🔐 Personal Accounts & Saved Chats:** Sign up or log in to keep your conversation history organized.\n" +
             "- **📷 Live Camera & Vision:** Snap photos with your camera or upload/paste screenshots and code files.\n" +
-            "- **💻 Instant Code Blocks:** Generates clean code with one-click **Copy Code** and **Save** buttons.\n" +
-            "- **⚡ All Intelligence Tiers:** Supports Nexus Turbo, Pro, Ultra, DeepThink, and Auto with saved chats.";
+            "- **💻 Instant Code Blocks:** Generates clean code with one-click **Copy Code** and **Save** buttons.";
 
           const assistantDiv = appendMessageDOM("assistant", "", selectedLabel, "0.05s", session.messages.length, [], "DIRECT");
           const bodyDiv = assistantDiv.querySelector(".msg-body");
@@ -1980,7 +2335,6 @@
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
-        // 0ms Universal Intent + Coreference Resolution
         const decision = resolveUniversalIntent(userText, hasAtts, priorMessages);
         const routeType = decision.route;
 
@@ -2012,8 +2366,6 @@
             stageText = "Analyzing webpage";
           }
 
-          // Only enable X-Gemini-Mode: task when searching the web OR when URL content was successfully fetched
-          // (prevents Gemini's server-side URL tool from crashing on brand-new unindexed http:// URLs)
           const needsTaskGrounding = taskMode || routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
           const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
 
@@ -2022,7 +2374,6 @@
             headers["X-Gemini-Mode"] = "task";
           }
 
-          // Build compact 4-turn history + attached files/images + fetched URL context
           const recentHistory = session.messages.slice(-4);
           const payloadMessages = recentHistory.map((m, idx) => {
             let textPart = m.content || "";
@@ -2129,7 +2480,7 @@
         }
       }
 
-      // Voice Input (Web Speech API)
+      // Voice Input
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
@@ -2190,9 +2541,12 @@
 
       sendBtn.onclick = sendMessage;
 
-      // Boot
-      renderSidebar();
-      renderChat();
+      // Boot Auth or Restore Active User Session
+      if (currentUser) {
+        applyUserSession(currentUser);
+      } else {
+        setAuthMode("signup");
+      }
     })();
   </script>
 </body>
