@@ -1294,8 +1294,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v13`,
-          activeKey: `nexus_studio_active_${slug}_v13`
+          sessionsKey: `nexus_studio_sessions_${slug}_v14`,
+          activeKey: `nexus_studio_active_${slug}_v14`
         };
       }
 
@@ -1404,10 +1404,6 @@
 
       // ==========================================================
       // TRUE AI-DRIVEN DYNAMIC AUTO-ROUTER (ZERO HARDCODING)
-      // Uses the AI model itself to classify whether ANY query needs:
-      // - URL_READ (inspecting a URL or referring to a prior URL)
-      // - SEARCH   (real-time / live web results)
-      // - DIRECT   (built-in knowledge, coding, tutorials, reasoning)
       // ==========================================================
       async function autoClassifyIntent(promptText, hasAttachments, recentMessages, signal) {
         const trimmed = promptText.trim();
@@ -1418,16 +1414,17 @@
           return { route: "URL_READ", url: directUrl };
         }
 
-        // 2. Ask the fast model itself to classify intent & resolve any prior URL reference
+        // 2. Ask the AI classifier model itself to classify intent dynamically
         const priorContext = (recentMessages || [])
           .slice(-4)
+          .filter(m => !/don't have access to live search/i.test(m.content || ""))
           .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.resolvedUrl || m.content || "").slice(0, 220)}`)
           .join("\n");
 
         const routerPrompt =
           `Classify the user's latest message into ONE route based on whether it requires external live data:\n` +
           `- URL_READ: The user wants to inspect/ask about a specific webpage or a website/link mentioned in the conversation history.\n` +
-          `- SEARCH: The user needs real-time, live, current, breaking, local, or post-cutoff web facts (live scores, weather, today's news, current prices, schedules, recent events).\n` +
+          `- SEARCH: The user needs real-time, live, current, breaking, local, or post-cutoff web facts (live scores, cricket/football matches, weather, today's news, current prices, schedules, recent events).\n` +
           `- DIRECT: The user can be answered directly from AI knowledge without web search (coding, HTML/JS/Python, tutorials, how-to guides, explanations, math, writing, greetings, or analyzing attached files/images).\n\n` +
           `Conversation context:\n${priorContext || "(none)"}\n\n` +
           `Latest message: "${trimmed}" (hasAttachments=${hasAttachments})\n\n` +
@@ -1435,7 +1432,7 @@
 
         try {
           const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 3500);
+          const t = setTimeout(() => c.abort(), 8500);
           if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
 
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
@@ -1471,8 +1468,8 @@
           }
         } catch {}
 
-        // Safe default if classifier times out: Direct unless user forced Web ON
-        return { route: taskMode ? "SEARCH" : "DIRECT", url: null };
+        // If classifier couldn't respond in time, default to SEARCH so live questions still get web grounding
+        return { route: "SEARCH", url: null };
       }
 
       // Multi-Source Live URL Reader
@@ -1543,7 +1540,7 @@
           `Current IST: ${getISTNowString()}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (route === "SEARCH"
-            ? `Use Google Search to retrieve real-time, verified web results for this query. `
+            ? `Search Google right now for live, up-to-date, verified real-time web results to answer this query completely. `
             : "") +
           (route === "URL_READ"
             ? (hasUrlContext
@@ -1567,9 +1564,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v13";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v13";
-      const THEME_KEY = "nexus_studio_theme_v13";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v14";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v14";
+      const THEME_KEY = "nexus_studio_theme_v14";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -2332,13 +2329,14 @@
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
-        const assistantDiv = appendMessageDOM("assistant", "⚡ Analyzing intent...", selectedLabel, "", session.messages.length, [], "DIRECT");
+        const initialRoute = taskMode ? "SEARCH" : "DIRECT";
+        const assistantDiv = appendMessageDOM("assistant", "⚡ Analyzing intent...", selectedLabel, "", session.messages.length, [], initialRoute);
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText = "Auto-routing query";
+        let stageText = taskMode ? "Searching live web & generating" : "Auto-routing query";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -2346,7 +2344,7 @@
         }, 100);
 
         try {
-          // Step 1: Dynamic AI Auto-Routing (no hardcoded keyword lists)
+          // Step 1: Dynamic AI Auto-Routing
           const decision = taskMode
             ? { route: "SEARCH", url: null }
             : await autoClassifyIntent(userText, hasAtts, priorMessages, abortController.signal);
@@ -2357,7 +2355,6 @@
             lastUserMsg.resolvedUrl = decision.url;
           }
 
-          // Immediately update badge to reflect the TRUE selected route
           pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>` + renderRouteBadgeHtml(routeType);
 
           let urlContextText = "";
@@ -2371,7 +2368,6 @@
             stageText = "Generating from knowledge";
           }
 
-          // Enable Google Search grounding ONLY when routeType is SEARCH (or URL_READ with valid context)
           const useWebGrounding = routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
           const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
 
@@ -2380,8 +2376,12 @@
             headers["X-Gemini-Mode"] = "task";
           }
 
-          const recentHistory = session.messages.slice(-4);
-          const payloadMessages = recentHistory.map((m, idx) => {
+          // Filter out any past search-refusal messages so they never poison follow-up turns
+          const cleanHistory = session.messages
+            .slice(-4)
+            .filter((m, idx, arr) => idx === arr.length - 1 || !/don't have access to live search/i.test(m.content || ""));
+
+          const payloadMessages = cleanHistory.map((m, idx) => {
             let textPart = m.content || "";
 
             if (m.role === "assistant" && textPart.length > 450) {
@@ -2396,7 +2396,7 @@
               if (fileTexts) textPart += fileTexts;
             }
 
-            if (m.role === "user" && idx === recentHistory.length - 1) {
+            if (m.role === "user" && idx === cleanHistory.length - 1) {
               if (urlContextText) {
                 textPart += urlContextText;
               } else if (routeType === "URL_READ" && decision.url) {
