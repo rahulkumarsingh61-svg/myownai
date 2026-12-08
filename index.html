@@ -1183,7 +1183,7 @@
           <option value="gemini-auto">Nexus Auto</option>
         </select>
 
-        <button class="icon-btn" id="task-mode-btn" title="Force Deep Task Mode on All Messages">Task: OFF</button>
+        <button class="icon-btn" id="task-mode-btn" title="Force Live Web Search on All Messages">Web: AUTO</button>
       </div>
     </header>
 
@@ -1248,10 +1248,9 @@
       const userEmailTextEl = document.getElementById("user-email-text");
       const logoutBtn = document.getElementById("logout-btn");
 
-      let authMode = "signup"; // "signup" | "login"
+      let authMode = "signup";
       let currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || "null");
 
-      // Works in both HTTPS (WebCrypto SHA-256) and HTTP (pure JS fallback)
       async function hashPassword(pw) {
         try {
           if (window.crypto && window.crypto.subtle) {
@@ -1260,7 +1259,6 @@
           }
         } catch {}
 
-        // Pure-JS deterministic hash fallback for HTTP pages
         let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
         for (let i = 0; i < pw.length; i++) {
           const ch = pw.charCodeAt(i);
@@ -1296,8 +1294,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v12`,
-          activeKey: `nexus_studio_active_${slug}_v12`
+          sessionsKey: `nexus_studio_sessions_${slug}_v13`,
+          activeKey: `nexus_studio_active_${slug}_v13`
         };
       }
 
@@ -1404,40 +1402,77 @@
         return null;
       }
 
-      // Universal Zero-Latency Intent Router
-      function resolveUniversalIntent(promptText, hasAttachments, recentMessages) {
+      // ==========================================================
+      // TRUE AI-DRIVEN DYNAMIC AUTO-ROUTER (ZERO HARDCODING)
+      // Uses the AI model itself to classify whether ANY query needs:
+      // - URL_READ (inspecting a URL or referring to a prior URL)
+      // - SEARCH   (real-time / live web results)
+      // - DIRECT   (built-in knowledge, coding, tutorials, reasoning)
+      // ==========================================================
+      async function autoClassifyIntent(promptText, hasAttachments, recentMessages, signal) {
         const trimmed = promptText.trim();
 
+        // 1. Structural URL check (explicit URL or bare domain)
         const directUrl = extractUrlFromText(trimmed);
         if (directUrl) {
           return { route: "URL_READ", url: directUrl };
         }
 
-        const refersToPriorWeb = /\b(that|this|the)\s+(website|web|site|page|link|url|domain|app|portal)\b|\binside\s+(it|that|this)\b/i.test(trimmed);
-        if (refersToPriorWeb && Array.isArray(recentMessages)) {
-          for (let i = recentMessages.length - 1; i >= 0; i--) {
-            const foundPriorUrl = recentMessages[i].resolvedUrl || extractUrlFromText(recentMessages[i].content || "");
-            if (foundPriorUrl) {
-              return { route: "URL_READ", url: foundPriorUrl };
+        // 2. Ask the fast model itself to classify intent & resolve any prior URL reference
+        const priorContext = (recentMessages || [])
+          .slice(-4)
+          .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.resolvedUrl || m.content || "").slice(0, 220)}`)
+          .join("\n");
+
+        const routerPrompt =
+          `Classify the user's latest message into ONE route based on whether it requires external live data:\n` +
+          `- URL_READ: The user wants to inspect/ask about a specific webpage or a website/link mentioned in the conversation history.\n` +
+          `- SEARCH: The user needs real-time, live, current, breaking, local, or post-cutoff web facts (live scores, weather, today's news, current prices, schedules, recent events).\n` +
+          `- DIRECT: The user can be answered directly from AI knowledge without web search (coding, HTML/JS/Python, tutorials, how-to guides, explanations, math, writing, greetings, or analyzing attached files/images).\n\n` +
+          `Conversation context:\n${priorContext || "(none)"}\n\n` +
+          `Latest message: "${trimmed}" (hasAttachments=${hasAttachments})\n\n` +
+          `Reply with ONLY one line: DIRECT | SEARCH | URL_READ:<full_url_from_context>`;
+
+        try {
+          const c = new AbortController();
+          const t = setTimeout(() => c.abort(), 3500);
+          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
+
+          const res = await fetch(`${_gate()}/v1/chat/completions`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: c.signal,
+            body: JSON.stringify({
+              model: "gemini-3.8-flash",
+              messages: [{ role: "user", content: routerPrompt }],
+              stream: false
+            })
+          });
+          clearTimeout(t);
+
+          if (res.ok) {
+            const data = await res.json();
+            const verdict = (data.choices?.[0]?.message?.content || "").trim();
+
+            if (/^URL_READ/i.test(verdict)) {
+              const extracted = extractUrlFromText(verdict);
+              if (extracted) return { route: "URL_READ", url: extracted };
+              for (let i = (recentMessages || []).length - 1; i >= 0; i--) {
+                const prevUrl = recentMessages[i].resolvedUrl || extractUrlFromText(recentMessages[i].content || "");
+                if (prevUrl) return { route: "URL_READ", url: prevUrl };
+              }
+            }
+            if (/^SEARCH\b/i.test(verdict)) {
+              return { route: "SEARCH", url: null };
+            }
+            if (/^DIRECT\b/i.test(verdict)) {
+              return { route: "DIRECT", url: null };
             }
           }
-        }
+        } catch {}
 
-        if (!trimmed || /^(hi|hello|hey|yo|good morning|good evening|good afternoon|thanks|thank you|ok|okay|nice|cool)[!.,?]*$/i.test(trimmed)) {
-          return { route: "DIRECT", url: null };
-        }
-
-        const pureGenerative = /^(write|create|build|generate|make|code|program|refactor|debug|fix|solve|calculate|compute|translate|rewrite|proofread|poem|story|essay)\b/i;
-        const needsFreshData = /\b(latest|live|today|tonight|now|current|2025|2026|2027|news|score|price|weather|schedule|update)\b/i;
-        if (pureGenerative.test(trimmed) && !needsFreshData.test(trimmed)) {
-          return { route: "DIRECT", url: null };
-        }
-
-        if (hasAttachments && !needsFreshData.test(trimmed)) {
-          return { route: "DIRECT", url: null };
-        }
-
-        return { route: "SEARCH", url: null };
+        // Safe default if classifier times out: Direct unless user forced Web ON
+        return { route: taskMode ? "SEARCH" : "DIRECT", url: null };
       }
 
       // Multi-Source Live URL Reader
@@ -1455,7 +1490,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and Zero-Latency Intent Routing (Direct, Live Web in IST, and URL Reader).\n` +
+              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and AI-Driven Dynamic Auto-Routing (Direct Knowledge, Live Web in IST, and URL Reader).\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1500,28 +1535,6 @@
         return "";
       }
 
-      function isIdentityQuestion(promptText) {
-        const q = promptText.toLowerCase().replace(/[?!.,]/g, "").trim();
-        const patterns = [
-          /^who are you(\s+and\s+what\s+can\s+you\s+do)?$/,
-          /^what are you(\s+and\s+what\s+can\s+you\s+do)?$/,
-          /^what can you do$/,
-          /^what is your name$/,
-          /^whats your name$/,
-          /^tell me about yourself$/,
-          /^introduce yourself$/,
-          /^who created you$/,
-          /^who made you$/,
-          /^who built you$/,
-          /^are you gemini/,
-          /^are you chatgpt/,
-          /^what ai are you/,
-          /^which ai are you/,
-          /^what model are you/
-        ];
-        return patterns.some(rx => rx.test(q));
-      }
-
       function buildSystemDirective(route, targetUrl, hasUrlContext) {
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
         return (
@@ -1530,7 +1543,7 @@
           `Current IST: ${getISTNowString()}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (route === "SEARCH"
-            ? `Use Google Search when needed for verified real-time facts, live scores, entities, or current info. `
+            ? `Use Google Search to retrieve real-time, verified web results for this query. `
             : "") +
           (route === "URL_READ"
             ? (hasUrlContext
@@ -1554,9 +1567,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v12";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v12";
-      const THEME_KEY = "nexus_studio_theme_v12";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v13";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v13";
+      const THEME_KEY = "nexus_studio_theme_v13";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -2182,23 +2195,23 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Context-aware zero-latency routing across all models — handles live search (IST), URL reading & follow-ups, vision, and code.</p>
+              <p>Dynamic AI auto-routing — automatically distinguishes built-in knowledge, real-time web results (IST), and live webpages.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
-                  <span>Auto-triggers Live Web Grounding</span>
+                  <span>Auto-routes to Live Web Search</span>
                 </div>
                 <div class="starter-card" data-prompt="Tell me about this web https://app-nexus.duckdns.org/">
                   <strong>🔗 Live Webpage Reader</strong>
-                  <span>Reads any domain or URL + follow-ups</span>
+                  <span>Auto-routes to Live URL Reader</span>
                 </div>
                 <div class="starter-card" data-prompt="Write a complete, single-file HTML5 neon space shooter game.">
                   <strong>💻 Instant Code Generator</strong>
-                  <span>Fast Direct mode + Copy & Save buttons</span>
+                  <span>Auto-routes to fast Direct Knowledge</span>
                 </div>
                 <div class="starter-card" data-prompt="Who are you and what can you do?">
                   <strong>⚡ Meet Nexus AI</strong>
-                  <span>Explore vision, camera, files & AI Router</span>
+                  <span>Dynamic AI identity & capabilities</span>
                 </div>
               </div>
             </div>
@@ -2314,62 +2327,18 @@
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
-        if (isIdentityQuestion(userText) && !hasAtts) {
-          const identityReply =
-            "I'm **Nexus AI** — your intelligent assistant powered by the **Nexus AI Engine**.\n\n" +
-            "### What I Can Do for You\n" +
-            "- **🧠 Universal Context-Aware Routing:** Automatically switches between fast Direct replies, Live Web Grounding in **IST**, and Live URL Reading (even on follow-up questions).\n" +
-            "- **🔐 Personal Accounts & Saved Chats:** Sign up or log in to keep your conversation history organized.\n" +
-            "- **📷 Live Camera & Vision:** Snap photos with your camera or upload/paste screenshots and code files.\n" +
-            "- **💻 Instant Code Blocks:** Generates clean code with one-click **Copy Code** and **Save** buttons.";
-
-          const assistantDiv = appendMessageDOM("assistant", "", selectedLabel, "0.05s", session.messages.length, [], "DIRECT");
-          const bodyDiv = assistantDiv.querySelector(".msg-body");
-          const skipBtn = assistantDiv.querySelector(".skip-type-btn");
-          isGenerating = true;
-          sendBtn.textContent = "Stop";
-          sendBtn.classList.add("stop");
-
-          playTypewriter(identityReply, bodyDiv, skipBtn, (finalClean) => {
-            session.messages.push({
-              role: "assistant",
-              content: finalClean,
-              model: selectedLabel,
-              speed: "0.05s",
-              routeType: "DIRECT"
-            });
-            saveSessions();
-            isGenerating = false;
-            sendBtn.textContent = "Send";
-            sendBtn.classList.remove("stop");
-            promptInput.focus();
-          });
-          return;
-        }
-
         isGenerating = true;
         sendBtn.textContent = "Stop";
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
-        const decision = resolveUniversalIntent(userText, hasAtts, priorMessages);
-        const routeType = decision.route;
-
-        if (lastUserMsg && decision.url) {
-          lastUserMsg.resolvedUrl = decision.url;
-        }
-
-        const assistantDiv = appendMessageDOM("assistant", "⚡ Connecting...", selectedLabel, "", session.messages.length, [], routeType);
+        const assistantDiv = appendMessageDOM("assistant", "⚡ Analyzing intent...", selectedLabel, "", session.messages.length, [], "DIRECT");
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
+        const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText =
-          routeType === "URL_READ"
-            ? `Reading ${decision.url}`
-            : routeType === "SEARCH"
-            ? "Searching live web & generating"
-            : "Generating";
+        let stageText = "Auto-routing query";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -2377,17 +2346,37 @@
         }, 100);
 
         try {
-          let urlContextText = "";
-          if (routeType === "URL_READ" && decision.url) {
-            urlContextText = await fetchUrlContext(decision.url, abortController.signal);
-            stageText = "Analyzing webpage";
+          // Step 1: Dynamic AI Auto-Routing (no hardcoded keyword lists)
+          const decision = taskMode
+            ? { route: "SEARCH", url: null }
+            : await autoClassifyIntent(userText, hasAtts, priorMessages, abortController.signal);
+
+          const routeType = decision.route;
+
+          if (lastUserMsg && decision.url) {
+            lastUserMsg.resolvedUrl = decision.url;
           }
 
-          const needsTaskGrounding = taskMode || routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
+          // Immediately update badge to reflect the TRUE selected route
+          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>` + renderRouteBadgeHtml(routeType);
+
+          let urlContextText = "";
+          if (routeType === "URL_READ" && decision.url) {
+            stageText = `Reading ${decision.url}`;
+            urlContextText = await fetchUrlContext(decision.url, abortController.signal);
+            stageText = "Analyzing webpage";
+          } else if (routeType === "SEARCH") {
+            stageText = "Searching live web & generating";
+          } else {
+            stageText = "Generating from knowledge";
+          }
+
+          // Enable Google Search grounding ONLY when routeType is SEARCH (or URL_READ with valid context)
+          const useWebGrounding = routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
           const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
 
           const headers = { "Content-Type": "application/json" };
-          if (needsTaskGrounding) {
+          if (useWebGrounding) {
             headers["X-Gemini-Mode"] = "task";
           }
 
@@ -2461,7 +2450,6 @@
 
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-          const pill = assistantDiv.querySelector(".model-pill");
           pill.innerHTML =
             `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
             renderRouteBadgeHtml(routeType) +
@@ -2532,7 +2520,7 @@
 
       taskModeBtn.onclick = () => {
         taskMode = !taskMode;
-        taskModeBtn.textContent = taskMode ? "Task: ON" : "Task: OFF";
+        taskModeBtn.textContent = taskMode ? "Web: ON" : "Web: AUTO";
         taskModeBtn.classList.toggle("active", taskMode);
       };
 
