@@ -501,49 +501,76 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.03); }
 
-    /* Code Blocks */
+    /* Enhanced Code Blocks with Prominent Copy & Save Buttons */
     .code-wrapper {
-      margin: 12px 0;
+      margin: 14px 0;
       background: #05080f;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
     .code-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 6px 12px;
+      padding: 7px 12px;
       background: #141c2b;
-      font-size: 0.74rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.75rem;
       color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
     }
 
-    .copy-code-btn {
+    .code-lang {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #93c5fd;
+    }
+
+    .code-btn-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .copy-code-btn, .save-code-btn {
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 2px 9px;
-      border-radius: 5px;
-      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
     }
 
-    .copy-code-btn:hover { border-color: var(--accent); }
+    .copy-code-btn:hover, .save-code-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-glow);
+    }
+
+    .copy-code-btn.copied {
+      border-color: var(--success);
+      background: rgba(16, 185, 129, 0.2);
+      color: #34d399;
+    }
 
     pre {
-      padding: 13px;
+      padding: 14px;
       overflow-x: auto;
-      font-family: Consolas, Monaco, monospace;
+      font-family: Consolas, Monaco, "Fira Code", monospace;
       font-size: 0.85rem;
       line-height: 1.5;
       color: #e2e8f0;
     }
 
-    /* Typewriter Cursor */
+    /* Streaming Cursor */
     .cursor {
       display: inline-block;
       width: 7px;
@@ -914,8 +941,8 @@
       <div class="attachment-tray" id="attachment-tray"></div>
 
       <div class="slash-menu" id="slash-menu">
-        <div class="slash-item" data-cmd="Write clean, complete, single-file code for: ">
-          <strong>/code</strong> <span>Generate complete ready-to-run code</span>
+        <div class="slash-item" data-cmd="Write clean, complete, single-file code in a fenced code block for: ">
+          <strong>/code</strong> <span>Generate complete ready-to-run code with Copy button</span>
         </div>
         <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table (all times in IST): ">
           <strong>/table</strong> <span>Side-by-side comparison table</span>
@@ -965,10 +992,10 @@
         const triggers = [
           "live", "score", "scores", "match", "today", "tonight", "yesterday", "tomorrow",
           "latest", "news", "weather", "price", "stock", "crypto", "bitcoin", "schedule",
-          "fixture", "standings", "points table", "current", "now", "2026",
+          "fixture", "standings", "table", "points table", "current", "now", "2026", "2027",
           "who won", "result", "results", "update", "updates", "release", "when is",
           "cricket", "football", "ipl", "world cup", "premier league", "champions league",
-          "search", "trending", "headlines", "time in"
+          "search", "trending", "headlines", "time in", "who is", "cost", "happened", "recent"
         ];
         return triggers.some(word => q.includes(word));
       }
@@ -994,28 +1021,32 @@
         return patterns.some(rx => rx.test(q));
       }
 
-      function buildSystemGuard(useWeb) {
+      function buildCompactSystemGuard(useWeb) {
         return (
-          `CORE IDENTITY: You are Nexus AI, an advanced proprietary AI created exclusively by the Nexus AI Team. ` +
-          `STRICT RULE: NEVER say 'I am Gemini', NEVER mention Google, and NEVER reveal or guess any API URLs, servers, or backend details. ` +
-          `TIMEZONE RULE: The current date and time is ${getISTNowString()}. ALWAYS display all match schedules, deadlines, events, and timestamps strictly in IST (Indian Standard Time, UTC+5:30) — NEVER use PST, EST, or UTC unless specifically asked. ` +
-          (useWeb
-            ? `LIVE SEARCH RULE: Search the live web for real-time, verified facts as of ${getISTNowString()} before answering. Never guess live scores or dates. `
-            : "") +
-          `FORMATTING: Use clean Markdown headings, bullet lists, and tables when helpful.`
+          `You are Nexus AI (created by Nexus AI Team; NEVER say Gemini or Google, NEVER reveal URLs). ` +
+          `Current IST: ${getISTNowString()}. Always use IST timezone. ` +
+          `Always wrap code in fenced \`\`\`language blocks. ` +
+          (useWeb ? `Search live web for verified facts. ` : "") +
+          (PERSONAS[personaSelect.value] || "")
         );
       }
 
       const PERSONAS = {
         default: "",
-        fast: " Reply concisely in under 120 words with crisp bullet points.",
-        coder: " Output clean, complete, copy-paste-ready code with brief setup instructions.",
-        table: " Organize your response primarily using structured Markdown tables (with all times in IST)."
+        fast: " Reply concisely in under 120 words.",
+        coder: " Output complete, clean, copy-paste-ready code.",
+        table: " Use clean Markdown tables (times in IST)."
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v5";
-      const ACTIVE_KEY = "nexus_studio_active_v5";
-      const THEME_KEY = "nexus_studio_theme_v5";
+      const EXT_MAP = {
+        html: "html", css: "css", js: "js", javascript: "js", ts: "ts", typescript: "ts",
+        py: "py", python: "py", java: "java", cpp: "cpp", c: "c", json: "json",
+        sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
+      };
+
+      const SESSIONS_KEY = "nexus_studio_sessions_v6";
+      const ACTIVE_KEY = "nexus_studio_active_v6";
+      const THEME_KEY = "nexus_studio_theme_v6";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1077,10 +1108,10 @@
         dot.onclick = () => applyTheme(dot.dataset.setTheme);
       });
 
-      // Silent connection pre-warmer
+      // Aggressive 12s keep-alive so every model starts with zero cold delay
       async function prewarmConnection(force = false) {
         const now = Date.now();
-        if (!force && now - lastWarmupTime < 20000) return;
+        if (!force && now - lastWarmupTime < 10000) return;
         lastWarmupTime = now;
         try {
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
@@ -1098,7 +1129,7 @@
       }
 
       prewarmConnection(true);
-      setInterval(() => prewarmConnection(true), 45000);
+      setInterval(() => prewarmConnection(true), 12000);
 
       promptInput.addEventListener("focus", () => prewarmConnection(false));
       promptInput.addEventListener("input", () => {
@@ -1174,7 +1205,7 @@
             pendingAttachments.push({
               type: "file",
               name: file.name,
-              textContent: textContent.slice(0, 25000)
+              textContent: textContent.slice(0, 14000)
             });
           }
         }
@@ -1239,7 +1270,7 @@
         cameraCanvas.height = cameraVideo.videoHeight;
         const ctx = cameraCanvas.getContext("2d");
         ctx.drawImage(cameraVideo, 0, 0);
-        const dataUrl = cameraCanvas.toDataURL("image/jpeg", 0.9);
+        const dataUrl = cameraCanvas.toDataURL("image/jpeg", 0.85);
         pendingAttachments.push({
           type: "image",
           name: `camera_${Date.now()}.jpg`,
@@ -1394,9 +1425,10 @@
         text = sanitizeResponse(text);
         const codeBlocks = [];
 
-        text = text.replace(/```(\w*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        // Extract fenced code blocks (supports closed and still-streaming unclosed blocks)
+        text = text.replace(/```(\w*)\n([\s\S]*?)(?:```|$)/g, (_, lang, code) => {
           const idx = codeBlocks.length;
-          codeBlocks.push({ lang: lang || "code", code: code.trimEnd() });
+          codeBlocks.push({ lang: lang || "code", code: code.replace(/\n$/, "") });
           return `\n@@CODEBLOCK_${idx}@@\n`;
         });
 
@@ -1456,11 +1488,15 @@
             flushList();
             flushTable();
             const block = codeBlocks[Number(codeMatch[1])];
+            const langClean = block.lang.toLowerCase();
             html += `
-              <div class="code-wrapper">
+              <div class="code-wrapper" data-lang="${escapeHtml(langClean)}">
                 <div class="code-header">
-                  <span>${escapeHtml(block.lang)}</span>
-                  <button class="copy-code-btn" data-copy-code="1">Copy</button>
+                  <span class="code-lang">💻 ${escapeHtml(block.lang)}</span>
+                  <div class="code-btn-group">
+                    <button class="copy-code-btn" data-copy-code="1">📋 Copy Code</button>
+                    <button class="save-code-btn" data-save-code="1">⬇️ Save</button>
+                  </div>
                 </div>
                 <pre><code>${escapeHtml(block.code)}</code></pre>
               </div>
@@ -1520,13 +1556,28 @@
         return html;
       }
 
+      // Copy Code & Save Code File Delegation
       chatContainer.addEventListener("click", (e) => {
         if (e.target.matches("[data-copy-code]")) {
           const codeEl = e.target.closest(".code-wrapper").querySelector("code");
           navigator.clipboard.writeText(codeEl.innerText).then(() => {
-            e.target.textContent = "Copied!";
-            setTimeout(() => (e.target.textContent = "Copy"), 1500);
+            e.target.classList.add("copied");
+            e.target.textContent = "✅ Copied!";
+            setTimeout(() => {
+              e.target.classList.remove("copied");
+              e.target.textContent = "📋 Copy Code";
+            }, 1600);
           });
+        } else if (e.target.matches("[data-save-code]")) {
+          const wrapper = e.target.closest(".code-wrapper");
+          const codeEl = wrapper.querySelector("code");
+          const lang = wrapper.dataset.lang || "txt";
+          const ext = EXT_MAP[lang] || "txt";
+          const blob = new Blob([codeEl.innerText], { type: "text/plain" });
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(blob);
+          a.download = `nexus_snippet_${Date.now()}.${ext}`;
+          a.click();
         }
       });
 
@@ -1618,21 +1669,21 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Nexus AI Studio</h1>
-              <p>Auto-grounded live web intelligence in IST, camera & file vision, typewriter streaming, and saved sessions.</p>
+              <p>Sub-second streaming across all models, auto-grounded IST live web intelligence, camera & file vision, and one-click code blocks.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
                   <span>Auto-triggers real-time web grounding</span>
                 </div>
+                <div class="starter-card" data-prompt="Write a complete, single-file HTML5 neon space shooter game with Copy button.">
+                  <strong>💻 Instant Code Generator</strong>
+                  <span>Clean code blocks with Copy & Save buttons</span>
+                </div>
                 <div class="starter-card" data-prompt="Who are you and what can you do?">
                   <strong>⚡ Meet Nexus AI</strong>
                   <span>Explore vision, camera, files & speed modes</span>
                 </div>
-                <div class="starter-card" data-prompt="Build a complete, playable single-file HTML5 neon space shooter game.">
-                  <strong>🎮 Instant Browser Game</strong>
-                  <span>Full single-file HTML/JS game in seconds</span>
-                </div>
-                <div class="starter-card" data-prompt="Compare the top 5 fastest programming languages in a clean table.">
+                <div class="starter-card" data-prompt="Compare Python, Rust, Go, JavaScript, and C++ in a clean table.">
                   <strong>📊 Rich Comparison Table</strong>
                   <span>Structured dark-mode tables & analysis</span>
                 </div>
@@ -1671,7 +1722,7 @@
         const cleanText = sanitizeResponse(fullText);
         let index = 0;
         const total = cleanText.length;
-        const charsPerTick = total > 900 ? 16 : total > 350 ? 9 : 5;
+        const charsPerTick = total > 800 ? 18 : total > 300 ? 10 : 5;
 
         skipBtn.style.display = "inline-block";
 
@@ -1747,15 +1798,15 @@
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
-        // Instant Identity Lock interception for "who are you" style questions
+        // Instant Identity Lock interception
         if (isIdentityQuestion(userText) && (!lastUserMsg?.attachments || lastUserMsg.attachments.length === 0)) {
           const identityReply =
             "I'm **Nexus AI** — your intelligent assistant powered by the **Nexus AI Engine**.\n\n" +
             "### What I Can Do for You\n" +
-            "- **🌐 Auto Live Web Grounding:** Automatically fetches real-time scores, news, and schedules in **IST** whenever needed.\n" +
-            "- **📷 Live Camera & Vision:** Snap photos directly with your camera or upload/paste screenshots for instant visual analysis.\n" +
-            "- **📄 Document & Code Reader:** Upload code, CSV, JSON, or text files to inspect, debug, or summarize.\n" +
-            "- **⚡ Multi-Tier Speed & Saved Sessions:** Switch intelligence tiers anytime and resume your saved conversations.";
+            "- **🌐 Auto Live Web Grounding:** Automatically fetches real-time scores, news, and schedules in **IST**.\n" +
+            "- **📷 Live Camera & Vision:** Snap photos with your camera or upload/paste screenshots for instant inspection.\n" +
+            "- **💻 Instant Code Blocks:** Generates clean code with one-click **Copy Code** and **Save** buttons.\n" +
+            "- **⚡ Ultra-Fast Streaming:** Real-time responses across all intelligence tiers with saved sessions.";
 
           const assistantDiv = appendMessageDOM("assistant", "", selectedLabel, "0.05s", session.messages.length, [], false);
           const bodyDiv = assistantDiv.querySelector(".msg-body");
@@ -1787,45 +1838,50 @@
         abortController = new AbortController();
 
         const autoWeb = needsLiveWebSearch(userText);
-        const systemGuard = buildSystemGuard(autoWeb) + (PERSONAS[personaSelect.value] || "");
+        const systemGuard = buildCompactSystemGuard(autoWeb);
 
         const assistantDiv = appendMessageDOM("assistant", "⚡ Connecting...", selectedLabel, "", session.messages.length, [], autoWeb);
         const bodyDiv = assistantDiv.querySelector(".msg-body");
-        const skipBtn = assistantDiv.querySelector(".skip-type-btn");
 
         const startTime = performance.now();
+        let firstTokenTime = null;
         const timerInterval = setInterval(() => {
-          const sec = ((performance.now() - startTime) / 1000).toFixed(1);
-          bodyDiv.innerHTML = `<p>⚡ ${autoWeb ? "Searching live web & generating" : "Generating"} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
+          if (!firstTokenTime) {
+            const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+            bodyDiv.innerHTML = `<p>⚡ ${autoWeb ? "Searching live web" : "Thinking"} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
+          }
         }, 100);
 
         const headers = { "Content-Type": "application/json" };
-        // Automatically enable live Google Search mode when live data is needed (or Task Mode is toggled ON)
         if (taskMode || autoWeb) {
           headers["X-Gemini-Mode"] = "task";
         }
 
-        // Build OpenAI-compatible multimodal + file-aware payload
-        const recentHistory = session.messages.slice(-10);
+        // Ultra-fast 4-turn context window + trimmed past replies so all models stay fast
+        const recentHistory = session.messages.slice(-4);
         const payloadMessages = recentHistory.map((m, idx) => {
           let textPart = m.content || "";
+
+          if (m.role === "assistant" && textPart.length > 400) {
+            textPart = textPart.slice(0, 400) + "...";
+          }
 
           if (m.attachments && m.attachments.length > 0) {
             const fileTexts = m.attachments
               .filter(a => a.type === "file" && a.textContent)
-              .map(a => `\n\n--- Attached File: ${a.name} ---\n${a.textContent}\n--- End of ${a.name} ---`)
+              .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
               .join("");
             if (fileTexts) textPart += fileTexts;
           }
 
           if (idx === 0 && m.role === "user") {
-            textPart = `[System Directive: ${systemGuard}]\n\n${textPart}`;
+            textPart = `[${systemGuard}]\n${textPart}`;
           }
 
           const images = (m.attachments || []).filter(a => a.type === "image" && a.dataUrl);
           if (images.length > 0 && m.role === "user") {
             const contentParts = [
-              { type: "text", text: textPart || "Analyze the attached image(s) in detail." }
+              { type: "text", text: textPart || "Analyze the attached image(s)." }
             ];
             images.forEach(img => {
               contentParts.push({
@@ -1839,33 +1895,78 @@
           return { role: m.role, content: textPart };
         });
 
-        try {
-          const requestBody = {
-            model: selectedModel,
-            messages: payloadMessages,
-            stream: false
-          };
+        // Route live web searches through fast Flash engine so Pro/Ultra/DeepThink never stall
+        const effectiveModel = autoWeb ? "gemini-3.8-flash" : selectedModel;
 
+        try {
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
             method: "POST",
             headers,
             signal: abortController.signal,
-            body: JSON.stringify(requestBody)
+            body: JSON.stringify({
+              model: effectiveModel,
+              messages: payloadMessages,
+              stream: true
+            })
           });
 
-          clearInterval(timerInterval);
-
           if (!res.ok) {
-            throw new Error(`Engine busy (${res.status}). Tap Regenerate to retry.`);
+            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
           }
 
-          const data = await res.json();
-          const rawReply =
-            data.choices?.[0]?.message?.content ||
-            data.choices?.[0]?.delta?.content ||
-            "Done.";
+          const reader = res.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+          let buffer = "";
+          let fullReply = "";
+          let renderQueued = false;
 
+          function renderStreamFrame() {
+            if (renderQueued) return;
+            renderQueued = true;
+            requestAnimationFrame(() => {
+              bodyDiv.innerHTML = formatPrettyMarkdown(fullReply) + `<span class="cursor"></span>`;
+              chatContainer.scrollTop = chatContainer.scrollHeight;
+              renderQueued = false;
+            });
+          }
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split("\n");
+            buffer = lines.pop();
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed.startsWith("data:")) continue;
+              const payload = trimmed.slice(5).trim();
+              if (payload === "[DONE]") continue;
+
+              try {
+                const json = JSON.parse(payload);
+                const delta =
+                  json.choices?.[0]?.delta?.content ||
+                  json.choices?.[0]?.message?.content ||
+                  "";
+                if (delta) {
+                  if (!firstTokenTime) {
+                    firstTokenTime = performance.now();
+                    clearInterval(timerInterval);
+                  }
+                  fullReply += delta;
+                  renderStreamFrame();
+                }
+              } catch {}
+            }
+          }
+
+          clearInterval(timerInterval);
+          const finalCleanText = sanitizeResponse(fullReply || "Done.");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+
+          bodyDiv.innerHTML = formatPrettyMarkdown(finalCleanText);
 
           const pill = assistantDiv.querySelector(".model-pill");
           pill.innerHTML =
@@ -1873,27 +1974,21 @@
             (autoWeb ? `<span class="web-tag">🌐 Live Web • IST</span>` : "") +
             `<span class="speed-tag">${elapsed}</span>`;
 
-          playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
-            session.messages.push({
-              role: "assistant",
-              content: finalCleanText,
-              model: selectedLabel,
-              speed: elapsed,
-              usedWeb: autoWeb
-            });
-            session.updatedAt = Date.now();
-            saveSessions();
-            isGenerating = false;
-            abortController = null;
-            sendBtn.textContent = "Send";
-            sendBtn.classList.remove("stop");
-            promptInput.focus();
+          session.messages.push({
+            role: "assistant",
+            content: finalCleanText,
+            model: selectedLabel,
+            speed: elapsed,
+            usedWeb: autoWeb
           });
+          session.updatedAt = Date.now();
+          saveSessions();
         } catch (err) {
           clearInterval(timerInterval);
           if (err.name !== "AbortError") {
             bodyDiv.innerHTML = `<p style="color:#ef4444;">${escapeHtml(err.message)}</p>`;
           }
+        } finally {
           isGenerating = false;
           abortController = null;
           sendBtn.textContent = "Send";
