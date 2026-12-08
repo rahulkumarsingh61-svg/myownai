@@ -1072,7 +1072,7 @@
 
   <!-- Sign Up / Login Screen -->
   <div class="auth-screen" id="auth-screen">
-    <form class="auth-card" id="auth-form">
+    <form class="auth-card" id="auth-form" novalidate>
       <div class="auth-brand">
         <h2>⚡ Nexus AI Studio</h2>
         <p id="auth-subtitle">Create your free personal AI workspace</p>
@@ -1085,17 +1085,17 @@
 
       <div class="auth-field" id="name-field-wrap">
         <label for="auth-name">Full Name</label>
-        <input type="text" id="auth-name" class="auth-input" placeholder="e.g. Rahul Singh" />
+        <input type="text" id="auth-name" class="auth-input" placeholder="e.g. Vedant Singh" />
       </div>
 
       <div class="auth-field">
         <label for="auth-email">Email Address</label>
-        <input type="email" id="auth-email" class="auth-input" placeholder="you@example.com" required />
+        <input type="email" id="auth-email" class="auth-input" placeholder="you@example.com" />
       </div>
 
       <div class="auth-field">
         <label for="auth-password">Password</label>
-        <input type="password" id="auth-password" class="auth-input" placeholder="Minimum 6 characters" required />
+        <input type="password" id="auth-password" class="auth-input" placeholder="Minimum 6 characters" />
       </div>
 
       <div class="auth-error" id="auth-error"></div>
@@ -1225,7 +1225,7 @@
       const _gate = () => atob(_0x1a);
 
       // ==========================================================
-      // AUTHENTICATION & SIGN UP SYSTEM (SHA-256 + Per-User Storage)
+      // AUTHENTICATION & SIGN UP SYSTEM (HTTP + HTTPS Compatible)
       // ==========================================================
       const USERS_DB_KEY = "nexus_users_db_v1";
       const CURRENT_USER_KEY = "nexus_current_user_v1";
@@ -1251,9 +1251,25 @@
       let authMode = "signup"; // "signup" | "login"
       let currentUser = JSON.parse(localStorage.getItem(CURRENT_USER_KEY) || "null");
 
+      // Works in both HTTPS (WebCrypto SHA-256) and HTTP (pure JS fallback)
       async function hashPassword(pw) {
-        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
-        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+        try {
+          if (window.crypto && window.crypto.subtle) {
+            const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(pw));
+            return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+          }
+        } catch {}
+
+        // Pure-JS deterministic hash fallback for HTTP pages
+        let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+        for (let i = 0; i < pw.length; i++) {
+          const ch = pw.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
       }
 
       function setAuthMode(mode) {
@@ -1313,11 +1329,11 @@
         const email = authEmailInput.value.trim().toLowerCase();
         const password = authPasswordInput.value;
 
-        if (!email || !password) {
-          authErrorEl.textContent = "Please fill in all required fields.";
+        if (!email || !email.includes("@")) {
+          authErrorEl.textContent = "Please enter a valid email address.";
           return;
         }
-        if (password.length < 6) {
+        if (!password || password.length < 6) {
           authErrorEl.textContent = "Password must be at least 6 characters.";
           return;
         }
@@ -1327,11 +1343,12 @@
 
         if (authMode === "signup") {
           if (!name) {
-            authErrorEl.textContent = "Please enter your name.";
+            authErrorEl.textContent = "Please enter your full name.";
             return;
           }
           if (usersDb[email]) {
-            authErrorEl.textContent = "An account with this email already exists. Switch to Log In.";
+            authErrorEl.textContent = "Account already exists! Switched to Log In tab.";
+            setAuthMode("login");
             return;
           }
           usersDb[email] = { name, email, pwHash, createdAt: Date.now() };
