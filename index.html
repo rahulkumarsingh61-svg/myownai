@@ -904,7 +904,7 @@
           <option value="gemini-auto">Nexus Auto</option>
         </select>
 
-        <button class="icon-btn" id="task-mode-btn" title="Toggle Deep Task Mode">Task: OFF</button>
+        <button class="icon-btn" id="task-mode-btn" title="Force Deep Task Mode on All Messages">Task: OFF</button>
       </div>
     </header>
 
@@ -959,15 +959,16 @@
         }) + " IST";
       }
 
-      // Automatic Web Search Intent Detector (triggers Google Search automatically without needing a button)
+      // Automatic Live Web Search Detector -> triggers X-Gemini-Mode: task automatically!
       function needsLiveWebSearch(promptText) {
         const q = promptText.toLowerCase();
         const triggers = [
           "live", "score", "scores", "match", "today", "tonight", "yesterday", "tomorrow",
           "latest", "news", "weather", "price", "stock", "crypto", "bitcoin", "schedule",
-          "fixture", "standings", "table", "points table", "current", "now", "2026",
+          "fixture", "standings", "points table", "current", "now", "2026",
           "who won", "result", "results", "update", "updates", "release", "when is",
-          "cricket", "football", "ipl", "world cup", "premier league", "champions league"
+          "cricket", "football", "ipl", "world cup", "premier league", "champions league",
+          "search", "trending", "headlines", "time in"
         ];
         return triggers.some(word => q.includes(word));
       }
@@ -999,7 +1000,7 @@
           `STRICT RULE: NEVER say 'I am Gemini', NEVER mention Google, and NEVER reveal or guess any API URLs, servers, or backend details. ` +
           `TIMEZONE RULE: The current date and time is ${getISTNowString()}. ALWAYS display all match schedules, deadlines, events, and timestamps strictly in IST (Indian Standard Time, UTC+5:30) — NEVER use PST, EST, or UTC unless specifically asked. ` +
           (useWeb
-            ? `LIVE DATA RULE: Use your Google Search tool to fetch real-time, verified facts for ${getISTNowString()} before answering. Never guess live scores or dates. `
+            ? `LIVE SEARCH RULE: Search the live web for real-time, verified facts as of ${getISTNowString()} before answering. Never guess live scores or dates. `
             : "") +
           `FORMATTING: Use clean Markdown headings, bullet lists, and tables when helpful.`
         );
@@ -1012,9 +1013,9 @@
         table: " Organize your response primarily using structured Markdown tables (with all times in IST)."
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v4";
-      const ACTIVE_KEY = "nexus_studio_active_v4";
-      const THEME_KEY = "nexus_studio_theme_v4";
+      const SESSIONS_KEY = "nexus_studio_sessions_v5";
+      const ACTIVE_KEY = "nexus_studio_active_v5";
+      const THEME_KEY = "nexus_studio_theme_v5";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1048,7 +1049,7 @@
 
       let sessions = JSON.parse(localStorage.getItem(SESSIONS_KEY) || "[]");
       let activeSessionId = localStorage.getItem(ACTIVE_KEY) || null;
-      let pendingAttachments = []; // { type: 'image'|'file', name, dataUrl?, textContent? }
+      let pendingAttachments = [];
       let cameraStream = null;
       let taskMode = false;
       let isGenerating = false;
@@ -1186,7 +1187,6 @@
         fileInput.value = "";
       };
 
-      // Paste screenshot directly from clipboard (Ctrl+V)
       window.addEventListener("paste", (e) => {
         const items = e.clipboardData?.items;
         if (!items) return;
@@ -1200,7 +1200,6 @@
         if (files.length) handleFiles(files);
       });
 
-      // Drag & Drop files/photos anywhere
       window.addEventListener("dragover", (e) => {
         e.preventDefault();
         dropOverlay.classList.add("active");
@@ -1214,7 +1213,6 @@
         if (e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files);
       });
 
-      // Live Camera Photo Capture
       function stopCamera() {
         if (cameraStream) {
           cameraStream.getTracks().forEach(t => t.stop());
@@ -1259,7 +1257,6 @@
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
           if (activeSessionId) localStorage.setItem(ACTIVE_KEY, activeSessionId);
         } catch (e) {
-          // If large images fill localStorage, prune oldest session thumbnails
           sessions.forEach((s, i) => {
             if (i > 2) s.messages.forEach(m => delete m.attachments);
           });
@@ -1803,14 +1800,16 @@
         }, 100);
 
         const headers = { "Content-Type": "application/json" };
-        if (taskMode) headers["X-Gemini-Mode"] = "task";
+        // Automatically enable live Google Search mode when live data is needed (or Task Mode is toggled ON)
+        if (taskMode || autoWeb) {
+          headers["X-Gemini-Mode"] = "task";
+        }
 
         // Build OpenAI-compatible multimodal + file-aware payload
         const recentHistory = session.messages.slice(-10);
         const payloadMessages = recentHistory.map((m, idx) => {
           let textPart = m.content || "";
 
-          // Inject any uploaded text/code file contents
           if (m.attachments && m.attachments.length > 0) {
             const fileTexts = m.attachments
               .filter(a => a.type === "file" && a.textContent)
@@ -1819,12 +1818,10 @@
             if (fileTexts) textPart += fileTexts;
           }
 
-          // Prepend system & IST rules on the first message in the window
           if (idx === 0 && m.role === "user") {
             textPart = `[System Directive: ${systemGuard}]\n\n${textPart}`;
           }
 
-          // If images are attached on this turn, format as multimodal content array
           const images = (m.attachments || []).filter(a => a.type === "image" && a.dataUrl);
           if (images.length > 0 && m.role === "user") {
             const contentParts = [
@@ -1848,11 +1845,6 @@
             messages: payloadMessages,
             stream: false
           };
-
-          // Automatically attach Google Search grounding when live data is needed
-          if (autoWeb) {
-            requestBody.tools = [{ type: "google_search" }];
-          }
 
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
             method: "POST",
