@@ -1012,11 +1012,6 @@
 
       // ==========================================================
       // UNIVERSAL ZERO-LATENCY INTENT ROUTER (ALL QUERY TYPES)
-      // Handles:
-      // 1. Explicit URLs & bare domains (any phrasing)
-      // 2. Follow-up coreferences ("that website", "inside that site", "check it")
-      // 3. Self-contained tasks (coding, math, writing, greetings, attachments) -> Direct
-      // 4. All factual, live, entity, local, news, sports & open-ended queries -> Live Web
       // ==========================================================
       function resolveUniversalIntent(promptText, hasAttachments, recentMessages) {
         const trimmed = promptText.trim();
@@ -1027,7 +1022,7 @@
           return { route: "URL_READ", url: directUrl };
         }
 
-        // 2. Follow-up reference to a URL discussed earlier in this chat ("that website", "inside that site", "this page")
+        // 2. Follow-up reference to a URL discussed earlier in this chat
         const refersToPriorWeb = /\b(that|this|the)\s+(website|web|site|page|link|url|domain|app|portal)\b|\binside\s+(it|that|this)\b/i.test(trimmed);
         if (refersToPriorWeb && Array.isArray(recentMessages)) {
           for (let i = recentMessages.length - 1; i >= 0; i--) {
@@ -1050,19 +1045,42 @@
           return { route: "DIRECT", url: null };
         }
 
-        // 5. Image / File vision inspection (unless explicitly asking to search online) -> DIRECT
+        // 5. Image / File vision inspection -> DIRECT
         if (hasAttachments && !needsFreshData.test(trimmed)) {
           return { route: "DIRECT", url: null };
         }
 
-        // 6. All other queries (facts, people, places, products, live scores, news, general lookups)
-        // route through Gemini's native internal search router (X-Gemini-Mode: task)
+        // 6. All other queries -> Live Web Grounding (IST)
         return { route: "SEARCH", url: null };
       }
 
-      // Multi-Source Live URL Reader (Jina Markdown Reader + AllOrigins HTML Fallback)
+      // Multi-Source Live URL Reader (Same-Origin DOM + Jina + AllOrigins Fallback)
       async function fetchUrlContext(targetUrl, signal) {
         if (!targetUrl) return "";
+
+        // Attempt 0: If user asks about the exact live app/domain currently open, inspect live DOM directly in 0ms!
+        try {
+          const parsedTarget = new URL(targetUrl);
+          if (parsedTarget.hostname === window.location.hostname) {
+            const pageTitle = document.title || "Nexus AI Studio";
+            const metaDesc = document.querySelector('meta[name="description"]')?.content || "";
+            const headerBtns = Array.from(document.querySelectorAll("header button, header select"))
+              .map(el => el.innerText.trim().replace(/\s+/g, " "))
+              .filter(Boolean)
+              .join(" | ");
+            const starters = Array.from(document.querySelectorAll(".starter-card"))
+              .map(el => el.innerText.trim().replace(/\s+/g, " - "))
+              .join("; ");
+            return (
+              `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
+              `Page Title: ${pageTitle}\n` +
+              `Description: ${metaDesc || "Autonomous AI Studio web app with Saved Chats sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and Zero-Latency Intent Routing (Direct, Live Web in IST, and URL Reader)."}\n` +
+              `Toolbar Controls: ${headerBtns}\n` +
+              (starters ? `Starter Capabilities: ${starters}\n` : "") +
+              `--- End Live Webpage Inspection ---`
+            );
+          }
+        } catch {}
 
         // Attempt 1: r.jina.ai (clean Markdown extraction)
         try {
@@ -1074,13 +1092,13 @@
           clearTimeout(t1);
           if (res1.ok) {
             const txt1 = await res1.text();
-            if (txt1 && txt1.trim().length > 60) {
+            if (txt1 && txt1.trim().length > 60 && !/Warning:\s*Target URL returned error/i.test(txt1)) {
               return `\n\n--- Live Webpage Content (${targetUrl}) ---\n${txt1.slice(0, 10000)}\n--- End Live Webpage Content ---`;
             }
           }
         } catch {}
 
-        // Attempt 2: AllOrigins raw HTML + visible text & script metadata fallback
+        // Attempt 2: AllOrigins raw HTML + visible text & metadata fallback
         try {
           const c2 = new AbortController();
           const t2 = setTimeout(() => c2.abort(), 6000);
@@ -1104,15 +1122,17 @@
         return "";
       }
 
-      // Identity Query Detector ("who are you", "what model", etc.)
+      // Identity Query Detector ("who are you", "who are you and what can you do", etc.)
       function isIdentityQuestion(promptText) {
         const q = promptText.toLowerCase().replace(/[?!.,]/g, "").trim();
         const patterns = [
-          /^who are you$/,
-          /^what are you$/,
+          /^who are you(\s+and\s+what\s+can\s+you\s+do)?$/,
+          /^what are you(\s+and\s+what\s+can\s+you\s+do)?$/,
+          /^what can you do$/,
           /^what is your name$/,
           /^whats your name$/,
           /^tell me about yourself$/,
+          /^introduce yourself$/,
           /^who created you$/,
           /^who made you$/,
           /^who built you$/,
@@ -1135,8 +1155,8 @@
             : "") +
           (route === "URL_READ"
             ? (hasUrlContext
-                ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Context provided below (and Google Search if additional info is helpful). `
-                : `Search the live web for ${targetUrl} and explain everything inside or known about that website. `)
+                ? `Analyze and thoroughly explain what is inside ${targetUrl} using ONLY the Live Webpage Context provided below. Do NOT try to fetch the URL yourself. `
+                : `Note: Live crawler access to ${targetUrl} is currently blocked or still propagating DNS/SSL. Politely inform the user of this and summarize any publicly indexed details if available without failing. `)
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1155,9 +1175,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v10";
-      const ACTIVE_KEY = "nexus_studio_active_v10";
-      const THEME_KEY = "nexus_studio_theme_v10";
+      const SESSIONS_KEY = "nexus_studio_sessions_v11";
+      const ACTIVE_KEY = "nexus_studio_active_v11";
+      const THEME_KEY = "nexus_studio_theme_v11";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1521,7 +1541,7 @@
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
           .replace(/I am Gemini\b/gi, "I am Nexus AI")
           .replace(/\bGoogle Gemini\b/gi, "Nexus AI")
-          .replace(/\bGemini\b/g, "Nexus AI")
+          .replace(/\bGemini\b/gi, "Nexus AI")
           .trim();
       }
 
@@ -1795,7 +1815,7 @@
                   <strong>🏏 Live Cricket Scores (IST)</strong>
                   <span>Auto-triggers Live Web Grounding</span>
                 </div>
-                <div class="starter-card" data-prompt="Inspect googleaimode.rahulkumarsingh61.workers.dev and tell me what is inside">
+                <div class="starter-card" data-prompt="Tell me about this website and what is inside it.">
                   <strong>🔗 Live Webpage Reader</strong>
                   <span>Reads any domain or URL + follow-ups</span>
                 </div>
@@ -1992,7 +2012,9 @@
             stageText = "Analyzing webpage";
           }
 
-          const needsTaskGrounding = taskMode || routeType === "SEARCH" || routeType === "URL_READ";
+          // Only enable X-Gemini-Mode: task when searching the web OR when URL content was successfully fetched
+          // (prevents Gemini's server-side URL tool from crashing on brand-new unindexed http:// URLs)
+          const needsTaskGrounding = taskMode || routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
           const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
 
           const headers = { "Content-Type": "application/json" };
@@ -2021,7 +2043,7 @@
               if (urlContextText) {
                 textPart += urlContextText;
               } else if (routeType === "URL_READ" && decision.url) {
-                textPart += `\n[Target URL to inspect: ${decision.url}]`;
+                textPart += `\n[Note: Direct automated crawl of ${decision.url} was unavailable because the site is newly deployed or blocking crawlers.]`;
               }
             }
 
