@@ -581,7 +581,7 @@
       color: #e2e8f0;
     }
 
-    /* Streaming Cursor */
+    /* Typewriter Cursor */
     .cursor {
       display: inline-block;
       width: 7px;
@@ -1004,18 +1004,18 @@
       async function classifyPromptWithAIRouter(promptText, hasAttachments, signal) {
         const trimmed = promptText.trim();
 
-        // 0ms Deterministic Fast-Path 1: Explicit URL -> URL_READ (+ live search grounding)
+        // 0ms Fast-Path 1: Explicit URL -> URL_READ (+ live search grounding)
         const urlMatch = trimmed.match(/https?:\/\/[^\s)]+/i);
         if (urlMatch) {
           return { route: "URL_READ", url: urlMatch[0] };
         }
 
-        // 0ms Deterministic Fast-Path 2: Pure short greeting -> DIRECT
+        // 0ms Fast-Path 2: Pure short greeting -> DIRECT
         if (!trimmed || /^(hi|hello|hey|yo|good morning|good evening|good afternoon|thanks|thank you)[!.,?]*$/i.test(trimmed)) {
           return { route: "DIRECT", url: null };
         }
 
-        // AI Classifier Model Call (fast Flash classifier, zero keyword rules)
+        // AI Classifier Model Call (fast Flash classifier, zero keyword lists)
         try {
           const classifierPrompt =
             `You are an AI intent router. Classify the user's message into ONE route:\n` +
@@ -1136,9 +1136,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      const SESSIONS_KEY = "nexus_studio_sessions_v7";
-      const ACTIVE_KEY = "nexus_studio_active_v7";
-      const THEME_KEY = "nexus_studio_theme_v7";
+      const SESSIONS_KEY = "nexus_studio_sessions_v8";
+      const ACTIVE_KEY = "nexus_studio_active_v8";
+      const THEME_KEY = "nexus_studio_theme_v8";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1502,7 +1502,7 @@
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
           .replace(/I am Gemini\b/gi, "I am Nexus AI")
           .replace(/\bGoogle Gemini\b/gi, "Nexus AI")
-          .replace(/\bGemini\b/g, "Nexus AI")
+          .replace(/\bGemini\b/gi, "Nexus AI")
           .trim();
       }
 
@@ -1823,7 +1823,7 @@
         const cleanText = sanitizeResponse(fullText);
         let index = 0;
         const total = cleanText.length;
-        const charsPerTick = total > 800 ? 18 : total > 300 ? 10 : 5;
+        const charsPerTick = total > 800 ? 22 : total > 300 ? 12 : 6;
 
         skipBtn.style.display = "inline-block";
 
@@ -1942,16 +1942,14 @@
         const assistantDiv = appendMessageDOM("assistant", "🧠 Routing intent...", selectedLabel, "", session.messages.length, [], "DIRECT");
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const pill = assistantDiv.querySelector(".model-pill");
+        const skipBtn = assistantDiv.querySelector(".skip-type-btn");
 
         const startTime = performance.now();
         let currentStageLabel = "Routing intent";
-        let firstTokenTime = null;
 
         const timerInterval = setInterval(() => {
-          if (!firstTokenTime) {
-            const sec = ((performance.now() - startTime) / 1000).toFixed(1);
-            bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(currentStageLabel)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
-          }
+          const sec = ((performance.now() - startTime) / 1000).toFixed(1);
+          bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(currentStageLabel)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
 
         try {
@@ -2025,7 +2023,7 @@
             return { role: m.role, content: textPart };
           });
 
-          // STAGE 2: Execute on the user's selected model with real-time SSE streaming
+          // STAGE 2: Fast non-streaming JSON execution (avoids SSE proxy stalls & keeps Google Search active)
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
             method: "POST",
             headers,
@@ -2033,87 +2031,51 @@
             body: JSON.stringify({
               model: selectedModel,
               messages: payloadMessages,
-              stream: true
+              stream: false
             })
           });
+
+          clearInterval(timerInterval);
 
           if (!res.ok) {
             throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
           }
 
-          const reader = res.body.getReader();
-          const decoder = new TextDecoder("utf-8");
-          let buffer = "";
-          let fullReply = "";
-          let renderQueued = false;
+          const data = await res.json();
+          const rawReply =
+            data.choices?.[0]?.message?.content ||
+            data.choices?.[0]?.delta?.content ||
+            "Done.";
 
-          function renderStreamFrame() {
-            if (renderQueued) return;
-            renderQueued = true;
-            requestAnimationFrame(() => {
-              bodyDiv.innerHTML = formatPrettyMarkdown(fullReply) + `<span class="cursor"></span>`;
-              chatContainer.scrollTop = chatContainer.scrollHeight;
-              renderQueued = false;
-            });
-          }
-
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-
-            buffer += decoder.decode(value, { stream: true });
-            const lines = buffer.split("\n");
-            buffer = lines.pop();
-
-            for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed.startsWith("data:")) continue;
-              const payload = trimmed.slice(5).trim();
-              if (payload === "[DONE]") continue;
-
-              try {
-                const json = JSON.parse(payload);
-                const delta =
-                  json.choices?.[0]?.delta?.content ||
-                  json.choices?.[0]?.message?.content ||
-                  "";
-                if (delta) {
-                  if (!firstTokenTime) {
-                    firstTokenTime = performance.now();
-                    clearInterval(timerInterval);
-                  }
-                  fullReply += delta;
-                  renderStreamFrame();
-                }
-              } catch {}
-            }
-          }
-
-          clearInterval(timerInterval);
-          const finalCleanText = sanitizeResponse(fullReply || "Done.");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-          bodyDiv.innerHTML = formatPrettyMarkdown(finalCleanText);
           pill.innerHTML =
             `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
             renderRouteBadgeHtml(routeType) +
             `<span class="speed-tag">${elapsed}</span>`;
 
-          session.messages.push({
-            role: "assistant",
-            content: finalCleanText,
-            model: selectedLabel,
-            speed: elapsed,
-            routeType
+          // Smooth typewriter reveal with Instant-Skip button
+          playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+            session.messages.push({
+              role: "assistant",
+              content: finalCleanText,
+              model: selectedLabel,
+              speed: elapsed,
+              routeType
+            });
+            session.updatedAt = Date.now();
+            saveSessions();
+            isGenerating = false;
+            abortController = null;
+            sendBtn.textContent = "Send";
+            sendBtn.classList.remove("stop");
+            promptInput.focus();
           });
-          session.updatedAt = Date.now();
-          saveSessions();
         } catch (err) {
           clearInterval(timerInterval);
           if (err.name !== "AbortError") {
             bodyDiv.innerHTML = `<p style="color:#ef4444;">${escapeHtml(err.message)}</p>`;
           }
-        } finally {
           isGenerating = false;
           abortController = null;
           sendBtn.textContent = "Send";
