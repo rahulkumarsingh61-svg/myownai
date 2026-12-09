@@ -596,7 +596,6 @@
 
     .msg-body a { color: #60a5fa; text-decoration: underline; }
 
-    /* Inline Markdown Images Inside Body */
     .msg-body img.inline-gen-img {
       display: block;
       max-width: 100%;
@@ -1172,8 +1171,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v20`,
-          activeKey: `nexus_studio_active_${slug}_v20`
+          sessionsKey: `nexus_studio_sessions_${slug}_v21`,
+          activeKey: `nexus_studio_active_${slug}_v21`
         };
       }
 
@@ -1303,7 +1302,7 @@
         return "";
       }
 
-      // Pure Native Google Search Grounding Directive (Zero Fallbacks)
+      // Stronger Google Search Grounding Instructions (explicit match/venue/date targeting + IST)
       function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
@@ -1311,11 +1310,11 @@
         return (
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
           userGreeting +
-          `Current IST: ${nowIST}. Always display all times and schedules in IST (Indian Standard Time). ` +
+          `Current Date & Time: ${nowIST}. Always display all match times, schedules, and timestamps in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (hasAttachments
             ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
-            : `Use Google Search grounding to retrieve current, verified web information for this query as of ${nowIST} and include clickable Markdown source links [Title](URL) when referencing web facts. `) +
+            : `ALWAYS use Google Search grounding for live scores, match scorecards, schedules, news, prices, and current facts as of ${nowIST}. Run targeted search queries including exact team names, match numbers, venues, and dates (e.g., "December 9, 2026") rather than giving up or claiming you do not have access to live search results. Include clickable Markdown source links [Title](URL) from your search results. `) +
           (route === "URL_READ"
             ? (hasSameOriginContext
                 ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Inspection below. `
@@ -1338,9 +1337,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v20";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v20";
-      const THEME_KEY = "nexus_studio_theme_v20";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v21";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v21";
+      const THEME_KEY = "nexus_studio_theme_v21";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1381,13 +1380,12 @@
       let activeSessionId = null;
       let pendingAttachments = [];
       let cameraStream = null;
-      let activeGenMode = "web"; // "web" | "image" | "video" | "music"
+      let activeGenMode = "web";
       let isGenerating = false;
       let abortController = null;
       let activeTypewriterTimer = null;
       let lastWarmupTime = 0;
 
-      // Mode pills (Google Search, Generate Photo, Generate Video, Generate Music)
       function setGenMode(mode) {
         activeGenMode = mode;
         document.querySelectorAll(".gen-mode-btn").forEach(btn => {
@@ -1406,7 +1404,6 @@
         btn.onclick = () => setGenMode(btn.dataset.genMode);
       });
 
-      // Live SQLite Stats & Worker Pool Modal (/stats, /v1/workers, /health)
       async function loadClusterStats() {
         statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Querying Render Server...</span><strong>Loading /stats, /v1/workers & /health</strong></div>`;
         try {
@@ -1442,7 +1439,6 @@
       refreshStatsBtn.onclick = loadClusterStats;
       closeStatsBtn.onclick = () => statsModal.classList.remove("open");
 
-      // Theme loader
       const savedTheme = localStorage.getItem(THEME_KEY) || "blue";
       applyTheme(savedTheme);
 
@@ -1462,7 +1458,6 @@
         dot.onclick = () => applyTheme(dot.dataset.setTheme);
       });
 
-      // Keep-alive every 15s while active
       async function prewarmConnection(force = false) {
         const now = Date.now();
         if (!force && now - lastWarmupTime < 12000) return;
@@ -1511,7 +1506,6 @@
         };
       });
 
-      // Attachments (Images + MP4 Videos + Code/Text Files)
       function renderAttachmentTray() {
         attachmentTray.innerHTML = "";
         if (pendingAttachments.length === 0) {
@@ -1649,7 +1643,6 @@
         stopCamera();
       };
 
-      // Saved Sessions Management
       function saveSessions() {
         try {
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
@@ -1770,6 +1763,7 @@
       function sanitizeResponse(raw) {
         return raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
+          .replace(/https?:\/\/googleusercontent\.com\/image_generation_content\/\S+/gi, "[Generated Photo Rendered Below]")
           .replace(/I['’]m Gemini, a large language model built by Google\.?/gi, "I'm Nexus AI, your proprietary intelligent assistant.")
           .replace(/I am Gemini, a large language model built by Google\.?/gi, "I am Nexus AI, your proprietary intelligent assistant.")
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
@@ -1838,7 +1832,6 @@
 
         function inlineFormat(str) {
           let s = escapeHtml(str);
-          // Render Markdown images ![alt](url) inline
           s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/g, '<img class="inline-gen-img" src="$2" alt="$1" />');
           s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
           s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
@@ -2095,13 +2088,13 @@
                   <strong>🏏 Live Cricket Scores (IST)</strong>
                   <span>Pure native Google Search grounding</span>
                 </div>
-                <div class="starter-card" data-mode="music" data-prompt="Upbeat futuristic synthwave beat with 80s bassline and energetic drums">
+                <div class="starter-card" data-mode="music" data-prompt="Upbeat Bollywood dance beat with dhol, synth bass, and energetic rhythm">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
-                  <span>Calls POST /music with playable audio player</span>
+                  <span>Calls POST /music with detailed error reporting</span>
                 </div>
-                <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car in Lucknow at night, ultra detailed 8k">
+                <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car at night, ultra detailed 8k">
                   <strong>🎨 Generate AI Photo</strong>
-                  <span>Creates & renders high-res artwork inline</span>
+                  <span>Renders generated images inline cleanly</span>
                 </div>
                 <div class="starter-card" data-mode="video" data-prompt="Cinematic drone shot flying over glowing futuristic skyscrapers at sunset">
                   <strong>🎬 Generate AI Video</strong>
@@ -2172,7 +2165,7 @@
         }, 16);
       }
 
-      // Extract media URL (direct JSON fields, Markdown ![...](url), HTML src, or base64 data URI)
+      // Extract media URL (including googleusercontent image_generation_content, lh3, base64, and media extensions)
       function extractMediaFromResponse(data, rawText, defaultType) {
         const directUrl =
           data?.url ||
@@ -2201,7 +2194,13 @@
           return { type: "image", url: mdImgMatch[1], label: "Generated Photo" };
         }
 
-        // Check any direct media URL in text
+        // Check googleusercontent image generation / lh3 URLs (no file extension required)
+        const gImgMatch = (rawText || "").match(/https?:\/\/(?:lh3\.googleusercontent\.com|googleusercontent\.com\/image_generation_content)\/[^\s"'<>)]+/i);
+        if (gImgMatch) {
+          return { type: "image", url: gImgMatch[0], label: "Generated Photo" };
+        }
+
+        // Check standard media URLs with file extensions
         const urlMatch = (rawText || "").match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg)(?:\?[^\s"'<>)]*)?/i);
         if (urlMatch) {
           const u = urlMatch[0];
@@ -2261,7 +2260,6 @@
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
-        // Detect mode from pill bar or explicit slash prefix
         let effectiveMode = activeGenMode;
         let cleanPrompt = userText;
         if (/^\/music\b/i.test(userText)) { effectiveMode = "music"; cleanPrompt = userText.replace(/^\/music\s*/i, ""); }
@@ -2327,12 +2325,21 @@
             let mediaObj = null;
             let replyText = `🎵 **Generated Music Track** for: *${cleanPrompt}*`;
 
+            if (!res.ok) {
+              const rawErr = await res.text().catch(() => "");
+              let parsedErr = rawErr;
+              try {
+                const errJson = JSON.parse(rawErr);
+                parsedErr = errJson.error || errJson.detail || errJson.message || rawErr;
+              } catch {}
+              throw new Error(`Lyria Music Error (HTTP ${res.status}): ${parsedErr || "Invalid music prompt or backend parameter"}`);
+            }
+
             if (contentType.includes("audio/")) {
               const blob = await res.blob();
               mediaObj = { type: "audio", url: URL.createObjectURL(blob), label: cleanPrompt.slice(0, 45) };
             } else {
               const data = await res.json().catch(() => ({}));
-              if (!res.ok) throw new Error(data.error || data.detail || `Music endpoint returned ${res.status}`);
               replyText = data.message || data.choices?.[0]?.message?.content || replyText;
               mediaObj = extractMediaFromResponse(data, replyText, "audio");
             }
@@ -2545,7 +2552,6 @@
         micBtn.style.display = "none";
       }
 
-      // UI Controls
       toggleSidebarBtn.onclick = () => sidebar.classList.toggle("collapsed");
       newChatBtn.onclick = createNewChat;
       chatSearch.oninput = renderSidebar;
@@ -2572,7 +2578,6 @@
 
       sendBtn.onclick = sendMessage;
 
-      // Boot Auth or Restore Active User Session
       if (currentUser) {
         applyUserSession(currentUser);
       } else {
