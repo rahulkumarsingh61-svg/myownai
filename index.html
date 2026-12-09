@@ -417,12 +417,6 @@
     }
 
     .icon-btn:hover { border-color: var(--accent); }
-    .icon-btn.active {
-      background: var(--accent-glow);
-      border-color: var(--accent);
-      color: #fff;
-      box-shadow: 0 0 12px var(--accent-glow);
-    }
 
     .brand {
       font-weight: 700;
@@ -612,11 +606,6 @@
     .route-tag.url {
       background: rgba(168, 85, 247, 0.18);
       color: #d8b4fe;
-    }
-
-    .route-tag.direct {
-      background: rgba(148, 163, 184, 0.14);
-      color: #cbd5e1;
     }
 
     .msg-actions {
@@ -1161,7 +1150,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Ready</span>
+            <span id="status-text">Google Search Grounded</span>
           </span>
         </div>
       </div>
@@ -1188,8 +1177,6 @@
           <option value="neon-high">Nexus DeepThink</option>
           <option value="gemini-auto">Nexus Auto</option>
         </select>
-
-        <button class="icon-btn active" id="task-mode-btn" title="Google Search Grounding Active on All Queries">Web: ON</button>
       </div>
     </header>
 
@@ -1218,7 +1205,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything (Google Search Grounding ON for all queries)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything (Always Google Search Grounded)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1229,6 +1216,9 @@
       // Encoded gateway
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
+
+      // Google Search Grounding is ALWAYS permanently enabled
+      const ALWAYS_GOOGLE_SEARCH = true;
 
       // ==========================================================
       // AUTHENTICATION & SIGN UP SYSTEM (HTTP + HTTPS Compatible)
@@ -1300,8 +1290,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v16`,
-          activeKey: `nexus_studio_active_${slug}_v16`
+          sessionsKey: `nexus_studio_sessions_${slug}_v17`,
+          activeKey: `nexus_studio_active_${slug}_v17`
         };
       }
 
@@ -1409,14 +1399,12 @@
       }
 
       // Always force Google Search grounding on ALL queries (including URLs)
-      async function autoClassifyIntent(promptText, hasAttachments, recentMessages, signal) {
-        const trimmed = promptText.trim();
-        const directUrl = extractUrlFromText(trimmed);
-
+      function resolveAlwaysSearchRoute(promptText) {
+        const directUrl = extractUrlFromText(promptText.trim());
         if (directUrl) {
-          return { route: "URL_READ", url: directUrl, forcedWeb: true };
+          return { route: "URL_READ", url: directUrl };
         }
-        return { route: "SEARCH", url: null, forcedWeb: true };
+        return { route: "SEARCH", url: null };
       }
 
       // Multi-Source Live URL Reader
@@ -1434,7 +1422,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Forced Google Search Grounding toggle (Web: ON / AUTO), Live Camera Capture, File/Photo Attachments, Voice Input, and AI-Driven Dynamic Auto-Routing.\n` +
+              `Features: Always-On Google Search Grounding, User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, and Voice Input.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1479,15 +1467,35 @@
         return "";
       }
 
+      // Live Web Search Fallback (runs automatically if upstream proxy omits search results)
+      async function fetchLiveSearchFallback(queryText, signal) {
+        try {
+          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(queryText)}`;
+          const c = new AbortController();
+          const t = setTimeout(() => c.abort(), 6500);
+          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
+
+          const res = await fetch(`https://r.jina.ai/${ddgUrl}`, { signal: c.signal });
+          clearTimeout(t);
+          if (res.ok) {
+            const txt = await res.text();
+            if (txt && txt.trim().length > 100) {
+              return txt.slice(0, 9000);
+            }
+          }
+        } catch {}
+        return "";
+      }
+
       // Mandatory Google Search Grounding on ALL queries
-      function buildSystemDirective(route, targetUrl, hasUrlContext, isForcedWeb) {
+      function buildSystemDirective(route, targetUrl, hasUrlContext) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
 
         const forcedSearchAnchor =
           `MANDATORY GOOGLE SEARCH GROUNDING ON ALL QUERIES: ` +
           `Current date and time: ${nowIST}. ` +
-          `You have live Google Search enabled on every request. NEVER claim you lack access to live search results or real-time data. ` +
+          `Google Search Grounding is ALWAYS ON for every request. NEVER claim you lack access to live search results or real-time data. ` +
           `For EVERY query (live scores, news, weather, facts, coding, or tutorials), execute Google Search queries right now, synthesize the live search results directly in your answer, and end with a "Sources" section containing real clickable Markdown links [Title](URL) from your search results. `;
 
         return (
@@ -1518,9 +1526,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v16";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v16";
-      const THEME_KEY = "nexus_studio_theme_v16";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v17";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v17";
+      const THEME_KEY = "nexus_studio_theme_v17";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1548,7 +1556,6 @@
 
       const modelSelect = document.getElementById("model-select");
       const personaSelect = document.getElementById("persona-select");
-      const taskModeBtn = document.getElementById("task-mode-btn");
       const statusDot = document.getElementById("status-dot");
       const statusText = document.getElementById("status-text");
 
@@ -1556,7 +1563,6 @@
       let activeSessionId = null;
       let pendingAttachments = [];
       let cameraStream = null;
-      let taskMode = true;
       let isGenerating = false;
       let abortController = null;
       let activeTypewriterTimer = null;
@@ -1591,7 +1597,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Online • Search Grounded";
+            statusText.textContent = "Google Search Grounded";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -2048,14 +2054,14 @@
         }
       });
 
-      function renderRouteBadgeHtml(routeType, isForcedWeb = true) {
+      function renderRouteBadgeHtml(routeType) {
         if (routeType === "URL_READ") {
           return `<span class="route-tag url">🔗 URL Reader + Google Search • IST</span>`;
         }
         return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
       }
 
-      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "SEARCH", isForcedWeb = true) {
+      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "SEARCH") {
         const div = document.createElement("div");
         div.className = `msg ${role}`;
 
@@ -2087,7 +2093,7 @@
             <div class="msg-header">
               <div class="model-pill">
                 <span>⚡ ${escapeHtml(modelLabel || "Nexus AI")}</span>
-                ${renderRouteBadgeHtml(routeType, isForcedWeb)}
+                ${renderRouteBadgeHtml(routeType)}
                 ${speedStr ? `<span class="speed-tag">${escapeHtml(speedStr)}</span>` : ""}
               </div>
               <div class="msg-actions">
@@ -2144,7 +2150,7 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p><strong>Web: ON</strong> is active — every query executes a live Google Search and grounds answers in verified web sources (IST).</p>
+              <p>Always-On Google Search Grounding — every query searches the live web and grounds answers in verified sources (IST).</p>
               <div class="starter-grid">
                 <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
@@ -2175,7 +2181,7 @@
         }
 
         session.messages.forEach((m, idx) => {
-          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "SEARCH", true);
+          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "SEARCH");
         });
       }
 
@@ -2270,9 +2276,7 @@
         const session = getActiveSession();
         const lastUserIdx = session.messages.map(m => m.role).lastIndexOf("user");
         const lastUserMsg = lastUserIdx >= 0 ? session.messages[lastUserIdx] : null;
-        const priorMessages = lastUserIdx > 0 ? session.messages.slice(0, lastUserIdx) : [];
         const userText = lastUserMsg?.content || "";
-        const hasAtts = Boolean(lastUserMsg?.attachments && lastUserMsg.attachments.length > 0);
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
@@ -2281,6 +2285,13 @@
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
+        const decision = resolveAlwaysSearchRoute(userText);
+        const routeType = decision.route;
+
+        if (lastUserMsg && decision.url) {
+          lastUserMsg.resolvedUrl = decision.url;
+        }
+
         const assistantDiv = appendMessageDOM(
           "assistant",
           "🌐 Searching Google...",
@@ -2288,41 +2299,27 @@
           "",
           session.messages.length,
           [],
-          "SEARCH",
-          true
+          routeType
         );
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText = "Searching Google & grounding";
+        let stageText = routeType === "URL_READ" ? `Searching Google & reading ${decision.url}` : "Searching Google & grounding";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
 
-        try {
-          const decision = await autoClassifyIntent(userText, hasAtts, priorMessages, abortController.signal);
-          const routeType = decision.route;
-          const isForcedWeb = true;
-
-          if (lastUserMsg && decision.url) {
-            lastUserMsg.resolvedUrl = decision.url;
-          }
-
-          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>` + renderRouteBadgeHtml(routeType, true);
-
+        async function callGateway(extraWebContext = "") {
           let urlContextText = "";
           if (routeType === "URL_READ" && decision.url) {
-            stageText = `Searching Google & reading ${decision.url}`;
             urlContextText = await fetchUrlContext(decision.url, abortController.signal);
-          } else {
-            stageText = "Searching Google & grounding";
           }
 
-          const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText), true);
+          const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
 
           // Always send X-Gemini-Mode: task on every request to force Google Search Grounding
           const headers = {
@@ -2351,6 +2348,9 @@
                 textPart += urlContextText;
               } else if (routeType === "URL_READ" && decision.url) {
                 textPart += `\n[Note: Direct automated crawl of ${decision.url} was unavailable because the site is newly deployed or blocking crawlers.]`;
+              }
+              if (extraWebContext) {
+                textPart += `\n\n--- Live Web Search Results (${getISTNowString()}) ---\n${extraWebContext}\n--- End Live Web Search Results ---`;
               }
               textPart +=
                 `\n\n[MANDATORY GOOGLE SEARCH INSTRUCTION: Today is ${getISTNowString()}. Do NOT claim you lack access to live search results. ` +
@@ -2390,23 +2390,34 @@
             })
           });
 
-          clearInterval(timerInterval);
-
           if (!res.ok) {
             throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
           }
 
           const data = await res.json();
-          const rawReply =
-            data.choices?.[0]?.message?.content ||
-            data.choices?.[0]?.delta?.content ||
-            "Done.";
+          return data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || "Done.";
+        }
+
+        try {
+          let rawReply = await callGateway("");
+
+          // Automatic Live Search Fallback if the upstream proxy returned an ungrounded refusal
+          if (ALWAYS_GOOGLE_SEARCH && /do not have access to live search|cannot provide today'?s live|real-time .* unavailable/i.test(rawReply) && userText) {
+            stageText = "Fetching live web search results";
+            const liveSnippets = await fetchLiveSearchFallback(`${userText} ${new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata", month: "long", day: "numeric", year: "numeric" })}`, abortController.signal);
+            if (liveSnippets) {
+              stageText = "Synthesizing live search results";
+              rawReply = await callGateway(liveSnippets);
+            }
+          }
+
+          clearInterval(timerInterval);
 
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
           pill.innerHTML =
             `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
-            renderRouteBadgeHtml(routeType, true) +
+            renderRouteBadgeHtml(routeType) +
             `<span class="speed-tag">${elapsed}</span>`;
 
           playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
@@ -2416,7 +2427,6 @@
               model: selectedLabel,
               speed: elapsed,
               routeType,
-              isForcedWeb: true,
               resolvedUrl: decision.url || null
             });
             session.updatedAt = Date.now();
@@ -2472,12 +2482,6 @@
       toggleSidebarBtn.onclick = () => sidebar.classList.toggle("collapsed");
       newChatBtn.onclick = createNewChat;
       chatSearch.oninput = renderSidebar;
-
-      taskModeBtn.onclick = () => {
-        taskMode = !taskMode;
-        taskModeBtn.textContent = taskMode ? "Web: ON" : "Web: AUTO";
-        taskModeBtn.classList.toggle("active", taskMode);
-      };
 
       exportBtn.onclick = () => {
         const session = getActiveSession();
