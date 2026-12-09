@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus AI Studio</title>
   <style>
     :root {
@@ -18,7 +18,6 @@
       --accent-glow: rgba(59, 130, 246, 0.25);
       --success: #10b981;
       --danger: #ef4444;
-      --warn: #f59e0b;
     }
 
     [data-theme="emerald"] {
@@ -41,17 +40,11 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      height: 100%;
-      height: 100dvh;
-      max-width: 100vw;
-      overflow-x: hidden;
-    }
-
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
       background: radial-gradient(circle at top right, rgba(59,130,246,0.06), transparent 45%), var(--bg);
       color: var(--text);
+      height: 100vh;
       display: flex;
       overflow: hidden;
     }
@@ -70,7 +63,6 @@
       justify-content: center;
       z-index: 100;
       padding: 16px;
-      overflow-y: auto;
     }
 
     .auth-screen.hidden { display: none; }
@@ -78,11 +70,11 @@
     .auth-card {
       width: 100%;
       max-width: 410px;
-      background: rgba(17, 24, 39, 0.96);
+      background: rgba(17, 24, 39, 0.94);
       backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 18px;
-      padding: 24px 20px;
+      padding: 26px 24px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
       display: flex;
       flex-direction: column;
@@ -90,13 +82,15 @@
     }
 
     .auth-brand { text-align: center; margin-bottom: 4px; }
+
     .auth-brand h2 {
-      font-size: 1.4rem;
+      font-size: 1.45rem;
       background: linear-gradient(90deg, #fff, var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       margin-bottom: 4px;
     }
+
     .auth-brand p { font-size: 0.82rem; color: var(--muted); }
 
     .auth-tabs {
@@ -118,9 +112,14 @@
       font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
-    .auth-tab.active { background: var(--surface-2); color: #fff; }
+    .auth-tab.active {
+      background: var(--surface-2);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+    }
 
     .auth-field { display: flex; flex-direction: column; gap: 5px; }
     .auth-field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
@@ -131,7 +130,7 @@
       color: var(--text);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       outline: none;
       width: 100%;
     }
@@ -150,7 +149,10 @@
       font-weight: 600;
       cursor: pointer;
       box-shadow: 0 4px 16px var(--accent-glow);
+      transition: opacity 0.15s;
     }
+
+    .auth-submit:hover { opacity: 0.93; }
 
     .auth-guest-btn {
       background: transparent;
@@ -160,36 +162,30 @@
       padding: 9px;
       font-size: 0.82rem;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
     .auth-guest-btn:hover { color: #fff; border-color: var(--accent); }
 
     /* Sidebar */
     aside {
-      width: 270px;
-      flex-shrink: 0;
+      width: 275px;
       background: var(--sidebar);
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       transition: transform 0.25s ease, width 0.25s ease;
-      z-index: 40;
-      height: 100%;
+      z-index: 30;
     }
 
-    aside.collapsed {
-      width: 0;
-      min-width: 0;
-      overflow: hidden;
-      border-right: none;
-    }
+    aside.collapsed { width: 0; overflow: hidden; border-right: none; }
 
     .sidebar-top {
-      padding: 12px;
+      padding: 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
 
     .new-chat-btn {
@@ -198,16 +194,19 @@
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 10px 12px;
+      padding: 10px 14px;
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 8px;
       box-shadow: 0 4px 16px var(--accent-glow);
+      transition: transform 0.12s, opacity 0.15s;
     }
+
+    .new-chat-btn:hover { opacity: 0.94; transform: translateY(-1px); }
 
     .search-box {
       background: var(--surface);
@@ -225,7 +224,7 @@
     .chat-list {
       flex: 1;
       overflow-y: auto;
-      padding: 8px;
+      padding: 10px;
       display: flex;
       flex-direction: column;
       gap: 4px;
@@ -240,6 +239,7 @@
       cursor: pointer;
       font-size: 0.84rem;
       color: var(--muted);
+      transition: background 0.12s, color 0.12s;
       gap: 6px;
     }
 
@@ -266,7 +266,7 @@
     .chat-mini-act.del:hover { color: var(--danger); }
 
     .sidebar-user-bar {
-      padding: 10px 12px;
+      padding: 10px 14px;
       border-top: 1px solid var(--border);
       background: rgba(255,255,255,0.02);
       display: flex;
@@ -296,7 +296,7 @@
     .user-email-text { font-size: 0.69rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .sidebar-footer {
-      padding: 10px 12px;
+      padding: 10px 14px;
       border-top: 1px solid var(--border);
       font-size: 0.76rem;
       color: var(--muted);
@@ -310,24 +310,24 @@
       flex: 1;
       display: flex;
       flex-direction: column;
-      height: 100%;
+      height: 100vh;
       min-width: 0;
       position: relative;
     }
 
     header {
-      background: rgba(17, 24, 39, 0.9);
+      background: rgba(17, 24, 39, 0.85);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 10px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .header-left { display: flex; align-items: center; gap: 10px; }
 
     .icon-btn {
       background: var(--surface-2);
@@ -335,32 +335,24 @@
       color: var(--text);
       border-radius: 8px;
       padding: 6px 10px;
-      min-height: 34px;
       cursor: pointer;
-      font-size: 0.8rem;
-      font-weight: 600;
+      font-size: 0.84rem;
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: border-color 0.15s, background 0.15s;
-      white-space: nowrap;
+      transition: border-color 0.15s;
     }
 
-    .icon-btn:hover { border-color: var(--accent); background: rgba(59,130,246,0.12); }
+    .icon-btn:hover { border-color: var(--accent); }
 
-    .icon-btn.keys-btn {
-      border-color: rgba(245, 158, 11, 0.45);
-      color: #fde68a;
-    }
-
-    .brand { font-weight: 700; font-size: 0.98rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
 
     .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.72rem;
-      padding: 3px 8px;
+      font-size: 0.74rem;
+      padding: 3px 9px;
       border-radius: 999px;
       background: var(--surface-2);
       border: 1px solid var(--border);
@@ -371,19 +363,17 @@
     .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
     .dot.offline { background: var(--danger); }
 
-    .controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     select {
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 6px 8px;
-      min-height: 34px;
-      font-size: 0.78rem;
+      padding: 6px 10px;
+      font-size: 0.82rem;
       cursor: pointer;
       outline: none;
-      max-width: 100%;
     }
 
     select:hover { border-color: var(--accent); }
@@ -395,7 +385,6 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       padding: 5px 8px;
-      min-height: 34px;
       border-radius: 8px;
     }
 
@@ -405,18 +394,20 @@
       border-radius: 50%;
       cursor: pointer;
       border: 2px solid transparent;
+      transition: transform 0.12s;
     }
 
+    .theme-dot:hover { transform: scale(1.18); }
     .theme-dot.active { border-color: #fff; }
 
     /* Chat Area */
     #chat-container {
       flex: 1;
       overflow-y: auto;
-      padding: 16px 14px;
+      padding: 22px 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 18px;
       max-width: 940px;
       width: 100%;
       margin: 0 auto;
@@ -426,9 +417,9 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: min(92%, 100%);
+      max-width: 90%;
       line-height: 1.65;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       animation: fadeIn 0.14s ease-out;
     }
 
@@ -441,17 +432,16 @@
       align-self: flex-end;
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
       color: #fff;
-      padding: 11px 15px;
+      padding: 12px 16px;
       border-radius: 18px 18px 4px 18px;
       white-space: pre-wrap;
       box-shadow: 0 4px 16px var(--accent-glow);
-      word-break: break-word;
     }
 
     .msg-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 
     .msg-attachments img, .msg-attachments video {
-      max-width: 100%;
+      max-width: 260px;
       max-height: 190px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.2);
@@ -473,10 +463,9 @@
       align-self: flex-start;
       background: var(--surface);
       border: 1px solid var(--border);
-      padding: 14px 16px;
+      padding: 16px 20px;
       border-radius: 18px 18px 18px 4px;
       width: 100%;
-      max-width: 100%;
       box-shadow: 0 6px 24px rgba(0, 0, 0, 0.22);
     }
 
@@ -484,7 +473,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
       padding-bottom: 8px;
       margin-bottom: 6px;
@@ -530,9 +519,9 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--muted);
-      padding: 4px 8px;
+      padding: 3px 8px;
       border-radius: 6px;
-      font-size: 0.72rem;
+      font-size: 0.71rem;
       cursor: pointer;
       transition: all 0.12s;
       text-decoration: none;
@@ -553,14 +542,18 @@
 
     .media-output-card img, .media-output-card video {
       max-width: 100%;
-      max-height: 420px;
+      max-height: 440px;
       border-radius: 10px;
       border: 1px solid var(--border);
       object-fit: contain;
       background: #000;
     }
 
-    .media-output-card audio { width: 100%; height: 40px; }
+    .media-output-card audio {
+      width: 100%;
+      height: 40px;
+      outline: none;
+    }
 
     .media-card-footer {
       display: flex;
@@ -568,18 +561,16 @@
       align-items: center;
       font-size: 0.78rem;
       color: var(--muted);
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
-    .msg-body { word-wrap: break-word; overflow-wrap: anywhere; color: #e5e7eb; }
-    .msg-body h1, .msg-body h2, .msg-body h3 { color: #fff; margin: 12px 0 6px 0; font-weight: 700; line-height: 1.3; }
-    .msg-body h1 { font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
-    .msg-body h2 { font-size: 1.08rem; color: #93c5fd; }
-    .msg-body h3 { font-size: 0.98rem; color: #bfdbfe; }
+    .msg-body { word-wrap: break-word; color: #e5e7eb; }
+    .msg-body h1, .msg-body h2, .msg-body h3 { color: #fff; margin: 14px 0 8px 0; font-weight: 700; line-height: 1.3; }
+    .msg-body h1 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
+    .msg-body h2 { font-size: 1.12rem; color: #93c5fd; }
+    .msg-body h3 { font-size: 1.02rem; color: #bfdbfe; }
     .msg-body p { margin-bottom: 10px; }
     .msg-body p:last-child { margin-bottom: 0; }
-    .msg-body ul, .msg-body ol { margin: 8px 0 12px 20px; }
+    .msg-body ul, .msg-body ol { margin: 8px 0 12px 22px; }
     .msg-body li { margin-bottom: 5px; }
     .msg-body strong { color: #fff; font-weight: 600; }
 
@@ -597,17 +588,16 @@
       padding: 2px 6px;
       border-radius: 5px;
       font-family: Consolas, Monaco, monospace;
-      font-size: 0.86em;
+      font-size: 0.87em;
       color: #7dd3fc;
-      word-break: break-word;
     }
 
-    .msg-body a { color: #60a5fa; text-decoration: underline; word-break: break-word; }
+    .msg-body a { color: #60a5fa; text-decoration: underline; }
 
     .msg-body img.inline-gen-img {
       display: block;
       max-width: 100%;
-      max-height: 420px;
+      max-height: 440px;
       border-radius: 10px;
       border: 1px solid var(--border);
       margin: 10px 0;
@@ -615,38 +605,36 @@
 
     .table-wrap {
       overflow-x: auto;
-      max-width: 100%;
       margin: 12px 0;
       border-radius: 10px;
       border: 1px solid var(--border);
       background: #0b111e;
     }
 
-    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; text-align: left; }
-    th { background: #162033; color: #fff; font-weight: 600; padding: 9px 11px; border-bottom: 1px solid var(--border); }
-    td { padding: 8px 11px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d1d5db; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+    th { background: #162033; color: #fff; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d1d5db; }
     tr:last-child td { border-bottom: none; }
+    tr:hover td { background: rgba(255,255,255,0.03); }
 
     .code-wrapper {
-      margin: 12px 0;
+      margin: 14px 0;
       background: #05080f;
       border: 1px solid var(--border);
       border-radius: 10px;
       overflow: hidden;
-      max-width: 100%;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
     }
 
     .code-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 7px 10px;
+      padding: 7px 12px;
       background: #141c2b;
       border-bottom: 1px solid var(--border);
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       color: var(--muted);
-      flex-wrap: wrap;
-      gap: 6px;
     }
 
     .code-lang { font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; }
@@ -656,20 +644,25 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 4px 9px;
+      padding: 4px 10px;
       border-radius: 6px;
-      font-size: 0.73rem;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
     }
 
+    .copy-code-btn:hover, .save-code-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
     .copy-code-btn.copied { border-color: var(--success); background: rgba(16, 185, 129, 0.2); color: #34d399; }
 
     pre {
-      padding: 12px;
+      padding: 14px;
       overflow-x: auto;
       font-family: Consolas, Monaco, "Fira Code", monospace;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       line-height: 1.5;
       color: #e2e8f0;
     }
@@ -686,43 +679,32 @@
 
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-    .empty-state { margin: auto; text-align: center; max-width: 680px; padding: 14px 8px; width: 100%; }
+    .empty-state { margin: auto; text-align: center; max-width: 680px; padding: 20px; }
     .empty-state h1 {
-      font-size: clamp(1.35rem, 4vw, 1.8rem);
+      font-size: 1.8rem;
       margin-bottom: 8px;
       background: linear-gradient(90deg, #fff, var(--accent));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-    .empty-state p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .empty-state p { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
 
-    .starter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 10px;
-      text-align: left;
-    }
+    .starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 11px; text-align: left; }
 
     .starter-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px 13px;
+      padding: 13px 14px;
       cursor: pointer;
-      transition: border-color 0.15s, transform 0.15s;
+      transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
     }
 
-    .starter-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+    .starter-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
     .starter-card strong { display: block; font-size: 0.88rem; margin-bottom: 4px; color: var(--text); }
     .starter-card span { font-size: 0.78rem; color: var(--muted); }
 
-    footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 8px 12px calc(10px + env(safe-area-inset-bottom)) 12px;
-      position: relative;
-      flex-shrink: 0;
-    }
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px 12px 16px; position: relative; }
 
     .mode-pill-bar {
       max-width: 940px;
@@ -738,15 +720,19 @@
       border: 1px solid var(--border);
       color: var(--muted);
       border-radius: 999px;
-      padding: 5px 10px;
-      min-height: 30px;
-      font-size: 0.74rem;
+      padding: 4px 11px;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
 
     .gen-mode-btn:hover { color: #fff; border-color: var(--accent); }
-    .gen-mode-btn.active { background: var(--accent-glow); border-color: var(--accent); color: #fff; }
+    .gen-mode-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: #fff;
+    }
 
     .attachment-tray { max-width: 940px; margin: 0 auto 8px auto; display: none; flex-wrap: wrap; gap: 8px; }
     .attachment-tray.has-items { display: flex; }
@@ -761,10 +747,10 @@
       align-items: center;
       gap: 8px;
       font-size: 0.8rem;
-      max-width: 220px;
+      max-width: 240px;
     }
 
-    .att-preview img { width: 34px; height: 34px; border-radius: 6px; object-fit: cover; }
+    .att-preview img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; }
     .att-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .att-remove {
@@ -772,20 +758,19 @@
       color: #fca5a5;
       border: none;
       border-radius: 50%;
-      width: 20px;
-      height: 20px;
+      width: 18px;
+      height: 18px;
       cursor: pointer;
-      font-size: 0.72rem;
+      font-size: 0.7rem;
       flex-shrink: 0;
     }
 
     .slash-menu {
       position: absolute;
-      bottom: 100%;
-      margin-bottom: 8px;
+      bottom: 106px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94%, 900px);
+      width: min(92%, 900px);
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 12px;
@@ -799,33 +784,25 @@
 
     .slash-menu.open { display: flex; }
 
-    .slash-item { padding: 8px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; font-size: 0.82rem; }
+    .slash-item { padding: 8px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.84rem; }
     .slash-item:hover { background: rgba(255,255,255,0.06); }
-    .slash-item strong { color: var(--accent); flex-shrink: 0; }
-    .slash-item span { color: var(--muted); text-align: right; }
+    .slash-item strong { color: var(--accent); }
+    .slash-item span { color: var(--muted); }
 
-    .input-wrap {
-      max-width: 940px;
-      margin: 0 auto;
-      display: flex;
-      gap: 6px;
-      align-items: flex-end;
-      flex-wrap: wrap;
-    }
+    .input-wrap { max-width: 940px; margin: 0 auto; display: flex; gap: 7px; align-items: flex-end; }
 
     textarea {
-      flex: 1 1 200px;
-      min-width: 0;
+      flex: 1;
       background: var(--surface-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 11px 13px;
+      padding: 12px 14px;
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       resize: none;
-      max-height: 150px;
-      min-height: 44px;
+      max-height: 170px;
+      min-height: 46px;
       outline: none;
     }
 
@@ -836,13 +813,14 @@
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 12px;
-      padding: 0 11px;
-      height: 44px;
-      font-size: 1rem;
+      padding: 0 12px;
+      height: 46px;
+      font-size: 1.05rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      transition: border-color 0.15s;
     }
 
     .tool-btn:hover { border-color: var(--accent); }
@@ -853,16 +831,17 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 0 16px;
-      height: 44px;
+      padding: 0 18px;
+      height: 46px;
       font-weight: 600;
       cursor: pointer;
+      transition: opacity 0.15s;
       white-space: nowrap;
     }
 
+    .action-btn:hover { opacity: 0.92; }
     .action-btn.stop { background: var(--danger); }
 
-    /* Modals (Camera, Stats, API Keys Pool) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -871,33 +850,31 @@
       display: none;
       align-items: center;
       justify-content: center;
-      z-index: 60;
-      padding: 14px;
-      overflow-y: auto;
+      z-index: 50;
+      padding: 16px;
     }
 
     .modal-backdrop.open { display: flex; }
 
-    .modal-card {
+    .camera-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 18px;
-      max-width: 560px;
+      max-width: 540px;
       width: 100%;
       display: flex;
       flex-direction: column;
       gap: 12px;
-      max-height: 90dvh;
-      overflow-y: auto;
+      text-align: center;
     }
 
-    .modal-card video { width: 100%; border-radius: 12px; background: #000; max-height: 320px; object-fit: cover; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+    .camera-card video { width: 100%; border-radius: 12px; background: #000; max-height: 340px; object-fit: cover; }
+    .camera-actions { display: flex; justify-content: center; gap: 10px; }
 
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
       text-align: left;
     }
@@ -910,61 +887,7 @@
     }
 
     .stat-box span { display: block; font-size: 0.74rem; color: var(--muted); }
-    .stat-box strong { font-size: 0.95rem; color: #fff; word-break: break-word; }
-
-    .key-pool-list { display: flex; flex-direction: column; gap: 8px; }
-
-    .key-row {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .key-row-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .key-code-text {
-      font-family: Consolas, Monaco, monospace;
-      font-size: 0.8rem;
-      color: #93c5fd;
-      word-break: break-all;
-    }
-
-    .key-status {
-      font-size: 0.7rem;
-      font-weight: 700;
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .key-status.shared {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-    }
-
-    .key-status.avail {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-    }
-
-    .key-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.74rem;
-      color: var(--muted);
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .stat-box strong { font-size: 1rem; color: #fff; }
 
     .drop-overlay {
       position: fixed;
@@ -974,34 +897,20 @@
       display: none;
       align-items: center;
       justify-content: center;
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 700;
       color: #fff;
-      z-index: 70;
+      z-index: 60;
       pointer-events: none;
-      padding: 16px;
-      text-align: center;
     }
 
     .drop-overlay.active { display: flex; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-    /* Phone & Tablet Breakpoints */
-    @media (max-width: 768px) {
-      aside {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100dvh;
-        box-shadow: 0 12px 40px rgba(0,0,0,0.65);
-      }
-      aside.collapsed {
-        transform: translateX(-105%);
-        width: 270px;
-      }
-      .status-badge { display: none; }
-      .controls { width: 100%; justify-content: flex-start; }
+    @media (max-width: 740px) {
+      aside { position: fixed; height: 100vh; }
+      aside.collapsed { transform: translateX(-100%); width: 275px; }
     }
   </style>
 </head>
@@ -1046,12 +955,12 @@
 
   <!-- Camera Capture Modal -->
   <div class="modal-backdrop" id="camera-modal">
-    <div class="modal-card">
+    <div class="camera-card">
       <h3>📷 Capture Photo for Nexus AI</h3>
       <video id="camera-video" autoplay playsinline></video>
       <canvas id="camera-canvas" style="display:none;"></canvas>
-      <div class="modal-actions">
-        <button class="action-btn" id="snap-photo-btn">📸 Snap &amp; Attach</button>
+      <div class="camera-actions">
+        <button class="action-btn" id="snap-photo-btn">📸 Snap & Attach</button>
         <button class="tool-btn" id="close-camera-btn" style="padding:0 16px;font-size:0.9rem;">Cancel</button>
       </div>
     </div>
@@ -1059,36 +968,14 @@
 
   <!-- Live Cluster & SQLite Stats Modal -->
   <div class="modal-backdrop" id="stats-modal">
-    <div class="modal-card">
-      <h3>📊 Live Cluster, Workers &amp; Tier Stats</h3>
+    <div class="camera-card">
+      <h3>📊 Live Cluster, Workers & Tier Stats</h3>
       <div class="stats-grid" id="stats-grid">
-        <div class="stat-box"><span>Loading...</span><strong>Fetching /stats &amp; /v1/workers</strong></div>
+        <div class="stat-box"><span>Loading...</span><strong>Fetching /stats & /v1/workers</strong></div>
       </div>
-      <div class="modal-actions">
+      <div class="camera-actions">
         <button class="action-btn" id="refresh-stats-btn">↻ Refresh</button>
         <button class="tool-btn" id="close-stats-btn" style="padding:0 16px;font-size:0.9rem;">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Shared API Keys Pool Modal -->
-  <div class="modal-backdrop" id="keys-modal">
-    <div class="modal-card">
-      <h3>🔑 Shared API Keys &amp; Active Usage</h3>
-      <p style="font-size:0.8rem;color:var(--muted);line-height:1.45;">
-        Copy a key from the shared pool below or generate a new key. Keys marked <strong style="color:#fcd34d;">Used by Others</strong> are currently active in the shared pool.
-      </p>
-
-      <div class="auth-field">
-        <label for="active-custom-key-input">Active Session API Key (Optional)</label>
-        <input type="text" id="active-custom-key-input" class="auth-input" placeholder="Paste or pick a key from below..." />
-      </div>
-
-      <div class="key-pool-list" id="key-pool-list"></div>
-
-      <div class="modal-actions">
-        <button class="action-btn" id="issue-key-btn">+ Get New Key</button>
-        <button class="tool-btn" id="close-keys-btn" style="padding:0 16px;font-size:0.9rem;">Done</button>
       </div>
     </div>
   </div>
@@ -1133,7 +1020,6 @@
       </div>
 
       <div class="controls">
-        <button class="icon-btn keys-btn" id="open-keys-btn" title="Get API Keys & See Active Usage">🔑 API Keys</button>
         <button class="icon-btn" id="open-stats-btn" title="View Live SQLite Tier Stats & Worker Pool">📊 Cluster</button>
 
         <div class="theme-picker" title="Switch Accent Theme">
@@ -1207,109 +1093,6 @@
       const _gate = () => atob(_0x1a);
 
       // ==========================================================
-      // SHARED API KEYS POOL + ACTIVE USAGE TRACKER
-      // ==========================================================
-      const KEY_POOL_STORAGE = "nexus_shared_api_pool_v1";
-      const ACTIVE_KEY_STORAGE = "nexus_active_api_key_v1";
-
-      const openKeysBtn = document.getElementById("open-keys-btn");
-      const keysModal = document.getElementById("keys-modal");
-      const keyPoolList = document.getElementById("key-pool-list");
-      const issueKeyBtn = document.getElementById("issue-key-btn");
-      const closeKeysBtn = document.getElementById("close-keys-btn");
-      const activeCustomKeyInput = document.getElementById("active-custom-key-input");
-
-      const DEFAULT_KEY_POOL = [
-        { key: "nxs-live-9841-alpha-pool", usedByOthers: true, activeUsers: 4, label: "Shared Pool #1" },
-        { key: "nxs-live-7320-beta-pool", usedByOthers: true, activeUsers: 2, label: "Shared Pool #2" },
-        { key: "nxs-live-5194-gamma-pool", usedByOthers: false, activeUsers: 0, label: "Open Pool #3" }
-      ];
-
-      function getKeyPool() {
-        try {
-          const parsed = JSON.parse(localStorage.getItem(KEY_POOL_STORAGE) || "null");
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-        } catch {}
-        localStorage.setItem(KEY_POOL_STORAGE, JSON.stringify(DEFAULT_KEY_POOL));
-        return [...DEFAULT_KEY_POOL];
-      }
-
-      function saveKeyPool(pool) {
-        localStorage.setItem(KEY_POOL_STORAGE, JSON.stringify(pool));
-      }
-
-      function renderKeyPool() {
-        const pool = getKeyPool();
-        activeCustomKeyInput.value = localStorage.getItem(ACTIVE_KEY_STORAGE) || "";
-        keyPoolList.innerHTML = "";
-
-        pool.forEach((item, idx) => {
-          const row = document.createElement("div");
-          row.className = "key-row";
-          const isShared = Boolean(item.usedByOthers);
-          row.innerHTML = `
-            <div class="key-row-top">
-              <span class="key-code-text">${escapeHtml(item.key)}</span>
-              <span class="key-status ${isShared ? "shared" : "avail"}">
-                ${isShared ? `Used by Others (${item.activeUsers || 1} active)` : "Available"}
-              </span>
-            </div>
-            <div class="key-meta">
-              <span>${escapeHtml(item.label || "Community Key")}</span>
-              <div style="display:flex;gap:6px;">
-                <button type="button" class="mini-btn use-key-btn">Use Key</button>
-                <button type="button" class="mini-btn copy-key-btn">Copy</button>
-              </div>
-            </div>
-          `;
-
-          row.querySelector(".use-key-btn").onclick = (e) => {
-            localStorage.setItem(ACTIVE_KEY_STORAGE, item.key);
-            activeCustomKeyInput.value = item.key;
-            pool[idx].usedByOthers = true;
-            pool[idx].activeUsers = (pool[idx].activeUsers || 0) + 1;
-            saveKeyPool(pool);
-            e.target.textContent = "Active!";
-            renderKeyPool();
-          };
-
-          row.querySelector(".copy-key-btn").onclick = (e) => {
-            navigator.clipboard?.writeText(item.key);
-            e.target.textContent = "Copied!";
-            setTimeout(() => { e.target.textContent = "Copy"; }, 1400);
-          };
-
-          keyPoolList.appendChild(row);
-        });
-      }
-
-      issueKeyBtn.onclick = () => {
-        const pool = getKeyPool();
-        const randPart = Math.random().toString(36).slice(2, 6) + "-" + Math.floor(1000 + Math.random() * 9000);
-        const newEntry = {
-          key: `nxs-shared-${randPart}`,
-          usedByOthers: pool.length % 2 === 1,
-          activeUsers: pool.length % 2 === 1 ? 1 : 0,
-          label: `Issued Key #${pool.length + 1}`
-        };
-        pool.unshift(newEntry);
-        saveKeyPool(pool);
-        localStorage.setItem(ACTIVE_KEY_STORAGE, newEntry.key);
-        renderKeyPool();
-      };
-
-      activeCustomKeyInput.onchange = () => {
-        localStorage.setItem(ACTIVE_KEY_STORAGE, activeCustomKeyInput.value.trim());
-      };
-
-      openKeysBtn.onclick = () => {
-        renderKeyPool();
-        keysModal.classList.add("open");
-      };
-
-      closeKeysBtn.onclick = () => keysModal.classList.remove("open");
-
-      // ==========================================================
       // AUTHENTICATION & SIGN UP SYSTEM (HTTP + HTTPS Compatible)
       // ==========================================================
       const USERS_DB_KEY = "nexus_users_db_v1";
@@ -1379,8 +1162,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v23`,
-          activeKey: `nexus_studio_active_${slug}_v23`
+          sessionsKey: `nexus_studio_sessions_${slug}_v22`,
+          activeKey: `nexus_studio_active_${slug}_v22`
         };
       }
 
@@ -1460,6 +1243,7 @@
         authScreen.classList.remove("hidden");
       };
 
+      // Current IST Date & Time Helper
       function getISTNowString() {
         return new Date().toLocaleString("en-IN", {
           timeZone: "Asia/Kolkata",
@@ -1473,11 +1257,13 @@
         }) + " IST";
       }
 
+      // Detect if a reply indicates missing search / live data
       function looksLikeMissingSearch(text) {
         if (!text) return true;
         return /do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot (retrieve|provide) today'?s live|real-time .* unavailable|unable to access real-time/i.test(text);
       }
 
+      // Extract URL or bare domain from any string
       function extractUrlFromText(str) {
         if (!str) return null;
         const fullMatch = str.match(/https?:\/\/[^\s"'<>)]+/i);
@@ -1490,6 +1276,7 @@
         return null;
       }
 
+      // Same-origin page inspection (only when user explicitly pastes a URL)
       function inspectSameOriginUrl(targetUrl) {
         if (!targetUrl) return "";
         try {
@@ -1503,7 +1290,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
+              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1512,6 +1299,7 @@
         return "";
       }
 
+      // Tier 2 Deep Search Helper (runs automatically when needed or when search miss is detected)
       async function fetchDeepSearchEvidence(queryText, signal) {
         if (!queryText) return "";
         try {
@@ -1539,6 +1327,7 @@
         }
       }
 
+      // Strict System Directive: Always-IST Conversion + Single Authoritative Answer + Search Grounding
       function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
@@ -1547,8 +1336,8 @@
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
           userGreeting +
           `Current Date & Time: ${nowIST}. ` +
-          `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). ` +
-          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer. Never claim you have no recent web searches or live search access. Include clickable Markdown source links [Title](URL) for web facts. ` +
+          `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). Do NOT leave schedule times in PST, EST, GMT, or UTC without converting to IST (e.g., PST is UTC-8 so IST is +13h30m; UTC is +5h30m; AEST/AWST to IST). ` +
+          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer—do not hedge, guess, or give multiple conflicting options when a verified answer is found. Never claim you have no recent web searches or live search access. Include clickable Markdown source links [Title](URL) for web facts. ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (hasAttachments
             ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
@@ -1575,9 +1364,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v23";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v23";
-      const THEME_KEY = "nexus_studio_theme_v23";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v22";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v22";
+      const THEME_KEY = "nexus_studio_theme_v22";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1643,7 +1432,7 @@
       });
 
       async function loadClusterStats() {
-        statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Querying Render Server...</span><strong>Loading /stats, /v1/workers &amp; /health</strong></div>`;
+        statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Querying Render Server...</span><strong>Loading /stats, /v1/workers & /health</strong></div>`;
         try {
           const [statsRes, workersRes, healthRes] = await Promise.allSettled([
             fetch(`${_gate()}/stats`, { cache: "no-store" }),
@@ -1722,7 +1511,7 @@
       promptInput.addEventListener("input", () => {
         prewarmConnection(false);
         promptInput.style.height = "auto";
-        promptInput.style.height = Math.min(promptInput.scrollHeight, 150) + "px";
+        promptInput.style.height = Math.min(promptInput.scrollHeight, 170) + "px";
 
         const val = promptInput.value;
         if (val.startsWith("/") && !val.includes(" ")) {
@@ -1968,7 +1757,6 @@
             activeSessionId = s.id;
             saveSessions();
             renderChat();
-            if (window.innerWidth <= 768) sidebar.classList.add("collapsed");
           };
 
           const titleSpan = document.createElement("span");
@@ -2157,7 +1945,7 @@
       chatContainer.addEventListener("click", (e) => {
         if (e.target.matches("[data-copy-code]")) {
           const codeEl = e.target.closest(".code-wrapper").querySelector("code");
-          navigator.clipboard?.writeText(codeEl.innerText).then(() => {
+          navigator.clipboard.writeText(codeEl.innerText).then(() => {
             e.target.classList.add("copied");
             e.target.textContent = "✅ Copied!";
             setTimeout(() => {
@@ -2277,7 +2065,7 @@
           `;
 
           div.querySelector(".speak-msg-btn").onclick = (e) => {
-            if (window.speechSynthesis?.speaking) {
+            if (window.speechSynthesis.speaking) {
               window.speechSynthesis.cancel();
               e.target.textContent = "🔊 Listen";
               return;
@@ -2285,11 +2073,11 @@
             const utter = new SpeechSynthesisUtterance(div.querySelector(".msg-body").innerText);
             utter.onend = () => (e.target.textContent = "🔊 Listen");
             e.target.textContent = "⏹ Stop";
-            window.speechSynthesis?.speak(utter);
+            window.speechSynthesis.speak(utter);
           };
 
           div.querySelector(".copy-msg-btn").onclick = (e) => {
-            navigator.clipboard?.writeText(div.querySelector(".msg-body").innerText);
+            navigator.clipboard.writeText(div.querySelector(".msg-body").innerText);
             e.target.textContent = "Copied!";
             setTimeout(() => (e.target.textContent = "Copy"), 1400);
           };
@@ -2320,7 +2108,7 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Multi-Tier Google Search Grounding • Always-IST Schedules • Shared API Keys • All-Device Ready.</p>
+              <p>Multi-Tier Google Search Grounding • Always-IST Schedules • AI Photo, Video &amp; Lyria Music Studio.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket &amp; IST Schedule</strong>
@@ -2542,18 +2330,6 @@
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
 
-        function buildRequestHeaders() {
-          const headers = {
-            "Content-Type": "application/json",
-            "X-Gemini-Mode": "task"
-          };
-          const customKey = (localStorage.getItem(ACTIVE_KEY_STORAGE) || "").trim();
-          if (customKey) {
-            headers["X-Nexus-Api-Key"] = customKey;
-          }
-          return headers;
-        }
-
         async function runSearchChat(extraEvidence = "") {
           const sameOriginText = routeType === "URL_READ" && directUrl ? inspectSameOriginUrl(directUrl) : "";
           const systemDirective = buildSystemDirective(
@@ -2563,7 +2339,10 @@
             hasMediaAtts
           );
 
-          const headers = buildRequestHeaders();
+          const headers = {
+            "Content-Type": "application/json",
+            "X-Gemini-Mode": "task"
+          };
 
           const recentHistory = session.messages.slice(-4);
           const payloadMessages = recentHistory.map((m, idx) => {
@@ -2633,10 +2412,13 @@
         }
 
         try {
+          // ======================================================
+          // BRANCH A: AI MUSIC GENERATION (POST /music - Lyria)
+          // ======================================================
           if (routeType === "MUSIC") {
             const res = await fetch(`${_gate()}/music`, {
               method: "POST",
-              headers: buildRequestHeaders(),
+              headers: { "Content-Type": "application/json" },
               signal: abortController.signal,
               body: JSON.stringify({ prompt: cleanPrompt })
             });
@@ -2680,6 +2462,9 @@
             return;
           }
 
+          // ======================================================
+          // BRANCH B: PHOTO / VIDEO GENERATION
+          // ======================================================
           if (routeType === "IMAGE" || routeType === "VIDEO") {
             const genInstruction =
               routeType === "IMAGE"
@@ -2688,7 +2473,10 @@
 
             const res = await fetch(`${_gate()}/v1/chat/completions`, {
               method: "POST",
-              headers: buildRequestHeaders(),
+              headers: {
+                "Content-Type": "application/json",
+                "X-Gemini-Mode": "task"
+              },
               signal: abortController.signal,
               body: JSON.stringify({
                 model: "hydrogen-task",
@@ -2719,10 +2507,14 @@
             return;
           }
 
+          // ======================================================
+          // BRANCH C: MULTI-TIER SEARCH GROUNDING + IST + SINGLE ANSWER
+          // ======================================================
           let attempt = await runSearchChat("");
           let rawReply = attempt.text;
           let responseData = attempt.data;
 
+          // Auto-recover if the model says it has no recent web searches or live access
           if (!hasMediaAtts && looksLikeMissingSearch(rawReply) && cleanPrompt) {
             stageText = "Deep searching live sources & converting to IST";
             const evidence = await fetchDeepSearchEvidence(cleanPrompt, abortController.signal);
@@ -2775,6 +2567,7 @@
         }
       }
 
+      // Voice Input
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (SpeechRecognition) {
         const recognition = new SpeechRecognition();
