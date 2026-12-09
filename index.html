@@ -529,7 +529,6 @@
 
     .mini-btn:hover { color: #fff; border-color: var(--accent); }
 
-    /* Generated Media Cards (Audio, Photo, Video) */
     .media-output-card {
       margin-top: 10px;
       background: #0a101d;
@@ -564,7 +563,6 @@
       color: var(--muted);
     }
 
-    /* Pretty Rich Typography Inside Responses */
     .msg-body { word-wrap: break-word; color: #e5e7eb; }
     .msg-body h1, .msg-body h2, .msg-body h3 { color: #fff; margin: 14px 0 8px 0; font-weight: 700; line-height: 1.3; }
     .msg-body h1 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
@@ -605,7 +603,6 @@
       margin: 10px 0;
     }
 
-    /* Pretty Styled Markdown Tables */
     .table-wrap {
       overflow-x: auto;
       margin: 12px 0;
@@ -620,7 +617,6 @@
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.03); }
 
-    /* Enhanced Code Blocks */
     .code-wrapper {
       margin: 14px 0;
       background: #05080f;
@@ -683,7 +679,6 @@
 
     @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
-    /* Empty State */
     .empty-state { margin: auto; text-align: center; max-width: 680px; padding: 20px; }
     .empty-state h1 {
       font-size: 1.8rem;
@@ -709,7 +704,6 @@
     .starter-card strong { display: block; font-size: 0.88rem; margin-bottom: 4px; color: var(--text); }
     .starter-card span { font-size: 0.78rem; color: var(--muted); }
 
-    /* Footer, Mode Bar, Attachments Tray & Slash Menu */
     footer { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px 12px 16px; position: relative; }
 
     .mode-pill-bar {
@@ -848,7 +842,6 @@
     .action-btn:hover { opacity: 0.92; }
     .action-btn.stop { background: var(--danger); }
 
-    /* Camera & Stats Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -896,7 +889,6 @@
     .stat-box span { display: block; font-size: 0.74rem; color: var(--muted); }
     .stat-box strong { font-size: 1rem; color: #fff; }
 
-    /* Drag overlay */
     .drop-overlay {
       position: fixed;
       inset: 0;
@@ -1022,7 +1014,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Google Search Grounded</span>
+            <span id="status-text">Google Search Grounded • IST</span>
           </span>
         </div>
       </div>
@@ -1038,10 +1030,10 @@
         </div>
 
         <select id="persona-select" title="Response Style">
-          <option value="default">Style: Rich & Balanced</option>
-          <option value="fast">Style: Ultra-Fast & Concise</option>
+          <option value="default">Style: Accurate &amp; IST</option>
+          <option value="fast">Style: Ultra-Fast &amp; Concise</option>
           <option value="coder">Style: 10x Developer</option>
-          <option value="table">Style: Structured Tables</option>
+          <option value="table">Style: Structured Tables (IST)</option>
         </select>
 
         <select id="model-select" title="Intelligence Engine">
@@ -1057,7 +1049,6 @@
     <main id="chat-container"></main>
 
     <footer>
-      <!-- Multimodal Generation Mode Selector -->
       <div class="mode-pill-bar" id="mode-pill-bar">
         <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Google Search + Chat</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo</button>
@@ -1080,8 +1071,8 @@
         <div class="slash-item" data-cmd="Write clean, complete, single-file code in a fenced code block for: ">
           <strong>/code</strong> <span>Generate complete ready-to-run code with Copy button</span>
         </div>
-        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table (all times in IST): ">
-          <strong>/table</strong> <span>Side-by-side comparison table</span>
+        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table with all times converted to IST: ">
+          <strong>/table</strong> <span>Side-by-side comparison table (IST)</span>
         </div>
       </div>
 
@@ -1090,7 +1081,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Native Google Search Grounded), or switch to Photo, Video, or Music..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Google Search Grounded • All times in IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1171,8 +1162,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v21`,
-          activeKey: `nexus_studio_active_${slug}_v21`
+          sessionsKey: `nexus_studio_sessions_${slug}_v22`,
+          activeKey: `nexus_studio_active_${slug}_v22`
         };
       }
 
@@ -1266,6 +1257,12 @@
         }) + " IST";
       }
 
+      // Detect if a reply indicates missing search / live data
+      function looksLikeMissingSearch(text) {
+        if (!text) return true;
+        return /do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot (retrieve|provide) today'?s live|real-time .* unavailable|unable to access real-time/i.test(text);
+      }
+
       // Extract URL or bare domain from any string
       function extractUrlFromText(str) {
         if (!str) return null;
@@ -1293,7 +1290,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Pure Native Google Search Grounding (hydrogen-task + X-Gemini-Mode: task), AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
+              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1302,7 +1299,35 @@
         return "";
       }
 
-      // Stronger Google Search Grounding Instructions (explicit match/venue/date targeting + IST)
+      // Tier 2 Deep Search Helper (runs automatically when needed or when search miss is detected)
+      async function fetchDeepSearchEvidence(queryText, signal) {
+        if (!queryText) return "";
+        try {
+          const dateIST = new Date().toLocaleDateString("en-US", {
+            timeZone: "Asia/Kolkata",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+          const q1 = `${queryText} ${dateIST}`;
+          const url1 = `https://r.jina.ai/https://html.duckduckgo.com/html/?q=${encodeURIComponent(q1)}`;
+
+          const c = new AbortController();
+          const t = setTimeout(() => c.abort(), 5500);
+          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
+
+          const res = await fetch(url1, { signal: c.signal });
+          clearTimeout(t);
+          if (!res.ok) return "";
+          const md = await res.text();
+          if (!md || md.trim().length < 60) return "";
+          return `\n\n--- Verified Live Search Evidence (${getISTNowString()}) ---\n${md.slice(0, 5500)}\n--- End Verified Live Search Evidence ---`;
+        } catch {
+          return "";
+        }
+      }
+
+      // Strict System Directive: Always-IST Conversion + Single Authoritative Answer + Search Grounding
       function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
@@ -1310,15 +1335,17 @@
         return (
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
           userGreeting +
-          `Current Date & Time: ${nowIST}. Always display all match times, schedules, and timestamps in IST (Indian Standard Time). ` +
+          `Current Date & Time: ${nowIST}. ` +
+          `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). Do NOT leave schedule times in PST, EST, GMT, or UTC without converting to IST (e.g., PST is UTC-8 so IST is +13h30m; UTC is +5h30m; AEST/AWST to IST). ` +
+          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer—do not hedge, guess, or give multiple conflicting options when a verified answer is found. Never claim you have no recent web searches or live search access. Include clickable Markdown source links [Title](URL) for web facts. ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (hasAttachments
             ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
-            : `ALWAYS use Google Search grounding for live scores, match scorecards, schedules, news, prices, and current facts as of ${nowIST}. Run targeted search queries including exact team names, match numbers, venues, and dates (e.g., "December 9, 2026") rather than giving up or claiming you do not have access to live search results. Include clickable Markdown source links [Title](URL) from your search results. `) +
+            : `Use Google Search grounding with exact keywords, dates (${nowIST}), teams/entities, and venues to answer accurately. `) +
           (route === "URL_READ"
             ? (hasSameOriginContext
                 ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Inspection below. `
-                : `Use Google Search grounding to inspect and explain ${targetUrl}. `)
+                : `Use Google Search grounding to inspect and explain ${targetUrl} with all times in IST. `)
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1326,9 +1353,9 @@
 
       const PERSONAS = {
         default: "",
-        fast: " Reply concisely in under 120 words.",
+        fast: " Reply concisely in under 120 words with all times in IST.",
         coder: " Output complete, clean, copy-paste-ready code.",
-        table: " Use clean Markdown tables (times in IST)."
+        table: " Present schedules and comparisons in clean Markdown tables with all times converted to IST."
       };
 
       const EXT_MAP = {
@@ -1337,9 +1364,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v21";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v21";
-      const THEME_KEY = "nexus_studio_theme_v21";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v22";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v22";
+      const THEME_KEY = "nexus_studio_theme_v22";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1392,7 +1419,7 @@
           btn.classList.toggle("active", btn.dataset.genMode === mode);
         });
         const placeholders = {
-          web: "Ask anything (Native Google Search Grounded)...",
+          web: "Ask anything (Google Search Grounded • All times in IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)..."
@@ -1466,7 +1493,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Google Search Grounded";
+            statusText.textContent = "Google Search Grounded • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -1759,7 +1786,6 @@
         }
       }
 
-      // Output Sanitizer & Rich Markdown Formatter
       function sanitizeResponse(raw) {
         return raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
@@ -1941,7 +1967,7 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
-        if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Google Search • IST</span>`;
+        if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Search • IST</span>`;
         if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
         if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
@@ -2082,11 +2108,11 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Pure Native Google Search Grounding + AI Photo, Video & Lyria Music Studio.</p>
+              <p>Multi-Tier Google Search Grounding • Always-IST Schedules • AI Photo, Video &amp; Lyria Music Studio.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
-                  <strong>🏏 Live Cricket Scores (IST)</strong>
-                  <span>Pure native Google Search grounding</span>
+                  <strong>🏏 Live Cricket &amp; IST Schedule</strong>
+                  <span>Always converts times to IST + verified search</span>
                 </div>
                 <div class="starter-card" data-mode="music" data-prompt="Upbeat Bollywood dance beat with dhol, synth bass, and energetic rhythm">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
@@ -2098,7 +2124,7 @@
                 </div>
                 <div class="starter-card" data-mode="video" data-prompt="Cinematic drone shot flying over glowing futuristic skyscrapers at sunset">
                   <strong>🎬 Generate AI Video</strong>
-                  <span>Generates & plays MP4 video clip inline</span>
+                  <span>Generates &amp; plays MP4 video clip inline</span>
                 </div>
               </div>
             </div>
@@ -2165,7 +2191,6 @@
         }, 16);
       }
 
-      // Extract media URL (including googleusercontent image_generation_content, lh3, base64, and media extensions)
       function extractMediaFromResponse(data, rawText, defaultType) {
         const directUrl =
           data?.url ||
@@ -2188,19 +2213,16 @@
           return { type: defaultType, url: `data:${mime};base64,${b64}`, label: "Generated via Nexus AI" };
         }
 
-        // Check Markdown image syntax ![alt](url) or data URI
         const mdImgMatch = (rawText || "").match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/i);
         if (mdImgMatch) {
           return { type: "image", url: mdImgMatch[1], label: "Generated Photo" };
         }
 
-        // Check googleusercontent image generation / lh3 URLs (no file extension required)
         const gImgMatch = (rawText || "").match(/https?:\/\/(?:lh3\.googleusercontent\.com|googleusercontent\.com\/image_generation_content)\/[^\s"'<>)]+/i);
         if (gImgMatch) {
           return { type: "image", url: gImgMatch[0], label: "Generated Photo" };
         }
 
-        // Check standard media URLs with file extensions
         const urlMatch = (rawText || "").match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg)(?:\?[^\s"'<>)]*)?/i);
         if (urlMatch) {
           const u = urlMatch[0];
@@ -2301,12 +2323,93 @@
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
           routeType === "URL_READ" ? `Grounding & reading ${directUrl}` :
-          "Running Google Search grounding";
+          "Running Google Search grounding (IST)";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
+
+        async function runSearchChat(extraEvidence = "") {
+          const sameOriginText = routeType === "URL_READ" && directUrl ? inspectSameOriginUrl(directUrl) : "";
+          const systemDirective = buildSystemDirective(
+            routeType,
+            directUrl,
+            Boolean(sameOriginText),
+            hasMediaAtts
+          );
+
+          const headers = {
+            "Content-Type": "application/json",
+            "X-Gemini-Mode": "task"
+          };
+
+          const recentHistory = session.messages.slice(-4);
+          const payloadMessages = recentHistory.map((m, idx) => {
+            let textPart = m.content || "";
+
+            if (m.role === "assistant" && textPart.length > 450) {
+              textPart = textPart.slice(0, 450) + "...";
+            }
+
+            if (m.attachments && m.attachments.length > 0) {
+              const fileTexts = m.attachments
+                .filter(a => a.type === "file" && a.textContent)
+                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
+                .join("");
+              if (fileTexts) textPart += fileTexts;
+            }
+
+            if (m.role === "user" && idx === recentHistory.length - 1) {
+              if (sameOriginText) textPart += sameOriginText;
+              if (extraEvidence) textPart += extraEvidence;
+              if (!hasMediaAtts) {
+                textPart += `\n[Current IST: ${getISTNowString()}. Convert all schedule/event times to IST and provide one clear, verified answer.]`;
+              }
+            }
+
+            if (idx === 0 && m.role === "user") {
+              textPart = `[${systemDirective}]\n${textPart}`;
+            }
+
+            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
+            if (mediaAtts.length > 0 && m.role === "user") {
+              const contentParts = [
+                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
+              ];
+              mediaAtts.forEach(att => {
+                contentParts.push({
+                  type: "image_url",
+                  image_url: { url: att.dataUrl }
+                });
+              });
+              return { role: "user", content: contentParts };
+            }
+
+            return { role: m.role, content: textPart };
+          });
+
+          const res = await fetch(`${_gate()}/v1/chat/completions`, {
+            method: "POST",
+            headers,
+            signal: abortController.signal,
+            body: JSON.stringify({
+              model: selectedModel,
+              messages: payloadMessages,
+              stream: false
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
+          }
+
+          const data = await res.json();
+          return {
+            data,
+            text: data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || "Done."
+          };
+        }
 
         try {
           // ======================================================
@@ -2405,86 +2508,26 @@
           }
 
           // ======================================================
-          // BRANCH C: PURE NATIVE GOOGLE SEARCH GROUNDING + VISION
+          // BRANCH C: MULTI-TIER SEARCH GROUNDING + IST + SINGLE ANSWER
           // ======================================================
-          const sameOriginText = routeType === "URL_READ" && directUrl ? inspectSameOriginUrl(directUrl) : "";
-          const systemDirective = buildSystemDirective(
-            routeType,
-            directUrl,
-            Boolean(sameOriginText),
-            hasMediaAtts
-          );
+          let attempt = await runSearchChat("");
+          let rawReply = attempt.text;
+          let responseData = attempt.data;
 
-          const headers = {
-            "Content-Type": "application/json",
-            "X-Gemini-Mode": "task"
-          };
-
-          const recentHistory = session.messages.slice(-4);
-          const payloadMessages = recentHistory.map((m, idx) => {
-            let textPart = m.content || "";
-
-            if (m.role === "assistant" && textPart.length > 450) {
-              textPart = textPart.slice(0, 450) + "...";
+          // Auto-recover if the model says it has no recent web searches or live access
+          if (!hasMediaAtts && looksLikeMissingSearch(rawReply) && cleanPrompt) {
+            stageText = "Deep searching live sources & converting to IST";
+            const evidence = await fetchDeepSearchEvidence(cleanPrompt, abortController.signal);
+            if (evidence) {
+              attempt = await runSearchChat(evidence);
+              rawReply = attempt.text;
+              responseData = attempt.data;
             }
-
-            if (m.attachments && m.attachments.length > 0) {
-              const fileTexts = m.attachments
-                .filter(a => a.type === "file" && a.textContent)
-                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
-                .join("");
-              if (fileTexts) textPart += fileTexts;
-            }
-
-            if (m.role === "user" && idx === recentHistory.length - 1 && sameOriginText) {
-              textPart += sameOriginText;
-            }
-
-            if (idx === 0 && m.role === "user") {
-              textPart = `[${systemDirective}]\n${textPart}`;
-            }
-
-            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
-            if (mediaAtts.length > 0 && m.role === "user") {
-              const contentParts = [
-                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
-              ];
-              mediaAtts.forEach(att => {
-                contentParts.push({
-                  type: "image_url",
-                  image_url: { url: att.dataUrl }
-                });
-              });
-              return { role: "user", content: contentParts };
-            }
-
-            return { role: m.role, content: textPart };
-          });
-
-          const res = await fetch(`${_gate()}/v1/chat/completions`, {
-            method: "POST",
-            headers,
-            signal: abortController.signal,
-            body: JSON.stringify({
-              model: selectedModel,
-              messages: payloadMessages,
-              stream: false
-            })
-          });
+          }
 
           clearInterval(timerInterval);
 
-          if (!res.ok) {
-            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
-          }
-
-          const data = await res.json();
-          const rawReply =
-            data.choices?.[0]?.message?.content ||
-            data.choices?.[0]?.delta?.content ||
-            "Done.";
-
-          const mediaObj = extractMediaFromResponse(data, rawReply, "image");
+          const mediaObj = extractMediaFromResponse(responseData, rawReply, "image");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
           pill.innerHTML =
