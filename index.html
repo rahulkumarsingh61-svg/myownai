@@ -421,6 +421,7 @@
       background: var(--accent-glow);
       border-color: var(--accent);
       color: #fff;
+      box-shadow: 0 0 12px var(--accent-glow);
     }
 
     .brand {
@@ -670,6 +671,11 @@
       font-family: Consolas, Monaco, monospace;
       font-size: 0.87em;
       color: #7dd3fc;
+    }
+
+    .msg-body a {
+      color: #60a5fa;
+      text-decoration: underline;
     }
 
     /* Pretty Styled Markdown Tables */
@@ -1183,7 +1189,7 @@
           <option value="gemini-auto">Nexus Auto</option>
         </select>
 
-        <button class="icon-btn" id="task-mode-btn" title="Force Live Web Search on All Messages">Web: AUTO</button>
+        <button class="icon-btn active" id="task-mode-btn" title="Google Search Grounding Active on All Queries">Web: ON</button>
       </div>
     </header>
 
@@ -1212,7 +1218,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything, paste/drop photos or files..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything (Google Search Grounding ON for all queries)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1294,8 +1300,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v14`,
-          activeKey: `nexus_studio_active_${slug}_v14`
+          sessionsKey: `nexus_studio_sessions_${slug}_v15`,
+          activeKey: `nexus_studio_active_${slug}_v15`
         };
       }
 
@@ -1403,28 +1409,34 @@
       }
 
       // ==========================================================
-      // TRUE AI-DRIVEN DYNAMIC AUTO-ROUTER (ZERO HARDCODING)
+      // INTENT ROUTER:
+      // - Web: ON (Default) -> Forces Google Search Grounding on ALL queries
+      // - Web: AUTO -> AI classifier routes between URL_READ, SEARCH, DIRECT
       // ==========================================================
       async function autoClassifyIntent(promptText, hasAttachments, recentMessages, signal) {
         const trimmed = promptText.trim();
 
-        // 1. Structural URL check (explicit URL or bare domain)
+        // 1. Structural URL check (explicit URL or bare domain) -> always URL_READ
         const directUrl = extractUrlFromText(trimmed);
         if (directUrl) {
-          return { route: "URL_READ", url: directUrl };
+          return { route: "URL_READ", url: directUrl, forcedWeb: taskMode };
         }
 
-        // 2. Ask the AI classifier model itself to classify intent dynamically
+        // 2. When Web: ON is active -> force Google Search Grounding on ALL queries!
+        if (taskMode) {
+          return { route: "SEARCH", url: null, forcedWeb: true };
+        }
+
+        // 3. When Web: AUTO is active -> dynamic AI intent classifier
         const priorContext = (recentMessages || [])
           .slice(-4)
-          .filter(m => !/don't have access to live search/i.test(m.content || ""))
           .map(m => `${m.role === "user" ? "User" : "Assistant"}: ${(m.resolvedUrl || m.content || "").slice(0, 220)}`)
           .join("\n");
 
         const routerPrompt =
           `Classify the user's latest message into ONE route based on whether it requires external live data:\n` +
           `- URL_READ: The user wants to inspect/ask about a specific webpage or a website/link mentioned in the conversation history.\n` +
-          `- SEARCH: The user needs real-time, live, current, breaking, local, or post-cutoff web facts (live scores, cricket/football matches, weather, today's news, current prices, schedules, recent events).\n` +
+          `- SEARCH: The user needs real-time, live, current, breaking, local, or post-cutoff web facts (live scores, weather, today's news, current prices, schedules, recent events).\n` +
           `- DIRECT: The user can be answered directly from AI knowledge without web search (coding, HTML/JS/Python, tutorials, how-to guides, explanations, math, writing, greetings, or analyzing attached files/images).\n\n` +
           `Conversation context:\n${priorContext || "(none)"}\n\n` +
           `Latest message: "${trimmed}" (hasAttachments=${hasAttachments})\n\n` +
@@ -1432,7 +1444,7 @@
 
         try {
           const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 8500);
+          const t = setTimeout(() => c.abort(), 3500);
           if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
 
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
@@ -1453,23 +1465,22 @@
 
             if (/^URL_READ/i.test(verdict)) {
               const extracted = extractUrlFromText(verdict);
-              if (extracted) return { route: "URL_READ", url: extracted };
+              if (extracted) return { route: "URL_READ", url: extracted, forcedWeb: false };
               for (let i = (recentMessages || []).length - 1; i >= 0; i--) {
                 const prevUrl = recentMessages[i].resolvedUrl || extractUrlFromText(recentMessages[i].content || "");
-                if (prevUrl) return { route: "URL_READ", url: prevUrl };
+                if (prevUrl) return { route: "URL_READ", url: prevUrl, forcedWeb: false };
               }
             }
             if (/^SEARCH\b/i.test(verdict)) {
-              return { route: "SEARCH", url: null };
+              return { route: "SEARCH", url: null, forcedWeb: false };
             }
             if (/^DIRECT\b/i.test(verdict)) {
-              return { route: "DIRECT", url: null };
+              return { route: "DIRECT", url: null, forcedWeb: false };
             }
           }
         } catch {}
 
-        // If classifier couldn't respond in time, default to SEARCH so live questions still get web grounding
-        return { route: "SEARCH", url: null };
+        return { route: "DIRECT", url: null, forcedWeb: false };
       }
 
       // Multi-Source Live URL Reader
@@ -1487,7 +1498,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Live Camera Capture, File/Photo Attachments, Voice Input, and AI-Driven Dynamic Auto-Routing (Direct Knowledge, Live Web in IST, and URL Reader).\n` +
+              `Features: User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector (Nexus Turbo, Pro, Ultra, DeepThink, Auto), Forced Google Search Grounding toggle (Web: ON / AUTO), Live Camera Capture, File/Photo Attachments, Voice Input, and AI-Driven Dynamic Auto-Routing.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1532,20 +1543,31 @@
         return "";
       }
 
-      function buildSystemDirective(route, targetUrl, hasUrlContext) {
+      // Temporal + Google Search Grounding Prompt Anchor (forces Google Search even on general/code queries when Web: ON)
+      function buildSystemDirective(route, targetUrl, hasUrlContext, isForcedWeb) {
+        const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
+
+        const forcedSearchAnchor =
+          `MANDATORY GOOGLE SEARCH GROUNDING ON ALL QUERIES: ` +
+          `First note today's exact date and time (${nowIST}). ` +
+          `Treat EVERY user prompt—including coding, HTML/JS/Python, tutorials, general facts, comparisons, and news—as a request for the most current, up-to-date information as of today. ` +
+          `Do NOT answer solely from static training data. Always execute a Google Search right now to verify current best practices, live data, or facts before answering, and include a "Sources" section with real clickable Markdown links [Title](URL) retrieved from your Google Search results (never fabricate URLs). `;
+
         return (
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
           userGreeting +
-          `Current IST: ${getISTNowString()}. Always display all times and schedules in IST (Indian Standard Time). ` +
+          `Current IST: ${nowIST}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
-          (route === "SEARCH"
-            ? `Search Google right now for live, up-to-date, verified real-time web results to answer this query completely. `
+          (isForcedWeb
+            ? forcedSearchAnchor
+            : route === "SEARCH"
+            ? `Use Google Search to retrieve real-time, verified web results for this query and cite source links. `
             : "") +
           (route === "URL_READ"
             ? (hasUrlContext
-                ? `Analyze and thoroughly explain what is inside ${targetUrl} using ONLY the Live Webpage Context provided below. Do NOT try to fetch the URL yourself. `
-                : `Note: Live crawler access to ${targetUrl} is currently blocked or still propagating DNS/SSL. Politely inform the user of this and summarize any publicly indexed details if available without failing. `)
+                ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Context provided below${isForcedWeb ? " AND perform a Google Search for any related external info" : ""}. `
+                : `Search Google for ${targetUrl} and summarize any publicly indexed information about that website without failing. `)
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1564,9 +1586,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v14";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v14";
-      const THEME_KEY = "nexus_studio_theme_v14";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v15";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v15";
+      const THEME_KEY = "nexus_studio_theme_v15";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1602,7 +1624,7 @@
       let activeSessionId = null;
       let pendingAttachments = [];
       let cameraStream = null;
-      let taskMode = false;
+      let taskMode = true; // Web: ON by default so all queries use Google Search Grounding
       let isGenerating = false;
       let abortController = null;
       let activeTypewriterTimer = null;
@@ -1637,7 +1659,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Online • IST";
+            statusText.textContent = "Online • Search Grounded";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -1987,6 +2009,7 @@
 
         function inlineFormat(str) {
           let s = escapeHtml(str);
+          s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
           s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
           s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
           s = s.replace(/\*([^*]+)\*/g, "<em>$1</em>");
@@ -2093,17 +2116,17 @@
         }
       });
 
-      function renderRouteBadgeHtml(routeType) {
+      function renderRouteBadgeHtml(routeType, isForcedWeb = false) {
         if (routeType === "URL_READ") {
-          return `<span class="route-tag url">🔗 URL Reader • IST</span>`;
+          return `<span class="route-tag url">🔗 URL Reader${isForcedWeb ? " + Google Search" : ""} • IST</span>`;
         }
         if (routeType === "SEARCH") {
-          return `<span class="route-tag">🌐 Live Web • IST</span>`;
+          return `<span class="route-tag">🌐 ${isForcedWeb ? "Google Search Grounded" : "Live Web"} • IST</span>`;
         }
         return `<span class="route-tag direct">⚡ Direct</span>`;
       }
 
-      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "DIRECT") {
+      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "DIRECT", isForcedWeb = false) {
         const div = document.createElement("div");
         div.className = `msg ${role}`;
 
@@ -2135,7 +2158,7 @@
             <div class="msg-header">
               <div class="model-pill">
                 <span>⚡ ${escapeHtml(modelLabel || "Nexus AI")}</span>
-                ${renderRouteBadgeHtml(routeType)}
+                ${renderRouteBadgeHtml(routeType, isForcedWeb)}
                 ${speedStr ? `<span class="speed-tag">${escapeHtml(speedStr)}</span>` : ""}
               </div>
               <div class="msg-actions">
@@ -2192,19 +2215,19 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Dynamic AI auto-routing — automatically distinguishes built-in knowledge, real-time web results (IST), and live webpages.</p>
+              <p><strong>Web: ON</strong> is active — every query executes a live Google Search and grounds answers in verified web sources (IST).</p>
               <div class="starter-grid">
                 <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
-                  <span>Auto-routes to Live Web Search</span>
+                  <span>Grounded in real-time Google Search</span>
                 </div>
                 <div class="starter-card" data-prompt="Tell me about this web https://app-nexus.duckdns.org/">
                   <strong>🔗 Live Webpage Reader</strong>
-                  <span>Auto-routes to Live URL Reader</span>
+                  <span>Reads any domain or URL + follow-ups</span>
                 </div>
                 <div class="starter-card" data-prompt="Write a complete, single-file HTML5 neon space shooter game.">
-                  <strong>💻 Instant Code Generator</strong>
-                  <span>Auto-routes to fast Direct Knowledge</span>
+                  <strong>💻 Web-Verified Code Generator</strong>
+                  <span>Checks latest 2026 standards + Copy button</span>
                 </div>
                 <div class="starter-card" data-prompt="Who are you and what can you do?">
                   <strong>⚡ Meet Nexus AI</strong>
@@ -2223,7 +2246,7 @@
         }
 
         session.messages.forEach((m, idx) => {
-          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "DIRECT");
+          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "DIRECT", Boolean(m.isForcedWeb));
         });
       }
 
@@ -2330,13 +2353,22 @@
         abortController = new AbortController();
 
         const initialRoute = taskMode ? "SEARCH" : "DIRECT";
-        const assistantDiv = appendMessageDOM("assistant", "⚡ Analyzing intent...", selectedLabel, "", session.messages.length, [], initialRoute);
+        const assistantDiv = appendMessageDOM(
+          "assistant",
+          taskMode ? "🌐 Searching Google..." : "⚡ Analyzing intent...",
+          selectedLabel,
+          "",
+          session.messages.length,
+          [],
+          initialRoute,
+          taskMode
+        );
         const bodyDiv = assistantDiv.querySelector(".msg-body");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText = taskMode ? "Searching live web & generating" : "Auto-routing query";
+        let stageText = taskMode ? "Searching Google & grounding" : "Auto-routing query";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -2344,44 +2376,37 @@
         }, 100);
 
         try {
-          // Step 1: Dynamic AI Auto-Routing
-          const decision = taskMode
-            ? { route: "SEARCH", url: null }
-            : await autoClassifyIntent(userText, hasAtts, priorMessages, abortController.signal);
-
+          const decision = await autoClassifyIntent(userText, hasAtts, priorMessages, abortController.signal);
           const routeType = decision.route;
+          const isForcedWeb = Boolean(taskMode);
 
           if (lastUserMsg && decision.url) {
             lastUserMsg.resolvedUrl = decision.url;
           }
 
-          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>` + renderRouteBadgeHtml(routeType);
+          pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>` + renderRouteBadgeHtml(routeType, isForcedWeb);
 
           let urlContextText = "";
           if (routeType === "URL_READ" && decision.url) {
             stageText = `Reading ${decision.url}`;
             urlContextText = await fetchUrlContext(decision.url, abortController.signal);
-            stageText = "Analyzing webpage";
+            stageText = isForcedWeb ? "Searching Google & analyzing webpage" : "Analyzing webpage";
           } else if (routeType === "SEARCH") {
-            stageText = "Searching live web & generating";
+            stageText = isForcedWeb ? "Searching Google & grounding" : "Searching live web & generating";
           } else {
             stageText = "Generating from knowledge";
           }
 
-          const useWebGrounding = routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
-          const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
+          const useWebGrounding = isForcedWeb || routeType === "SEARCH" || (routeType === "URL_READ" && Boolean(urlContextText));
+          const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText), isForcedWeb);
 
           const headers = { "Content-Type": "application/json" };
           if (useWebGrounding) {
             headers["X-Gemini-Mode"] = "task";
           }
 
-          // Filter out any past search-refusal messages so they never poison follow-up turns
-          const cleanHistory = session.messages
-            .slice(-4)
-            .filter((m, idx, arr) => idx === arr.length - 1 || !/don't have access to live search/i.test(m.content || ""));
-
-          const payloadMessages = cleanHistory.map((m, idx) => {
+          const recentHistory = session.messages.slice(-4);
+          const payloadMessages = recentHistory.map((m, idx) => {
             let textPart = m.content || "";
 
             if (m.role === "assistant" && textPart.length > 450) {
@@ -2396,11 +2421,17 @@
               if (fileTexts) textPart += fileTexts;
             }
 
-            if (m.role === "user" && idx === cleanHistory.length - 1) {
+            if (m.role === "user" && idx === recentHistory.length - 1) {
               if (urlContextText) {
                 textPart += urlContextText;
               } else if (routeType === "URL_READ" && decision.url) {
                 textPart += `\n[Note: Direct automated crawl of ${decision.url} was unavailable because the site is newly deployed or blocking crawlers.]`;
+              }
+              if (isForcedWeb) {
+                textPart +=
+                  `\n\n[MANDATORY GOOGLE SEARCH INSTRUCTION: Today is ${getISTNowString()}. Do NOT answer from memory alone. ` +
+                  `Execute a Google Search query for this exact topic right now, verify all facts/code/updates against live 2026 web results, ` +
+                  `and include a "Sources" section at the end with real clickable Markdown links from your Google Search results.]`;
               }
             }
 
@@ -2452,7 +2483,7 @@
 
           pill.innerHTML =
             `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
-            renderRouteBadgeHtml(routeType) +
+            renderRouteBadgeHtml(routeType, isForcedWeb) +
             `<span class="speed-tag">${elapsed}</span>`;
 
           playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
@@ -2462,6 +2493,7 @@
               model: selectedLabel,
               speed: elapsed,
               routeType,
+              isForcedWeb,
               resolvedUrl: decision.url || null
             });
             session.updatedAt = Date.now();
