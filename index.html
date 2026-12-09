@@ -511,6 +511,7 @@
 
     .route-tag.url { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
     .route-tag.media { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
+    .route-tag.vision { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 
     .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -523,6 +524,7 @@
       font-size: 0.71rem;
       cursor: pointer;
       transition: all 0.12s;
+      text-decoration: none;
     }
 
     .mini-btn:hover { color: #fff; border-color: var(--accent); }
@@ -541,7 +543,7 @@
 
     .media-output-card img, .media-output-card video {
       max-width: 100%;
-      max-height: 420px;
+      max-height: 440px;
       border-radius: 10px;
       border: 1px solid var(--border);
       object-fit: contain;
@@ -593,6 +595,16 @@
     }
 
     .msg-body a { color: #60a5fa; text-decoration: underline; }
+
+    /* Inline Markdown Images Inside Body */
+    .msg-body img.inline-gen-img {
+      display: block;
+      max-width: 100%;
+      max-height: 440px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin: 10px 0;
+    }
 
     /* Pretty Styled Markdown Tables */
     .table-wrap {
@@ -1011,7 +1023,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Live Web Grounded</span>
+            <span id="status-text">Google Search Grounded</span>
           </span>
         </div>
       </div>
@@ -1048,7 +1060,7 @@
     <footer>
       <!-- Multimodal Generation Mode Selector -->
       <div class="mode-pill-bar" id="mode-pill-bar">
-        <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Web Search + Chat</button>
+        <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Google Search + Chat</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="video">🎬 Generate Video</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="music">🎵 Generate Music (Lyria)</button>
@@ -1079,7 +1091,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Live Web Grounded), or switch to Photo, Video, or Music..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Native Google Search Grounded), or switch to Photo, Video, or Music..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1160,8 +1172,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v19`,
-          activeKey: `nexus_studio_active_${slug}_v19`
+          sessionsKey: `nexus_studio_sessions_${slug}_v20`,
+          activeKey: `nexus_studio_active_${slug}_v20`
         };
       }
 
@@ -1268,10 +1280,9 @@
         return null;
       }
 
-      // Multi-Source Live URL Reader
-      async function fetchUrlContext(targetUrl, signal) {
+      // Same-origin page inspection (only when user explicitly pastes a URL)
+      function inspectSameOriginUrl(targetUrl) {
         if (!targetUrl) return "";
-
         try {
           const parsedTarget = new URL(targetUrl);
           if (parsedTarget.hostname === window.location.hostname) {
@@ -1283,106 +1294,17 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Pre-Fetch Live Web Search Grounding, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
+              `Features: Pure Native Google Search Grounding (hydrogen-task + X-Gemini-Mode: task), AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
           }
         } catch {}
-
-        try {
-          const c1 = new AbortController();
-          const t1 = setTimeout(() => c1.abort(), 5500);
-          if (signal) signal.addEventListener("abort", () => c1.abort(), { once: true });
-
-          const res1 = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: c1.signal });
-          clearTimeout(t1);
-          if (res1.ok) {
-            const txt1 = await res1.text();
-            if (txt1 && txt1.trim().length > 60 && !/Warning:\s*Target URL returned error/i.test(txt1)) {
-              return `\n\n--- Live Webpage Content (${targetUrl}) ---\n${txt1.slice(0, 8000)}\n--- End Live Webpage Content ---`;
-            }
-          }
-        } catch {}
-
-        try {
-          const c2 = new AbortController();
-          const t2 = setTimeout(() => c2.abort(), 5500);
-          if (signal) signal.addEventListener("abort", () => c2.abort(), { once: true });
-
-          const res2 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { signal: c2.signal });
-          clearTimeout(t2);
-          if (res2.ok) {
-            const json = await res2.json();
-            const rawHtml = json?.contents || "";
-            if (rawHtml.length > 40) {
-              const doc = new DOMParser().parseFromString(rawHtml, "text/html");
-              const title = doc.title || "";
-              const bodyText = (doc.body?.innerText || "").replace(/\s+/g, " ").trim();
-              const combined = `Title: ${title}\nVisible Text: ${bodyText}\nRaw HTML Snippet: ${rawHtml.slice(0, 4000)}`;
-              return `\n\n--- Live Webpage Source (${targetUrl}) ---\n${combined.slice(0, 8000)}\n--- End Live Webpage Source ---`;
-            }
-          }
-        } catch {}
-
         return "";
       }
 
-      // ==========================================================
-      // BEST PRE-FETCH LIVE WEB SEARCH ENGINE
-      // Fetches live search results + crawls top 2 live webpages
-      // BEFORE calling Render so answers are grounded on turn 1!
-      // ==========================================================
-      async function fetchBestLiveWebContext(queryText, signal) {
-        if (!queryText) return "";
-        try {
-          const dateTag = new Date().toLocaleDateString("en-US", {
-            timeZone: "Asia/Kolkata",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          });
-          const searchQuery = `${queryText} ${dateTag}`;
-          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
-
-          const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 6000);
-          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
-
-          const res = await fetch(`https://r.jina.ai/${ddgUrl}`, { signal: c.signal });
-          clearTimeout(t);
-
-          if (!res.ok) return "";
-          const searchMarkdown = await res.text();
-          if (!searchMarkdown || searchMarkdown.trim().length < 80) return "";
-
-          // Extract top 2 non-duckduckgo result URLs and fetch their actual live page content in parallel
-          const candidateUrls = [...new Set(
-            [...searchMarkdown.matchAll(/\(https?:\/\/[^\s)]+\)/gi)]
-              .map(m => m[0].slice(1, -1))
-              .filter(u => !u.includes("duckduckgo.com") && !u.includes("w3.org"))
-          )].slice(0, 2);
-
-          let crawledPages = "";
-          if (candidateUrls.length > 0) {
-            const pageResults = await Promise.all(
-              candidateUrls.map(u => fetchUrlContext(u, signal))
-            );
-            crawledPages = pageResults.filter(Boolean).join("\n").slice(0, 7500);
-          }
-
-          return (
-            `\n\n=== LIVE WEB SEARCH RESULTS (${getISTNowString()}) ===\n` +
-            `${searchMarkdown.slice(0, 4500)}\n` +
-            `${crawledPages}\n` +
-            `=== END LIVE WEB SEARCH RESULTS ===`
-          );
-        } catch {
-          return "";
-        }
-      }
-
-      function buildSystemDirective(route, targetUrl, hasUrlContext, hasWebContext) {
+      // Pure Native Google Search Grounding Directive (Zero Fallbacks)
+      function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
 
@@ -1391,11 +1313,13 @@
           userGreeting +
           `Current IST: ${nowIST}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
-          (hasWebContext
-            ? `LIVE WEB SEARCH GROUNDING DATA IS ATTACHED BELOW. Synthesize the exact real-time facts, scores, dates, and details directly from the Live Web Search Results below, and end with a "Sources" section containing clickable Markdown links [Title](URL) from those results. NEVER say you lack access to live search results. `
-            : `Execute Google Search grounding for today (${nowIST}) and cite clickable Markdown source links [Title](URL). `) +
-          (route === "URL_READ" && hasUrlContext
-            ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Context provided below. `
+          (hasAttachments
+            ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
+            : `Use Google Search grounding to retrieve current, verified web information for this query as of ${nowIST} and include clickable Markdown source links [Title](URL) when referencing web facts. `) +
+          (route === "URL_READ"
+            ? (hasSameOriginContext
+                ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Inspection below. `
+                : `Use Google Search grounding to inspect and explain ${targetUrl}. `)
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1414,9 +1338,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v19";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v19";
-      const THEME_KEY = "nexus_studio_theme_v19";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v20";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v20";
+      const THEME_KEY = "nexus_studio_theme_v20";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1463,14 +1387,14 @@
       let activeTypewriterTimer = null;
       let lastWarmupTime = 0;
 
-      // Mode pills (Web Search, Generate Photo, Generate Video, Generate Music)
+      // Mode pills (Google Search, Generate Photo, Generate Video, Generate Music)
       function setGenMode(mode) {
         activeGenMode = mode;
         document.querySelectorAll(".gen-mode-btn").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.genMode === mode);
         });
         const placeholders = {
-          web: "Ask anything (Always Live Web Grounded)...",
+          web: "Ask anything (Native Google Search Grounded)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)..."
@@ -1547,7 +1471,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Live Web + Multimodal";
+            statusText.textContent = "Google Search Grounded";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -1914,6 +1838,8 @@
 
         function inlineFormat(str) {
           let s = escapeHtml(str);
+          // Render Markdown images ![alt](url) inline
+          s = s.replace(/!\[([^\]]*)\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/g, '<img class="inline-gen-img" src="$2" alt="$1" />');
           s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
           s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
           s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
@@ -2022,11 +1948,12 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
-        if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Live Web • IST</span>`;
+        if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Google Search • IST</span>`;
+        if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
         if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
         if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
-        return `<span class="route-tag">🌐 Live Web Grounded • IST</span>`;
+        return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
       }
 
       function renderMediaCardHtml(media) {
@@ -2162,17 +2089,17 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Pre-Fetch Live Web Search Grounding + AI Photo, Video & Lyria Music Studio.</p>
+              <p>Pure Native Google Search Grounding + AI Photo, Video & Lyria Music Studio.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
-                  <span>Pre-fetches live web results before synthesis</span>
+                  <span>Pure native Google Search grounding</span>
                 </div>
                 <div class="starter-card" data-mode="music" data-prompt="Upbeat futuristic synthwave beat with 80s bassline and energetic drums">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
                   <span>Calls POST /music with playable audio player</span>
                 </div>
-                <div class="starter-card" data-mode="image" data-prompt="A futuristic neon cyberpunk city in Lucknow at night, ultra detailed 8k">
+                <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car in Lucknow at night, ultra detailed 8k">
                   <strong>🎨 Generate AI Photo</strong>
                   <span>Creates & renders high-res artwork inline</span>
                 </div>
@@ -2245,7 +2172,7 @@
         }, 16);
       }
 
-      // Extract media URL or base64 data URI from any JSON/text payload
+      // Extract media URL (direct JSON fields, Markdown ![...](url), HTML src, or base64 data URI)
       function extractMediaFromResponse(data, rawText, defaultType) {
         const directUrl =
           data?.url ||
@@ -2256,7 +2183,9 @@
           data?.choices?.[0]?.message?.media_url;
 
         if (directUrl) {
-          const fullUrl = directUrl.startsWith("http") || directUrl.startsWith("data:") ? directUrl : `${_gate()}${directUrl.startsWith("/") ? "" : "/"}${directUrl}`;
+          const fullUrl = directUrl.startsWith("http") || directUrl.startsWith("data:")
+            ? directUrl
+            : `${_gate()}${directUrl.startsWith("/") ? "" : "/"}${directUrl}`;
           return { type: defaultType, url: fullUrl, label: "Generated via Nexus AI" };
         }
 
@@ -2266,6 +2195,13 @@
           return { type: defaultType, url: `data:${mime};base64,${b64}`, label: "Generated via Nexus AI" };
         }
 
+        // Check Markdown image syntax ![alt](url) or data URI
+        const mdImgMatch = (rawText || "").match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/i);
+        if (mdImgMatch) {
+          return { type: "image", url: mdImgMatch[1], label: "Generated Photo" };
+        }
+
+        // Check any direct media URL in text
         const urlMatch = (rawText || "").match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg)(?:\?[^\s"'<>)]*)?/i);
         if (urlMatch) {
           const u = urlMatch[0];
@@ -2321,6 +2257,7 @@
         const lastUserIdx = session.messages.map(m => m.role).lastIndexOf("user");
         const lastUserMsg = lastUserIdx >= 0 ? session.messages[lastUserIdx] : null;
         const userText = lastUserMsg?.content || "";
+        const hasMediaAtts = Boolean((lastUserMsg?.attachments || []).some(a => a.type === "image" || a.type === "video"));
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
@@ -2336,6 +2273,7 @@
           effectiveMode === "music" ? "MUSIC" :
           effectiveMode === "image" ? "IMAGE" :
           effectiveMode === "video" ? "VIDEO" :
+          hasMediaAtts ? "VISION" :
           directUrl ? "URL_READ" : "SEARCH";
 
         isGenerating = true;
@@ -2363,8 +2301,9 @@
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
-          routeType === "URL_READ" ? `Reading ${directUrl} + Live Web` :
-          "Fetching live web results & grounding";
+          routeType === "VISION" ? "Analyzing attached media" :
+          routeType === "URL_READ" ? `Grounding & reading ${directUrl}` :
+          "Running Google Search grounding";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -2419,12 +2358,15 @@
           if (routeType === "IMAGE" || routeType === "VIDEO") {
             const genInstruction =
               routeType === "IMAGE"
-                ? `Generate a high-resolution image for: ${cleanPrompt}. Return the generated image directly.`
-                : `Generate a short video clip for: ${cleanPrompt}. Return the generated video directly.`;
+                ? `Generate an image of: ${cleanPrompt}`
+                : `Generate a video of: ${cleanPrompt}`;
 
             const res = await fetch(`${_gate()}/v1/chat/completions`, {
               method: "POST",
-              headers: { "Content-Type": "application/json", "X-Gemini-Mode": "task" },
+              headers: {
+                "Content-Type": "application/json",
+                "X-Gemini-Mode": "task"
+              },
               signal: abortController.signal,
               body: JSON.stringify({
                 model: "hydrogen-task",
@@ -2456,20 +2398,14 @@
           }
 
           // ======================================================
-          // BRANCH C: PRE-FETCH LIVE WEB SEARCH + URL + CHAT
+          // BRANCH C: PURE NATIVE GOOGLE SEARCH GROUNDING + VISION
           // ======================================================
-          const [urlContextText, liveWebContext] = await Promise.all([
-            routeType === "URL_READ" && directUrl ? fetchUrlContext(directUrl, abortController.signal) : Promise.resolve(""),
-            cleanPrompt ? fetchBestLiveWebContext(cleanPrompt, abortController.signal) : Promise.resolve("")
-          ]);
-
-          stageText = "Synthesizing grounded answer";
-
+          const sameOriginText = routeType === "URL_READ" && directUrl ? inspectSameOriginUrl(directUrl) : "";
           const systemDirective = buildSystemDirective(
             routeType,
             directUrl,
-            Boolean(urlContextText),
-            Boolean(liveWebContext)
+            Boolean(sameOriginText),
+            hasMediaAtts
           );
 
           const headers = {
@@ -2493,9 +2429,8 @@
               if (fileTexts) textPart += fileTexts;
             }
 
-            if (m.role === "user" && idx === recentHistory.length - 1) {
-              if (urlContextText) textPart += urlContextText;
-              if (liveWebContext) textPart += liveWebContext;
+            if (m.role === "user" && idx === recentHistory.length - 1 && sameOriginText) {
+              textPart += sameOriginText;
             }
 
             if (idx === 0 && m.role === "user") {
