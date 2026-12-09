@@ -81,10 +81,7 @@
       gap: 14px;
     }
 
-    .auth-brand {
-      text-align: center;
-      margin-bottom: 4px;
-    }
+    .auth-brand { text-align: center; margin-bottom: 4px; }
 
     .auth-brand h2 {
       font-size: 1.45rem;
@@ -94,10 +91,7 @@
       margin-bottom: 4px;
     }
 
-    .auth-brand p {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
+    .auth-brand p { font-size: 0.82rem; color: var(--muted); }
 
     .auth-tabs {
       display: grid;
@@ -127,17 +121,8 @@
       box-shadow: 0 2px 8px rgba(0,0,0,0.25);
     }
 
-    .auth-field {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .auth-field label {
-      font-size: 0.78rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
+    .auth-field { display: flex; flex-direction: column; gap: 5px; }
+    .auth-field label { font-size: 0.78rem; color: var(--muted); font-weight: 600; }
 
     .auth-input {
       background: var(--surface-2);
@@ -151,13 +136,7 @@
     }
 
     .auth-input:focus { border-color: var(--accent); }
-
-    .auth-error {
-      color: #f87171;
-      font-size: 0.8rem;
-      min-height: 18px;
-      text-align: center;
-    }
+    .auth-error { color: #f87171; font-size: 0.8rem; min-height: 18px; text-align: center; }
 
     .auth-submit {
       width: 100%;
@@ -199,11 +178,7 @@
       z-index: 30;
     }
 
-    aside.collapsed {
-      width: 0;
-      overflow: hidden;
-      border-right: none;
-    }
+    aside.collapsed { width: 0; overflow: hidden; border-right: none; }
 
     .sidebar-top {
       padding: 14px;
@@ -268,33 +243,13 @@
       gap: 6px;
     }
 
-    .chat-item:hover {
-      background: var(--surface);
-      color: var(--text);
-    }
+    .chat-item:hover { background: var(--surface); color: var(--text); }
+    .chat-item.active { background: var(--surface-2); color: #fff; border: 1px solid var(--border); }
 
-    .chat-item.active {
-      background: var(--surface-2);
-      color: #fff;
-      border: 1px solid var(--border);
-    }
+    .chat-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 
-    .chat-title {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      flex: 1;
-    }
-
-    .chat-item-actions {
-      display: flex;
-      gap: 2px;
-      opacity: 0;
-      transition: opacity 0.15s;
-    }
-
-    .chat-item:hover .chat-item-actions,
-    .chat-item.pinned .chat-item-actions { opacity: 1; }
+    .chat-item-actions { display: flex; gap: 2px; opacity: 0; transition: opacity 0.15s; }
+    .chat-item:hover .chat-item-actions, .chat-item.pinned .chat-item-actions { opacity: 1; }
 
     .chat-mini-act {
       background: transparent;
@@ -320,12 +275,7 @@
       gap: 8px;
     }
 
-    .user-info {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
+    .user-info { display: flex; align-items: center; gap: 8px; min-width: 0; }
 
     .user-avatar {
       width: 28px;
@@ -341,28 +291,9 @@
       flex-shrink: 0;
     }
 
-    .user-name-wrap {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .user-name-text {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .user-email-text {
-      font-size: 0.69rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .user-name-wrap { display: flex; flex-direction: column; min-width: 0; }
+    .user-name-text { font-size: 0.8rem; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-email-text { font-size: 0.69rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .sidebar-footer {
       padding: 10px 14px;
@@ -396,11 +327,7 @@
       flex-wrap: wrap;
     }
 
-    .header-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
 
     .icon-btn {
       background: var(--surface-2);
@@ -418,13 +345,7 @@
 
     .icon-btn:hover { border-color: var(--accent); }
 
-    .brand {
-      font-weight: 700;
-      font-size: 1.05rem;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
+    .brand { font-weight: 700; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
 
     .status-badge {
       display: inline-flex;
@@ -438,21 +359,11 @@
       color: var(--muted);
     }
 
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--muted);
-    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
     .dot.online { background: var(--success); box-shadow: 0 0 8px var(--success); }
     .dot.offline { background: var(--danger); }
 
-    .controls {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     select {
       background: var(--surface-2);
@@ -527,16 +438,11 @@
       box-shadow: 0 4px 16px var(--accent-glow);
     }
 
-    .msg-attachments {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 4px;
-    }
+    .msg-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
 
-    .msg-attachments img {
-      max-width: 240px;
-      max-height: 180px;
+    .msg-attachments img, .msg-attachments video {
+      max-width: 260px;
+      max-height: 190px;
       border-radius: 10px;
       border: 1px solid rgba(255,255,255,0.2);
       object-fit: cover;
@@ -603,16 +509,10 @@
       font-weight: 600;
     }
 
-    .route-tag.url {
-      background: rgba(168, 85, 247, 0.18);
-      color: #d8b4fe;
-    }
+    .route-tag.url { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
+    .route-tag.media { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
 
-    .msg-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .mini-btn {
       background: var(--surface-2);
@@ -627,14 +527,44 @@
 
     .mini-btn:hover { color: #fff; border-color: var(--accent); }
 
+    /* Generated Media Cards (Audio, Photo, Video) */
+    .media-output-card {
+      margin-top: 10px;
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .media-output-card img, .media-output-card video {
+      max-width: 100%;
+      max-height: 420px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      background: #000;
+    }
+
+    .media-output-card audio {
+      width: 100%;
+      height: 40px;
+      outline: none;
+    }
+
+    .media-card-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
     /* Pretty Rich Typography Inside Responses */
     .msg-body { word-wrap: break-word; color: #e5e7eb; }
-    .msg-body h1, .msg-body h2, .msg-body h3 {
-      color: #fff;
-      margin: 14px 0 8px 0;
-      font-weight: 700;
-      line-height: 1.3;
-    }
+    .msg-body h1, .msg-body h2, .msg-body h3 { color: #fff; margin: 14px 0 8px 0; font-weight: 700; line-height: 1.3; }
     .msg-body h1 { font-size: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 4px; }
     .msg-body h2 { font-size: 1.12rem; color: #93c5fd; }
     .msg-body h3 { font-size: 1.02rem; color: #bfdbfe; }
@@ -662,10 +592,7 @@
       color: #7dd3fc;
     }
 
-    .msg-body a {
-      color: #60a5fa;
-      text-decoration: underline;
-    }
+    .msg-body a { color: #60a5fa; text-decoration: underline; }
 
     /* Pretty Styled Markdown Tables */
     .table-wrap {
@@ -676,31 +603,13 @@
       background: #0b111e;
     }
 
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.86rem;
-      text-align: left;
-    }
-
-    th {
-      background: #162033;
-      color: #fff;
-      font-weight: 600;
-      padding: 10px 12px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    td {
-      padding: 9px 12px;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      color: #d1d5db;
-    }
-
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; text-align: left; }
+    th { background: #162033; color: #fff; font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    td { padding: 9px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); color: #d1d5db; }
     tr:last-child td { border-bottom: none; }
     tr:hover td { background: rgba(255,255,255,0.03); }
 
-    /* Enhanced Code Blocks with Prominent Copy & Save Buttons */
+    /* Enhanced Code Blocks */
     .code-wrapper {
       margin: 14px 0;
       background: #05080f;
@@ -721,18 +630,8 @@
       color: var(--muted);
     }
 
-    .code-lang {
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #93c5fd;
-    }
-
-    .code-btn-group {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
+    .code-lang { font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: #93c5fd; }
+    .code-btn-group { display: flex; gap: 6px; align-items: center; }
 
     .copy-code-btn, .save-code-btn {
       background: var(--surface-2);
@@ -749,16 +648,8 @@
       transition: all 0.15s;
     }
 
-    .copy-code-btn:hover, .save-code-btn:hover {
-      border-color: var(--accent);
-      background: var(--accent-glow);
-    }
-
-    .copy-code-btn.copied {
-      border-color: var(--success);
-      background: rgba(16, 185, 129, 0.2);
-      color: #34d399;
-    }
+    .copy-code-btn:hover, .save-code-btn:hover { border-color: var(--accent); background: var(--accent-glow); }
+    .copy-code-btn.copied { border-color: var(--success); background: rgba(16, 185, 129, 0.2); color: #34d399; }
 
     pre {
       padding: 14px;
@@ -769,7 +660,6 @@
       color: #e2e8f0;
     }
 
-    /* Typewriter Cursor */
     .cursor {
       display: inline-block;
       width: 7px;
@@ -780,19 +670,10 @@
       animation: blink 0.7s infinite;
     }
 
-    @keyframes blink {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 
     /* Empty State */
-    .empty-state {
-      margin: auto;
-      text-align: center;
-      max-width: 620px;
-      padding: 20px;
-    }
-
+    .empty-state { margin: auto; text-align: center; max-width: 680px; padding: 20px; }
     .empty-state h1 {
       font-size: 1.8rem;
       margin-bottom: 8px;
@@ -800,19 +681,9 @@
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
+    .empty-state p { color: var(--muted); font-size: 0.92rem; margin-bottom: 22px; }
 
-    .empty-state p {
-      color: var(--muted);
-      font-size: 0.92rem;
-      margin-bottom: 22px;
-    }
-
-    .starter-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 11px;
-      text-align: left;
-    }
+    .starter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 11px; text-align: left; }
 
     .starter-card {
       background: var(--surface);
@@ -823,40 +694,42 @@
       transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
     }
 
-    .starter-card:hover {
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px var(--accent-glow);
-    }
+    .starter-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: 0 6px 20px var(--accent-glow); }
+    .starter-card strong { display: block; font-size: 0.88rem; margin-bottom: 4px; color: var(--text); }
+    .starter-card span { font-size: 0.78rem; color: var(--muted); }
 
-    .starter-card strong {
-      display: block;
-      font-size: 0.88rem;
-      margin-bottom: 4px;
-      color: var(--text);
-    }
+    /* Footer, Mode Bar, Attachments Tray & Slash Menu */
+    footer { background: var(--surface); border-top: 1px solid var(--border); padding: 10px 16px 12px 16px; position: relative; }
 
-    .starter-card span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-
-    /* Footer, Attachments Tray & Slash Menu */
-    footer {
-      background: var(--surface);
-      border-top: 1px solid var(--border);
-      padding: 10px 16px 12px 16px;
-      position: relative;
-    }
-
-    .attachment-tray {
+    .mode-pill-bar {
       max-width: 940px;
       margin: 0 auto 8px auto;
-      display: none;
+      display: flex;
+      gap: 6px;
       flex-wrap: wrap;
-      gap: 8px;
+      align-items: center;
     }
 
+    .gen-mode-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .gen-mode-btn:hover { color: #fff; border-color: var(--accent); }
+    .gen-mode-btn.active {
+      background: var(--accent-glow);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .attachment-tray { max-width: 940px; margin: 0 auto 8px auto; display: none; flex-wrap: wrap; gap: 8px; }
     .attachment-tray.has-items { display: flex; }
 
     .att-preview {
@@ -872,18 +745,8 @@
       max-width: 240px;
     }
 
-    .att-preview img {
-      width: 36px;
-      height: 36px;
-      border-radius: 6px;
-      object-fit: cover;
-    }
-
-    .att-name {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .att-preview img { width: 36px; height: 36px; border-radius: 6px; object-fit: cover; }
+    .att-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
     .att-remove {
       background: rgba(239,68,68,0.2);
@@ -899,7 +762,7 @@
 
     .slash-menu {
       position: absolute;
-      bottom: 76px;
+      bottom: 106px;
       left: 50%;
       transform: translateX(-50%);
       width: min(92%, 900px);
@@ -916,26 +779,12 @@
 
     .slash-menu.open { display: flex; }
 
-    .slash-item {
-      padding: 8px 12px;
-      border-radius: 8px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-    }
-
+    .slash-item { padding: 8px 12px; border-radius: 8px; cursor: pointer; display: flex; justify-content: space-between; font-size: 0.84rem; }
     .slash-item:hover { background: rgba(255,255,255,0.06); }
     .slash-item strong { color: var(--accent); }
     .slash-item span { color: var(--muted); }
 
-    .input-wrap {
-      max-width: 940px;
-      margin: 0 auto;
-      display: flex;
-      gap: 7px;
-      align-items: flex-end;
-    }
+    .input-wrap { max-width: 940px; margin: 0 auto; display: flex; gap: 7px; align-items: flex-end; }
 
     textarea {
       flex: 1;
@@ -970,11 +819,7 @@
     }
 
     .tool-btn:hover { border-color: var(--accent); }
-    .tool-btn.recording {
-      border-color: var(--danger);
-      color: var(--danger);
-      animation: pulse 1s infinite;
-    }
+    .tool-btn.recording { border-color: var(--danger); color: var(--danger); animation: pulse 1s infinite; }
 
     .action-btn {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
@@ -992,7 +837,7 @@
     .action-btn:hover { opacity: 0.92; }
     .action-btn.stop { background: var(--danger); }
 
-    /* Camera Modal */
+    /* Camera & Stats Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1011,8 +856,8 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
-      max-width: 520px;
+      padding: 18px;
+      max-width: 540px;
       width: 100%;
       display: flex;
       flex-direction: column;
@@ -1020,19 +865,25 @@
       text-align: center;
     }
 
-    .camera-card video {
-      width: 100%;
-      border-radius: 12px;
-      background: #000;
-      max-height: 340px;
-      object-fit: cover;
+    .camera-card video { width: 100%; border-radius: 12px; background: #000; max-height: 340px; object-fit: cover; }
+    .camera-actions { display: flex; justify-content: center; gap: 10px; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: left;
     }
 
-    .camera-actions {
-      display: flex;
-      justify-content: center;
-      gap: 10px;
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
+
+    .stat-box span { display: block; font-size: 0.74rem; color: var(--muted); }
+    .stat-box strong { font-size: 1rem; color: #fff; }
 
     /* Drag overlay */
     .drop-overlay {
@@ -1052,10 +903,7 @@
 
     .drop-overlay.active { display: flex; }
 
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.5; }
-    }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
     @media (max-width: 740px) {
       aside { position: fixed; height: 100vh; }
@@ -1100,7 +948,7 @@
     </form>
   </div>
 
-  <div class="drop-overlay" id="drop-overlay">Drop photos or files here to attach to Nexus AI</div>
+  <div class="drop-overlay" id="drop-overlay">Drop photos, MP4 videos, or files here to attach to Nexus AI</div>
 
   <!-- Camera Capture Modal -->
   <div class="modal-backdrop" id="camera-modal">
@@ -1115,6 +963,20 @@
     </div>
   </div>
 
+  <!-- Live Cluster & SQLite Stats Modal -->
+  <div class="modal-backdrop" id="stats-modal">
+    <div class="camera-card">
+      <h3>📊 Live Cluster, Workers & Tier Stats</h3>
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-box"><span>Loading...</span><strong>Fetching /stats & /v1/workers</strong></div>
+      </div>
+      <div class="camera-actions">
+        <button class="action-btn" id="refresh-stats-btn">↻ Refresh</button>
+        <button class="tool-btn" id="close-stats-btn" style="padding:0 16px;font-size:0.9rem;">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Saved Chats Sidebar -->
   <aside id="sidebar">
     <div class="sidebar-top">
@@ -1123,7 +985,6 @@
     </div>
     <div class="chat-list" id="chat-list"></div>
 
-    <!-- Logged-in User Profile Bar -->
     <div class="sidebar-user-bar">
       <div class="user-info">
         <div class="user-avatar" id="user-avatar">G</div>
@@ -1150,12 +1011,14 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Google Search Grounded</span>
+            <span id="status-text">Live Web Grounded</span>
           </span>
         </div>
       </div>
 
       <div class="controls">
+        <button class="icon-btn" id="open-stats-btn" title="View Live SQLite Tier Stats & Worker Pool">📊 Cluster</button>
+
         <div class="theme-picker" title="Switch Accent Theme">
           <span class="theme-dot active" data-set-theme="blue" style="background:#3b82f6;"></span>
           <span class="theme-dot" data-set-theme="emerald" style="background:#10b981;"></span>
@@ -1183,29 +1046,40 @@
     <main id="chat-container"></main>
 
     <footer>
+      <!-- Multimodal Generation Mode Selector -->
+      <div class="mode-pill-bar" id="mode-pill-bar">
+        <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Web Search + Chat</button>
+        <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo</button>
+        <button type="button" class="gen-mode-btn" data-gen-mode="video">🎬 Generate Video</button>
+        <button type="button" class="gen-mode-btn" data-gen-mode="music">🎵 Generate Music (Lyria)</button>
+      </div>
+
       <div class="attachment-tray" id="attachment-tray"></div>
 
       <div class="slash-menu" id="slash-menu">
+        <div class="slash-item" data-cmd="/music ">
+          <strong>/music</strong> <span>Generate AI instrumental or vocal track via Gemini Lyria</span>
+        </div>
+        <div class="slash-item" data-cmd="/image ">
+          <strong>/image</strong> <span>Generate a high-resolution AI photo or artwork</span>
+        </div>
+        <div class="slash-item" data-cmd="/video ">
+          <strong>/video</strong> <span>Generate an AI video clip from your prompt</span>
+        </div>
         <div class="slash-item" data-cmd="Write clean, complete, single-file code in a fenced code block for: ">
           <strong>/code</strong> <span>Generate complete ready-to-run code with Copy button</span>
         </div>
         <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table (all times in IST): ">
           <strong>/table</strong> <span>Side-by-side comparison table</span>
         </div>
-        <div class="slash-item" data-cmd="Summarize this into 5 crisp, high-impact bullet points: ">
-          <strong>/summarize</strong> <span>Ultra-fast bullet breakdown</span>
-        </div>
-        <div class="slash-item" data-cmd="Analyze the attached photo or file in complete detail: ">
-          <strong>/analyze</strong> <span>Deep vision & document inspection</span>
-        </div>
       </div>
 
       <div class="input-wrap">
-        <input type="file" id="file-input" multiple accept="image/*,.txt,.md,.json,.csv,.js,.ts,.py,.html,.css,.java,.cpp,.c,.xml,.yaml,.yml,.log" style="display:none;" />
-        <button class="tool-btn" id="attach-btn" title="Upload Photos or Files">📎</button>
+        <input type="file" id="file-input" multiple accept="image/*,video/mp4,video/webm,.txt,.md,.json,.csv,.js,.ts,.py,.html,.css,.java,.cpp,.c,.xml,.yaml,.yml,.log" style="display:none;" />
+        <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask Nexus AI anything (Always Google Search Grounded)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Live Web Grounded), or switch to Photo, Video, or Music..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1213,12 +1087,8 @@
 
   <script>
     (() => {
-      // Encoded gateway
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
-
-      // Google Search Grounding is ALWAYS permanently enabled
-      const ALWAYS_GOOGLE_SEARCH = true;
 
       // ==========================================================
       // AUTHENTICATION & SIGN UP SYSTEM (HTTP + HTTPS Compatible)
@@ -1290,8 +1160,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v18`,
-          activeKey: `nexus_studio_active_${slug}_v18`
+          sessionsKey: `nexus_studio_sessions_${slug}_v19`,
+          activeKey: `nexus_studio_active_${slug}_v19`
         };
       }
 
@@ -1398,15 +1268,6 @@
         return null;
       }
 
-      // Always force Google Search grounding on ALL queries (including URLs)
-      function resolveAlwaysSearchRoute(promptText) {
-        const directUrl = extractUrlFromText(promptText.trim());
-        if (directUrl) {
-          return { route: "URL_READ", url: directUrl };
-        }
-        return { route: "SEARCH", url: null };
-      }
-
       // Multi-Source Live URL Reader
       async function fetchUrlContext(targetUrl, signal) {
         if (!targetUrl) return "";
@@ -1422,7 +1283,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Always-On Google Search Grounding (hydrogen-task + X-Gemini-Mode: task), User Sign Up & Login Authentication, Per-User Saved Chats Sidebar, Theme Switcher, Response Style selector, Multi-Model selector, Live Camera Capture, File/Photo Attachments, and Voice Input.\n` +
+              `Features: Pre-Fetch Live Web Search Grounding, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1431,7 +1292,7 @@
 
         try {
           const c1 = new AbortController();
-          const t1 = setTimeout(() => c1.abort(), 6500);
+          const t1 = setTimeout(() => c1.abort(), 5500);
           if (signal) signal.addEventListener("abort", () => c1.abort(), { once: true });
 
           const res1 = await fetch(`https://r.jina.ai/${targetUrl}`, { signal: c1.signal });
@@ -1439,14 +1300,14 @@
           if (res1.ok) {
             const txt1 = await res1.text();
             if (txt1 && txt1.trim().length > 60 && !/Warning:\s*Target URL returned error/i.test(txt1)) {
-              return `\n\n--- Live Webpage Content (${targetUrl}) ---\n${txt1.slice(0, 10000)}\n--- End Live Webpage Content ---`;
+              return `\n\n--- Live Webpage Content (${targetUrl}) ---\n${txt1.slice(0, 8000)}\n--- End Live Webpage Content ---`;
             }
           }
         } catch {}
 
         try {
           const c2 = new AbortController();
-          const t2 = setTimeout(() => c2.abort(), 6000);
+          const t2 = setTimeout(() => c2.abort(), 5500);
           if (signal) signal.addEventListener("abort", () => c2.abort(), { once: true });
 
           const res2 = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, { signal: c2.signal });
@@ -1458,8 +1319,8 @@
               const doc = new DOMParser().parseFromString(rawHtml, "text/html");
               const title = doc.title || "";
               const bodyText = (doc.body?.innerText || "").replace(/\s+/g, " ").trim();
-              const combined = `Title: ${title}\nVisible Text: ${bodyText}\nRaw HTML Snippet: ${rawHtml.slice(0, 4500)}`;
-              return `\n\n--- Live Webpage Source (${targetUrl}) ---\n${combined.slice(0, 10000)}\n--- End Live Webpage Source ---`;
+              const combined = `Title: ${title}\nVisible Text: ${bodyText}\nRaw HTML Snippet: ${rawHtml.slice(0, 4000)}`;
+              return `\n\n--- Live Webpage Source (${targetUrl}) ---\n${combined.slice(0, 8000)}\n--- End Live Webpage Source ---`;
             }
           }
         } catch {}
@@ -1467,55 +1328,74 @@
         return "";
       }
 
-      // Live Web Search + Top Result Page Crawler (runs automatically if upstream proxy omits search results)
-      async function fetchLiveSearchFallback(queryText, signal) {
+      // ==========================================================
+      // BEST PRE-FETCH LIVE WEB SEARCH ENGINE
+      // Fetches live search results + crawls top 2 live webpages
+      // BEFORE calling Render so answers are grounded on turn 1!
+      // ==========================================================
+      async function fetchBestLiveWebContext(queryText, signal) {
+        if (!queryText) return "";
         try {
-          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(queryText)}`;
+          const dateTag = new Date().toLocaleDateString("en-US", {
+            timeZone: "Asia/Kolkata",
+            month: "long",
+            day: "numeric",
+            year: "numeric"
+          });
+          const searchQuery = `${queryText} ${dateTag}`;
+          const ddgUrl = `https://html.duckduckgo.com/html/?q=${encodeURIComponent(searchQuery)}`;
+
           const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 6500);
+          const t = setTimeout(() => c.abort(), 6000);
           if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
 
           const res = await fetch(`https://r.jina.ai/${ddgUrl}`, { signal: c.signal });
           clearTimeout(t);
-          if (res.ok) {
-            const txt = await res.text();
-            if (txt && txt.trim().length > 100) {
-              // Also extract top result URL and fetch its live page body for concrete numbers/scores
-              const linkMatches = [...txt.matchAll(/\(https?:\/\/(?!duckduckgo\.com)[^\s)]+\)/gi)]
-                .map(m => m[0].slice(1, -1))
-                .filter(u => !u.includes("duckduckgo"));
-              let topPageText = "";
-              if (linkMatches.length > 0) {
-                topPageText = await fetchUrlContext(linkMatches[0], signal);
-              }
-              return `${txt.slice(0, 6000)}\n${topPageText.slice(0, 6000)}`;
-            }
+
+          if (!res.ok) return "";
+          const searchMarkdown = await res.text();
+          if (!searchMarkdown || searchMarkdown.trim().length < 80) return "";
+
+          // Extract top 2 non-duckduckgo result URLs and fetch their actual live page content in parallel
+          const candidateUrls = [...new Set(
+            [...searchMarkdown.matchAll(/\(https?:\/\/[^\s)]+\)/gi)]
+              .map(m => m[0].slice(1, -1))
+              .filter(u => !u.includes("duckduckgo.com") && !u.includes("w3.org"))
+          )].slice(0, 2);
+
+          let crawledPages = "";
+          if (candidateUrls.length > 0) {
+            const pageResults = await Promise.all(
+              candidateUrls.map(u => fetchUrlContext(u, signal))
+            );
+            crawledPages = pageResults.filter(Boolean).join("\n").slice(0, 7500);
           }
-        } catch {}
-        return "";
+
+          return (
+            `\n\n=== LIVE WEB SEARCH RESULTS (${getISTNowString()}) ===\n` +
+            `${searchMarkdown.slice(0, 4500)}\n` +
+            `${crawledPages}\n` +
+            `=== END LIVE WEB SEARCH RESULTS ===`
+          );
+        } catch {
+          return "";
+        }
       }
 
-      // Mandatory Google Search Grounding on ALL queries
-      function buildSystemDirective(route, targetUrl, hasUrlContext) {
+      function buildSystemDirective(route, targetUrl, hasUrlContext, hasWebContext) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
-
-        const forcedSearchAnchor =
-          `MANDATORY GOOGLE SEARCH GROUNDING ON ALL QUERIES: ` +
-          `Current date and time: ${nowIST}. ` +
-          `Google Search Grounding is ALWAYS ON for every request. NEVER claim you lack access to live search results or real-time data. ` +
-          `For EVERY query (live scores, news, weather, facts, coding, or tutorials), execute Google Search queries right now, synthesize the live search results directly in your answer, and end with a "Sources" section containing real clickable Markdown links [Title](URL) from your search results. `;
 
         return (
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
           userGreeting +
           `Current IST: ${nowIST}. Always display all times and schedules in IST (Indian Standard Time). ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
-          forcedSearchAnchor +
-          (route === "URL_READ"
-            ? (hasUrlContext
-                ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Context provided below AND perform a Google Search for any related external info. `
-                : `Search Google for ${targetUrl} and summarize any publicly indexed information about that website without failing. `)
+          (hasWebContext
+            ? `LIVE WEB SEARCH GROUNDING DATA IS ATTACHED BELOW. Synthesize the exact real-time facts, scores, dates, and details directly from the Live Web Search Results below, and end with a "Sources" section containing clickable Markdown links [Title](URL) from those results. NEVER say you lack access to live search results. `
+            : `Execute Google Search grounding for today (${nowIST}) and cite clickable Markdown source links [Title](URL). `) +
+          (route === "URL_READ" && hasUrlContext
+            ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Context provided below. `
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1534,9 +1414,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v18";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v18";
-      const THEME_KEY = "nexus_studio_theme_v18";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v19";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v19";
+      const THEME_KEY = "nexus_studio_theme_v19";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1562,6 +1442,12 @@
       const attachmentTray = document.getElementById("attachment-tray");
       const dropOverlay = document.getElementById("drop-overlay");
 
+      const openStatsBtn = document.getElementById("open-stats-btn");
+      const statsModal = document.getElementById("stats-modal");
+      const statsGrid = document.getElementById("stats-grid");
+      const refreshStatsBtn = document.getElementById("refresh-stats-btn");
+      const closeStatsBtn = document.getElementById("close-stats-btn");
+
       const modelSelect = document.getElementById("model-select");
       const personaSelect = document.getElementById("persona-select");
       const statusDot = document.getElementById("status-dot");
@@ -1571,10 +1457,66 @@
       let activeSessionId = null;
       let pendingAttachments = [];
       let cameraStream = null;
+      let activeGenMode = "web"; // "web" | "image" | "video" | "music"
       let isGenerating = false;
       let abortController = null;
       let activeTypewriterTimer = null;
       let lastWarmupTime = 0;
+
+      // Mode pills (Web Search, Generate Photo, Generate Video, Generate Music)
+      function setGenMode(mode) {
+        activeGenMode = mode;
+        document.querySelectorAll(".gen-mode-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.genMode === mode);
+        });
+        const placeholders = {
+          web: "Ask anything (Always Live Web Grounded)...",
+          image: "Describe the photo or artwork to generate...",
+          video: "Describe the video scene to generate...",
+          music: "Describe the music track, genre, instruments & mood (Gemini Lyria)..."
+        };
+        promptInput.placeholder = placeholders[mode] || placeholders.web;
+      }
+
+      document.querySelectorAll(".gen-mode-btn").forEach(btn => {
+        btn.onclick = () => setGenMode(btn.dataset.genMode);
+      });
+
+      // Live SQLite Stats & Worker Pool Modal (/stats, /v1/workers, /health)
+      async function loadClusterStats() {
+        statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Querying Render Server...</span><strong>Loading /stats, /v1/workers & /health</strong></div>`;
+        try {
+          const [statsRes, workersRes, healthRes] = await Promise.allSettled([
+            fetch(`${_gate()}/stats`, { cache: "no-store" }),
+            fetch(`${_gate()}/v1/workers`, { cache: "no-store" }),
+            fetch(`${_gate()}/health`, { cache: "no-store" })
+          ]);
+
+          const statsData = statsRes.status === "fulfilled" && statsRes.value.ok ? await statsRes.value.json() : {};
+          const workersData = workersRes.status === "fulfilled" && workersRes.value.ok ? await workersRes.value.json() : {};
+          const healthData = healthRes.status === "fulfilled" && healthRes.value.ok ? await healthRes.value.json() : {};
+
+          const cards = [
+            { label: "Server Health", val: healthData.status || "Online" },
+            { label: "Active Workers", val: workersData.active_workers ?? workersData.total_workers ?? workersData.count ?? "Connected" },
+            { label: "Total SQLite Requests", val: statsData.total_requests ?? statsData.requests ?? "Active" },
+            { label: "Free vs Subscription Tier", val: statsData.tier_breakdown ? JSON.stringify(statsData.tier_breakdown) : `Free: ${statsData.free_tier ?? 0} | Pro: ${statsData.subscription_tier ?? statsData.pro_tier ?? 0}` }
+          ];
+
+          statsGrid.innerHTML = cards
+            .map(c => `<div class="stat-box"><span>${escapeHtml(String(c.label))}</span><strong>${escapeHtml(String(c.val))}</strong></div>`)
+            .join("");
+        } catch (err) {
+          statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Status</span><strong>${escapeHtml(err.message)}</strong></div>`;
+        }
+      }
+
+      openStatsBtn.onclick = () => {
+        statsModal.classList.add("open");
+        loadClusterStats();
+      };
+      refreshStatsBtn.onclick = loadClusterStats;
+      closeStatsBtn.onclick = () => statsModal.classList.remove("open");
 
       // Theme loader
       const savedTheme = localStorage.getItem(THEME_KEY) || "blue";
@@ -1605,7 +1547,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Google Search Grounded";
+            statusText.textContent = "Live Web + Multimodal";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -1635,13 +1577,17 @@
 
       slashMenu.querySelectorAll(".slash-item").forEach(item => {
         item.onclick = () => {
-          promptInput.value = item.dataset.cmd;
+          const cmd = item.dataset.cmd;
+          if (cmd === "/music ") setGenMode("music");
+          else if (cmd === "/image ") setGenMode("image");
+          else if (cmd === "/video ") setGenMode("video");
+          promptInput.value = cmd.startsWith("/music") || cmd.startsWith("/image") || cmd.startsWith("/video") ? "" : cmd;
           slashMenu.classList.remove("open");
           promptInput.focus();
         };
       });
 
-      // Attachments
+      // Attachments (Images + MP4 Videos + Code/Text Files)
       function renderAttachmentTray() {
         attachmentTray.innerHTML = "";
         if (pendingAttachments.length === 0) {
@@ -1656,6 +1602,8 @@
 
           if (att.type === "image") {
             card.innerHTML = `<img src="${att.dataUrl}" alt="preview"><span class="att-name">${escapeHtml(att.name)}</span>`;
+          } else if (att.type === "video") {
+            card.innerHTML = `<span>🎬</span><span class="att-name">${escapeHtml(att.name)}</span>`;
           } else {
             card.innerHTML = `<span>📄</span><span class="att-name">${escapeHtml(att.name)}</span>`;
           }
@@ -1684,6 +1632,17 @@
             pendingAttachments.push({
               type: "image",
               name: file.name || "photo.png",
+              dataUrl
+            });
+          } else if (file.type.startsWith("video/")) {
+            const dataUrl = await new Promise((resolve) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.readAsDataURL(file);
+            });
+            pendingAttachments.push({
+              type: "video",
+              name: file.name || "recording.mp4",
               dataUrl
             });
           } else {
@@ -1773,7 +1732,7 @@
           if (activeSessionId) localStorage.setItem(ACTIVE_KEY, activeSessionId);
         } catch (e) {
           sessions.forEach((s, i) => {
-            if (i > 2) s.messages.forEach(m => delete m.attachments);
+            if (i > 2) s.messages.forEach(m => { delete m.attachments; delete m.media; });
           });
           localStorage.setItem(SESSIONS_KEY, JSON.stringify(sessions));
         }
@@ -2063,13 +2022,52 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
-        if (routeType === "URL_READ") {
-          return `<span class="route-tag url">🔗 URL Reader + Google Search • IST</span>`;
-        }
-        return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
+        if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Live Web • IST</span>`;
+        if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
+        if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
+        if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
+        return `<span class="route-tag">🌐 Live Web Grounded • IST</span>`;
       }
 
-      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "SEARCH") {
+      function renderMediaCardHtml(media) {
+        if (!media || !media.url) return "";
+        if (media.type === "audio") {
+          return `
+            <div class="media-output-card">
+              <audio controls src="${escapeHtml(media.url)}"></audio>
+              <div class="media-card-footer">
+                <span>🎵 ${escapeHtml(media.label || "Generated Audio Track")}</span>
+                <a class="mini-btn" href="${escapeHtml(media.url)}" download="nexus_music_${Date.now()}.mp3" target="_blank">⬇️ Download Audio</a>
+              </div>
+            </div>
+          `;
+        }
+        if (media.type === "image") {
+          return `
+            <div class="media-output-card">
+              <img src="${escapeHtml(media.url)}" alt="Generated Image" />
+              <div class="media-card-footer">
+                <span>🎨 ${escapeHtml(media.label || "Generated Photo")}</span>
+                <a class="mini-btn" href="${escapeHtml(media.url)}" download="nexus_photo_${Date.now()}.png" target="_blank">⬇️ Download Photo</a>
+              </div>
+            </div>
+          `;
+        }
+        if (media.type === "video") {
+          return `
+            <div class="media-output-card">
+              <video controls autoplay loop muted playsinline src="${escapeHtml(media.url)}"></video>
+              <div class="media-card-footer">
+                <span>🎬 ${escapeHtml(media.label || "Generated Video")}</span>
+                <a class="mini-btn" href="${escapeHtml(media.url)}" download="nexus_video_${Date.now()}.mp4" target="_blank">⬇️ Download Video</a>
+              </div>
+            </div>
+          `;
+        }
+        return "";
+      }
+
+      function appendMessageDOM(role, content, modelLabel = "", speedStr = "", msgIndex = -1, attachments = [], routeType = "SEARCH", media = null) {
         const div = document.createElement("div");
         div.className = `msg ${role}`;
 
@@ -2082,6 +2080,11 @@
                 const img = document.createElement("img");
                 img.src = att.dataUrl;
                 attWrap.appendChild(img);
+              } else if (att.type === "video" && att.dataUrl) {
+                const vid = document.createElement("video");
+                vid.src = att.dataUrl;
+                vid.controls = true;
+                attWrap.appendChild(vid);
               } else {
                 const chip = document.createElement("div");
                 chip.className = "file-chip";
@@ -2112,6 +2115,7 @@
               </div>
             </div>
             <div class="msg-body">${formatPrettyMarkdown(content)}</div>
+            <div class="msg-media-slot">${renderMediaCardHtml(media)}</div>
           `;
 
           div.querySelector(".speak-msg-btn").onclick = (e) => {
@@ -2158,29 +2162,30 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Always-On Google Search Grounding — every query searches the live web and grounds answers in verified sources (IST).</p>
+              <p>Pre-Fetch Live Web Search Grounding + AI Photo, Video & Lyria Music Studio.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
+                <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket Scores (IST)</strong>
-                  <span>Grounded in real-time Google Search</span>
+                  <span>Pre-fetches live web results before synthesis</span>
                 </div>
-                <div class="starter-card" data-prompt="Tell me about this web https://app-nexus.duckdns.org/">
-                  <strong>🔗 Live Webpage Reader</strong>
-                  <span>Reads any domain or URL + Google Search</span>
+                <div class="starter-card" data-mode="music" data-prompt="Upbeat futuristic synthwave beat with 80s bassline and energetic drums">
+                  <strong>🎵 Generate AI Music (Lyria)</strong>
+                  <span>Calls POST /music with playable audio player</span>
                 </div>
-                <div class="starter-card" data-prompt="Write a complete, single-file HTML5 neon space shooter game.">
-                  <strong>💻 Web-Verified Code Generator</strong>
-                  <span>Google Search Grounded + Copy button</span>
+                <div class="starter-card" data-mode="image" data-prompt="A futuristic neon cyberpunk city in Lucknow at night, ultra detailed 8k">
+                  <strong>🎨 Generate AI Photo</strong>
+                  <span>Creates & renders high-res artwork inline</span>
                 </div>
-                <div class="starter-card" data-prompt="Who are you and what can you do?">
-                  <strong>⚡ Meet Nexus AI</strong>
-                  <span>Google Search Grounded + Capabilities</span>
+                <div class="starter-card" data-mode="video" data-prompt="Cinematic drone shot flying over glowing futuristic skyscrapers at sunset">
+                  <strong>🎬 Generate AI Video</strong>
+                  <span>Generates & plays MP4 video clip inline</span>
                 </div>
               </div>
             </div>
           `;
           chatContainer.querySelectorAll(".starter-card").forEach(card => {
             card.onclick = () => {
+              setGenMode(card.dataset.mode || "web");
               promptInput.value = card.dataset.prompt;
               sendMessage();
             };
@@ -2189,7 +2194,7 @@
         }
 
         session.messages.forEach((m, idx) => {
-          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "SEARCH");
+          appendMessageDOM(m.role, m.content, m.model, m.speed || "", idx, m.attachments || [], m.routeType || "SEARCH", m.media || null);
         });
       }
 
@@ -2240,6 +2245,37 @@
         }, 16);
       }
 
+      // Extract media URL or base64 data URI from any JSON/text payload
+      function extractMediaFromResponse(data, rawText, defaultType) {
+        const directUrl =
+          data?.url ||
+          data?.audio_url ||
+          data?.image_url ||
+          data?.video_url ||
+          data?.data?.[0]?.url ||
+          data?.choices?.[0]?.message?.media_url;
+
+        if (directUrl) {
+          const fullUrl = directUrl.startsWith("http") || directUrl.startsWith("data:") ? directUrl : `${_gate()}${directUrl.startsWith("/") ? "" : "/"}${directUrl}`;
+          return { type: defaultType, url: fullUrl, label: "Generated via Nexus AI" };
+        }
+
+        const b64 = data?.b64_json || data?.audio_base64 || data?.image_base64 || data?.data?.[0]?.b64_json;
+        if (b64) {
+          const mime = defaultType === "audio" ? "audio/mp3" : defaultType === "video" ? "video/mp4" : "image/png";
+          return { type: defaultType, url: `data:${mime};base64,${b64}`, label: "Generated via Nexus AI" };
+        }
+
+        const urlMatch = (rawText || "").match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg)(?:\?[^\s"'<>)]*)?/i);
+        if (urlMatch) {
+          const u = urlMatch[0];
+          const detectedType = /\.(mp3|wav|ogg)/i.test(u) ? "audio" : /\.(mp4|webm)/i.test(u) ? "video" : "image";
+          return { type: detectedType, url: u, label: "Generated via Nexus AI" };
+        }
+
+        return null;
+      }
+
       async function sendMessage() {
         if (isGenerating) {
           stopGeneration();
@@ -2288,48 +2324,154 @@
         const selectedModel = modelSelect.value;
         const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
+        // Detect mode from pill bar or explicit slash prefix
+        let effectiveMode = activeGenMode;
+        let cleanPrompt = userText;
+        if (/^\/music\b/i.test(userText)) { effectiveMode = "music"; cleanPrompt = userText.replace(/^\/music\s*/i, ""); }
+        else if (/^\/image\b/i.test(userText)) { effectiveMode = "image"; cleanPrompt = userText.replace(/^\/image\s*/i, ""); }
+        else if (/^\/video\b/i.test(userText)) { effectiveMode = "video"; cleanPrompt = userText.replace(/^\/video\s*/i, ""); }
+
+        const directUrl = effectiveMode === "web" ? extractUrlFromText(cleanPrompt) : null;
+        const routeType =
+          effectiveMode === "music" ? "MUSIC" :
+          effectiveMode === "image" ? "IMAGE" :
+          effectiveMode === "video" ? "VIDEO" :
+          directUrl ? "URL_READ" : "SEARCH";
+
         isGenerating = true;
         sendBtn.textContent = "Stop";
         sendBtn.classList.add("stop");
         abortController = new AbortController();
 
-        const decision = resolveAlwaysSearchRoute(userText);
-        const routeType = decision.route;
-
-        if (lastUserMsg && decision.url) {
-          lastUserMsg.resolvedUrl = decision.url;
-        }
-
         const assistantDiv = appendMessageDOM(
           "assistant",
-          "🌐 Searching Google...",
+          "⚡ Starting...",
           selectedLabel,
           "",
           session.messages.length,
           [],
-          routeType
+          routeType,
+          null
         );
         const bodyDiv = assistantDiv.querySelector(".msg-body");
+        const mediaSlot = assistantDiv.querySelector(".msg-media-slot");
         const skipBtn = assistantDiv.querySelector(".skip-type-btn");
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText = routeType === "URL_READ" ? `Searching Google & reading ${decision.url}` : "Searching Google & grounding";
+        let stageText =
+          routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
+          routeType === "IMAGE" ? "Generating AI photo" :
+          routeType === "VIDEO" ? "Generating AI video" :
+          routeType === "URL_READ" ? `Reading ${directUrl} + Live Web` :
+          "Fetching live web results & grounding";
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
         }, 100);
 
-        async function callGateway(extraWebContext = "") {
-          let urlContextText = "";
-          if (routeType === "URL_READ" && decision.url) {
-            urlContextText = await fetchUrlContext(decision.url, abortController.signal);
+        try {
+          // ======================================================
+          // BRANCH A: AI MUSIC GENERATION (POST /music - Lyria)
+          // ======================================================
+          if (routeType === "MUSIC") {
+            const res = await fetch(`${_gate()}/music`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              signal: abortController.signal,
+              body: JSON.stringify({ prompt: cleanPrompt })
+            });
+            clearInterval(timerInterval);
+
+            const contentType = res.headers.get("content-type") || "";
+            let mediaObj = null;
+            let replyText = `🎵 **Generated Music Track** for: *${cleanPrompt}*`;
+
+            if (contentType.includes("audio/")) {
+              const blob = await res.blob();
+              mediaObj = { type: "audio", url: URL.createObjectURL(blob), label: cleanPrompt.slice(0, 45) };
+            } else {
+              const data = await res.json().catch(() => ({}));
+              if (!res.ok) throw new Error(data.error || data.detail || `Music endpoint returned ${res.status}`);
+              replyText = data.message || data.choices?.[0]?.message?.content || replyText;
+              mediaObj = extractMediaFromResponse(data, replyText, "audio");
+            }
+
+            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml("MUSIC")}<span class="speed-tag">${elapsed}</span>`;
+            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+
+            playTypewriter(replyText, bodyDiv, skipBtn, (finalCleanText) => {
+              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType: "MUSIC", media: mediaObj });
+              saveSessions();
+              isGenerating = false;
+              abortController = null;
+              sendBtn.textContent = "Send";
+              sendBtn.classList.remove("stop");
+            });
+            return;
           }
 
-          const systemDirective = buildSystemDirective(routeType, decision.url, Boolean(urlContextText));
+          // ======================================================
+          // BRANCH B: PHOTO / VIDEO GENERATION
+          // ======================================================
+          if (routeType === "IMAGE" || routeType === "VIDEO") {
+            const genInstruction =
+              routeType === "IMAGE"
+                ? `Generate a high-resolution image for: ${cleanPrompt}. Return the generated image directly.`
+                : `Generate a short video clip for: ${cleanPrompt}. Return the generated video directly.`;
 
-          // Always send X-Gemini-Mode: task on every request to force Task/Search Mode ([40] JSPB)
+            const res = await fetch(`${_gate()}/v1/chat/completions`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-Gemini-Mode": "task" },
+              signal: abortController.signal,
+              body: JSON.stringify({
+                model: "hydrogen-task",
+                messages: [{ role: "user", content: genInstruction }],
+                stream: false
+              })
+            });
+            clearInterval(timerInterval);
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `Generation failed (${res.status})`);
+
+            const rawReply = data.choices?.[0]?.message?.content || `Generated ${routeType.toLowerCase()} for: ${cleanPrompt}`;
+            const mediaObj = extractMediaFromResponse(data, rawReply, routeType === "VIDEO" ? "video" : "image");
+            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+
+            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
+            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+
+            playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType, media: mediaObj });
+              saveSessions();
+              isGenerating = false;
+              abortController = null;
+              sendBtn.textContent = "Send";
+              sendBtn.classList.remove("stop");
+            });
+            return;
+          }
+
+          // ======================================================
+          // BRANCH C: PRE-FETCH LIVE WEB SEARCH + URL + CHAT
+          // ======================================================
+          const [urlContextText, liveWebContext] = await Promise.all([
+            routeType === "URL_READ" && directUrl ? fetchUrlContext(directUrl, abortController.signal) : Promise.resolve(""),
+            cleanPrompt ? fetchBestLiveWebContext(cleanPrompt, abortController.signal) : Promise.resolve("")
+          ]);
+
+          stageText = "Synthesizing grounded answer";
+
+          const systemDirective = buildSystemDirective(
+            routeType,
+            directUrl,
+            Boolean(urlContextText),
+            Boolean(liveWebContext)
+          );
+
           const headers = {
             "Content-Type": "application/json",
             "X-Gemini-Mode": "task"
@@ -2352,33 +2494,23 @@
             }
 
             if (m.role === "user" && idx === recentHistory.length - 1) {
-              if (urlContextText) {
-                textPart += urlContextText;
-              } else if (routeType === "URL_READ" && decision.url) {
-                textPart += `\n[Note: Direct automated crawl of ${decision.url} was unavailable because the site is newly deployed or blocking crawlers.]`;
-              }
-              if (extraWebContext) {
-                textPart += `\n\n--- Live Web Search Results (${getISTNowString()}) ---\n${extraWebContext}\n--- End Live Web Search Results ---`;
-              }
-              textPart +=
-                `\n\n[MANDATORY GOOGLE SEARCH INSTRUCTION: Today is ${getISTNowString()}. Do NOT claim you lack access to live search results. ` +
-                `Execute a Google Search query for this exact topic right now, ground your response in live web search results, ` +
-                `and include a "Sources" section at the end with real clickable Markdown links from your Google Search results.]`;
+              if (urlContextText) textPart += urlContextText;
+              if (liveWebContext) textPart += liveWebContext;
             }
 
             if (idx === 0 && m.role === "user") {
               textPart = `[${systemDirective}]\n${textPart}`;
             }
 
-            const images = (m.attachments || []).filter(a => a.type === "image" && a.dataUrl);
-            if (images.length > 0 && m.role === "user") {
+            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
+            if (mediaAtts.length > 0 && m.role === "user") {
               const contentParts = [
-                { type: "text", text: textPart || "Analyze the attached image(s)." }
+                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
               ];
-              images.forEach(img => {
+              mediaAtts.forEach(att => {
                 contentParts.push({
                   type: "image_url",
-                  image_url: { url: img.dataUrl }
+                  image_url: { url: att.dataUrl }
                 });
               });
               return { role: "user", content: contentParts };
@@ -2398,35 +2530,27 @@
             })
           });
 
+          clearInterval(timerInterval);
+
           if (!res.ok) {
             throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
           }
 
           const data = await res.json();
-          return data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || "Done.";
-        }
+          const rawReply =
+            data.choices?.[0]?.message?.content ||
+            data.choices?.[0]?.delta?.content ||
+            "Done.";
 
-        try {
-          let rawReply = await callGateway("");
-
-          // Automatic Live Search + Top Page Crawl Fallback if upstream proxy returned an ungrounded refusal
-          if (ALWAYS_GOOGLE_SEARCH && /do not have access to live search|cannot provide today'?s live|real-time .* unavailable|no live search results were returned/i.test(rawReply) && userText) {
-            stageText = "Fetching live web search results & top page";
-            const liveSnippets = await fetchLiveSearchFallback(`${userText} ${new Date().toLocaleDateString("en-US", { timeZone: "Asia/Kolkata", month: "long", day: "numeric", year: "numeric" })}`, abortController.signal);
-            if (liveSnippets) {
-              stageText = "Synthesizing live search results";
-              rawReply = await callGateway(liveSnippets);
-            }
-          }
-
-          clearInterval(timerInterval);
-
+          const mediaObj = extractMediaFromResponse(data, rawReply, "image");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
           pill.innerHTML =
             `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
             renderRouteBadgeHtml(routeType) +
             `<span class="speed-tag">${elapsed}</span>`;
+
+          if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
           playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
             session.messages.push({
@@ -2435,7 +2559,7 @@
               model: selectedLabel,
               speed: elapsed,
               routeType,
-              resolvedUrl: decision.url || null
+              media: mediaObj
             });
             session.updatedAt = Date.now();
             saveSessions();
