@@ -484,6 +484,7 @@
       gap: 8px;
       color: var(--muted);
       font-size: 0.84rem;
+      background: radial-gradient(circle at center, rgba(59,130,246,0.08), #03060c 70%);
     }
 
     .live-web-placeholder.hidden { display: none; }
@@ -1237,21 +1238,21 @@
       </div>
     </header>
 
-    <!-- Tab 5: Live Real Web & Media Stage -->
+    <!-- Tab 5: Live Real Web & Media Stage (Clean Natural-Language Search — No Raw URLs Shown) -->
     <section class="live-web-stage" id="live-web-stage">
       <div class="live-web-bar">
         <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player</span>
         <div class="live-web-url-wrap">
-          <input type="text" class="live-web-url-input" id="live-web-url-input" placeholder="Paste YouTube / Spotify / Website URL or ask below..." />
-          <button type="button" class="mini-btn" id="live-web-go-btn">Go</button>
+          <input type="text" class="live-web-url-input" id="live-web-url-input" placeholder="Ask what to play or open (e.g. Play Kesariya on Spotify)..." />
+          <button type="button" class="mini-btn" id="live-web-go-btn">Search &amp; Play</button>
           <button type="button" class="mini-btn" id="live-web-external-btn" title="Open in full browser tab">↗ Open</button>
           <button type="button" class="mini-btn active" id="live-web-autospeak-btn" title="Toggle Auto-Speak">🔊 Auto-Speak: ON</button>
         </div>
       </div>
       <div class="live-web-frame-wrap">
         <div class="live-web-placeholder" id="live-web-placeholder">
-          <strong>🌍 Live YouTube, Spotify &amp; Real Web Stage</strong>
-          <span>Ask below like <em>"Go to Spotify and play Arijit Singh latest song"</em>, <em>"Play Kesariya on YouTube"</em>, or paste any website URL above.</span>
+          <strong>🌍 Smart Live Web &amp; Music Player (Zero URLs Needed)</strong>
+          <span>Just ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Nexus AI uses Google Search grounding behind the scenes and shows the live player directly!</span>
         </div>
         <iframe
           id="live-web-iframe"
@@ -1278,7 +1279,7 @@
 
       <div class="slash-menu" id="slash-menu">
         <div class="slash-item" data-cmd="/live ">
-          <strong>/live</strong> <span>Open live YouTube, Spotify, or website inside Live Real Web tab</span>
+          <strong>/live</strong> <span>Search &amp; play any song, artist, YouTube video, or Spotify track without URLs</span>
         </div>
         <div class="slash-item" data-cmd="/music ">
           <strong>/music</strong> <span>Generate AI instrumental or vocal track via Gemini Lyria</span>
@@ -1311,7 +1312,7 @@
       const _gate = () => atob(_0x1a);
 
       // ==========================================================
-      // LIVE REAL WEB STAGE CONTROLLER (YouTube, Spotify, Sites + Voice)
+      // LIVE REAL WEB STAGE CONTROLLER (Zero-URL Intent + Silent Resolution)
       // ==========================================================
       const liveWebStage = document.getElementById("live-web-stage");
       const liveWebUrlInput = document.getElementById("live-web-url-input");
@@ -1348,9 +1349,15 @@
         }
       }
 
-      // Convert YouTube, Spotify, or normal URL into an embeddable player URL
+      function isStrictUrlOrDomain(str) {
+        if (!str) return false;
+        const trimmed = str.trim();
+        if (/\s/.test(trimmed)) return false;
+        return /^(https?:\/\/)?([a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s]*)?$/i.test(trimmed);
+      }
+
       function toEmbeddableUrl(rawUrl) {
-        if (!rawUrl) return null;
+        if (!isStrictUrlOrDomain(rawUrl)) return null;
         let u = rawUrl.trim();
         if (!/^https?:\/\//i.test(u)) u = "https://" + u;
 
@@ -1395,23 +1402,38 @@
         }
       }
 
-      function loadIntoLiveWebStage(targetUrl) {
+      // Loads the resolved URL silently into the iframe without replacing the user's plain-English query in the bar
+      function loadIntoLiveWebStage(targetUrl, displayLabel = "") {
         const mapped = toEmbeddableUrl(targetUrl);
-        if (!mapped) return;
+        if (!mapped) return false;
         currentExternalUrl = mapped.externalUrl;
-        liveWebUrlInput.value = mapped.externalUrl;
+        if (displayLabel) {
+          liveWebUrlInput.value = displayLabel;
+        }
         liveWebPlaceholder.classList.add("hidden");
         liveWebIframe.src = mapped.embedUrl;
+        return true;
       }
 
-      liveWebGoBtn.onclick = () => {
-        if (liveWebUrlInput.value.trim()) loadIntoLiveWebStage(liveWebUrlInput.value.trim());
-      };
+      function handleLiveWebBarSubmit() {
+        const val = liveWebUrlInput.value.trim();
+        if (!val) return;
+        setGenMode("liveweb");
+        if (isStrictUrlOrDomain(val)) {
+          loadIntoLiveWebStage(val, val);
+        } else {
+          // Plain-English query: resolve silently via AI + Google Search grounding and load player!
+          promptInput.value = val;
+          sendMessage();
+        }
+      }
+
+      liveWebGoBtn.onclick = handleLiveWebBarSubmit;
 
       liveWebUrlInput.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
-          if (liveWebUrlInput.value.trim()) loadIntoLiveWebStage(liveWebUrlInput.value.trim());
+          handleLiveWebBarSubmit();
         }
       });
 
@@ -1419,15 +1441,23 @@
         window.open(currentExternalUrl || "https://open.spotify.com", "_blank", "noopener,noreferrer");
       };
 
-      // Extract best YouTube or Spotify URL from AI response or prompt
+      // Extract best Spotify, YouTube, or direct URL from AI response
       function findMediaOrSiteUrlInText(text) {
         if (!text) return null;
-        const allUrls = [...text.matchAll(/https?:\/\/[^\s"'<>)]+/gi)].map(m => m[0].replace(/[.,;!?]+$/, ""));
+        const allUrls = [...text.matchAll(/https?:\/\/[^\s"'<>)\]]+/gi)].map(m => m[0].replace(/[.,;!?]+$/, ""));
+        const sp = allUrls.find(u => /open\.spotify\.com\/(?:track|artist|album|playlist|embed)\//i.test(u));
+        if (sp) return sp;
         const yt = allUrls.find(u => /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)/i.test(u));
         if (yt) return yt;
-        const sp = allUrls.find(u => /open\.spotify\.com\/(?:track|artist|album|playlist)\//i.test(u));
-        if (sp) return sp;
         return allUrls[0] || null;
+      }
+
+      // Strip raw standalone URL lines in Live Real Web responses so the user sees the clean player & summary instead of raw URLs
+      function stripRawMediaUrlsForDisplay(text) {
+        return text
+          .replace(/^\s*https?:\/\/(?:open\.spotify\.com|www\.youtube\.com|youtu\.be)\S+\s*$/gim, "")
+          .replace(/\[(?:https?:\/\/[^\]]+)\]\((?:https?:\/\/[^)]+)\)/gi, "")
+          .trim();
       }
 
       // ==========================================================
@@ -1603,8 +1633,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v24`,
-          activeKey: `nexus_studio_active_${slug}_v24`
+          sessionsKey: `nexus_studio_sessions_${slug}_v26`,
+          activeKey: `nexus_studio_active_${slug}_v26`
         };
       }
 
@@ -1699,15 +1729,15 @@
 
       function looksLikeMissingSearch(text) {
         if (!text) return true;
-        return /do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot (retrieve|provide) today'?s live|real-time .* unavailable|unable to access real-time/i.test(text);
+        return /do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot (retrieve|provide) today'?s live|real-time .* unavailable|unable to access real-time|cannot directly launch or control external apps/i.test(text);
       }
 
       function extractUrlFromText(str) {
         if (!str) return null;
-        const fullMatch = str.match(/https?:\/\/[^\s"'<>)]+/i);
+        const fullMatch = str.match(/https?:\/\/[^\s"'<>)\]]+/i);
         if (fullMatch) return fullMatch[0].replace(/[.,;!?]+$/, "");
 
-        const domainMatch = str.match(/\b((?:[a-z0-9-]+\.)+(?:com|org|net|io|in|ai|co|dev|app|gov|edu|xyz|me|site|online)(?:\/[^\s"'<>)]*)?)/i);
+        const domainMatch = str.match(/\b((?:[a-z0-9-]+\.)+(?:com|org|net|io|in|ai|co|dev|app|gov|edu|xyz|me|site|online)(?:\/[^\s"'<>)\]]*)?)/i);
         if (domainMatch) {
           return "https://" + domainMatch[1].replace(/[.,;!?]+$/, "");
         }
@@ -1727,7 +1757,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, Live Real Web Stage (YouTube/Spotify/Websites + Auto-Speak), AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, and Live SQLite Stats.\n` +
+              `Features: Zero-URL Smart Live Web Stage, Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, and Live SQLite Stats.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1739,15 +1769,7 @@
       async function fetchDeepSearchEvidence(queryText, signal) {
         if (!queryText) return "";
         try {
-          const dateIST = new Date().toLocaleDateString("en-US", {
-            timeZone: "Asia/Kolkata",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          });
-          const q1 = `${queryText} ${dateIST}`;
-          const url1 = `https://r.jina.ai/https://html.duckduckgo.com/html/?q=${encodeURIComponent(q1)}`;
-
+          const url1 = `https://r.jina.ai/https://html.duckduckgo.com/html/?q=${encodeURIComponent(queryText)}`;
           const c = new AbortController();
           const t = setTimeout(() => c.abort(), 5500);
           if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
@@ -1772,10 +1794,10 @@
           userGreeting +
           `Current Date & Time: ${nowIST}. ` +
           `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). ` +
-          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer. Never claim you have no recent web searches or live search access. Include clickable Markdown source links [Title](URL) for web facts. ` +
+          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer. NEVER say "I cannot directly launch or control external apps" or "I have no recent web searches". ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
           (route === "LIVE_WEB"
-            ? `LIVE REAL WEB MODE ACTIVE: The user wants to open a live webpage, song, or video inside the Live Real Web player stage. Find the exact matching direct YouTube watch URL (https://www.youtube.com/watch?v=VIDEO_ID), Spotify URL (https://open.spotify.com/track/ID or /artist/ID), or direct website URL via Google Search, include that exact raw URL prominently in your response so the Live Real Web stage can auto-load and play it, and summarize/introduce the song, artist, or page concisely so it can be spoken aloud cleanly. `
+            ? `ZERO-URL LIVE REAL WEB STAGE ACTIVE: First detect what the user wants (Spotify track/artist/playlist, YouTube music video/song, or live website) from their plain-English text—no URL was required. Use Google Search grounding to find the EXACT direct URL (e.g., https://open.spotify.com/track/ID, https://open.spotify.com/artist/ID, or https://www.youtube.com/watch?v=VIDEO_ID), place that exact URL on its own line so the built-in Live Real Web player loads it automatically, and provide a short, friendly spoken-style summary of the song, singer, or page. `
             : "") +
           (hasAttachments
             ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
@@ -1802,9 +1824,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v24";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v24";
-      const THEME_KEY = "nexus_studio_theme_v24";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v26";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v26";
+      const THEME_KEY = "nexus_studio_theme_v26";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1863,7 +1885,7 @@
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
-          liveweb: "Ask to open Spotify, play a singer's latest song on YouTube, or browse any live site..."
+          liveweb: "Ask what to play or open—e.g. 'Go to Spotify and play Kesariya from Brahmastra'..."
         };
         promptInput.placeholder = placeholders[mode] || placeholders.web;
       }
@@ -2410,7 +2432,7 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
-        if (routeType === "LIVE_WEB") return `<span class="route-tag liveweb">🌍 Live Real Web + Voice</span>`;
+        if (routeType === "LIVE_WEB") return `<span class="route-tag liveweb">🌍 Smart Live Web + Voice</span>`;
         if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Search • IST</span>`;
         if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
@@ -2552,11 +2574,15 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Google Search Grounded • Always-IST Schedules • Shared API Keys • Live Real Web &amp; Media Studio.</p>
+              <p>Zero-URL Smart Live Web • Google Search Grounded • Always-IST Schedules • Shared API Keys.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-mode="liveweb" data-prompt="Go to YouTube and play Arijit Singh latest hit song video">
-                  <strong>🌍 Live Real Web: Play Song</strong>
-                  <span>Embeds YouTube/Spotify player + speaks aloud</span>
+                <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and find the track link for Kesariya from Brahmastra so I can play it">
+                  <strong>🌍 Live Web: Play Kesariya on Spotify</strong>
+                  <span>No URL needed—searches &amp; loads Spotify player</span>
+                </div>
+                <div class="starter-card" data-mode="liveweb" data-prompt="Play Arijit Singh latest hit song video on YouTube">
+                  <strong>▶️ Live Web: Play on YouTube</strong>
+                  <span>Finds video via Google Search &amp; auto-plays</span>
                 </div>
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket &amp; IST Schedule</strong>
@@ -2565,10 +2591,6 @@
                 <div class="starter-card" data-mode="music" data-prompt="Upbeat Bollywood dance beat with dhol, synth bass, and energetic rhythm">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
                   <span>Calls POST /music with inline audio player</span>
-                </div>
-                <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car at night, ultra detailed 8k">
-                  <strong>🎨 Generate AI Photo</strong>
-                  <span>Renders generated images inline cleanly</span>
                 </div>
               </div>
             </div>
@@ -2734,8 +2756,9 @@
         else if (/^\/video\b/i.test(userText)) { effectiveMode = "video"; cleanPrompt = userText.replace(/^\/video\s*/i, ""); }
 
         const directUrl = (effectiveMode === "web" || effectiveMode === "liveweb") ? extractUrlFromText(cleanPrompt) : null;
-        if (effectiveMode === "liveweb" && directUrl) {
-          loadIntoLiveWebStage(directUrl);
+        if (effectiveMode === "liveweb") {
+          liveWebUrlInput.value = cleanPrompt;
+          if (directUrl) loadIntoLiveWebStage(directUrl, cleanPrompt);
         }
 
         const routeType =
@@ -2768,7 +2791,7 @@
 
         const startTime = performance.now();
         let stageText =
-          routeType === "LIVE_WEB" ? "Loading live YouTube / Spotify / Web media" :
+          routeType === "LIVE_WEB" ? "Detecting intent & finding live player via Google Search" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
@@ -2823,7 +2846,9 @@
             if (m.role === "user" && idx === recentHistory.length - 1) {
               if (sameOriginText) textPart += sameOriginText;
               if (extraEvidence) textPart += extraEvidence;
-              if (!hasMediaAtts) {
+              if (routeType === "LIVE_WEB" && !directUrl) {
+                textPart += `\n[LIVE_WEB_RESOLVE: Use Google Search to find the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL for this request, put that exact https:// URL on its own line so the player loads it silently, and write a clean summary without raw URLs in the prose.]`;
+              } else if (!hasMediaAtts) {
                 textPart += `\n[Current IST: ${getISTNowString()}. Convert all schedule/event times to IST and provide one clear, verified answer.]`;
               }
             }
@@ -2962,8 +2987,15 @@
           let rawReply = attempt.text;
           let responseData = attempt.data;
 
-          if (!hasMediaAtts && looksLikeMissingSearch(rawReply) && cleanPrompt) {
-            stageText = "Deep searching live sources & converting to IST";
+          const needsDeepPass =
+            !hasMediaAtts &&
+            cleanPrompt &&
+            (looksLikeMissingSearch(rawReply) || (routeType === "LIVE_WEB" && !directUrl && !findMediaOrSiteUrlInText(rawReply)));
+
+          if (needsDeepPass) {
+            stageText = routeType === "LIVE_WEB"
+              ? "Searching Spotify & YouTube for live player"
+              : "Deep searching live sources & converting to IST";
             const evidence = await fetchDeepSearchEvidence(cleanPrompt, abortController.signal);
             if (evidence) {
               attempt = await runSearchChat(evidence);
@@ -2974,11 +3006,13 @@
 
           clearInterval(timerInterval);
 
-          // If in Live Real Web tab, load found YouTube / Spotify / Website into the stage and speak aloud
+          let displayReply = rawReply;
           if (routeType === "LIVE_WEB") {
             const discoveredUrl = directUrl || findMediaOrSiteUrlInText(rawReply);
             if (discoveredUrl) {
-              loadIntoLiveWebStage(discoveredUrl);
+              // Load silently into iframe while keeping user's clean text in the search box!
+              loadIntoLiveWebStage(discoveredUrl, cleanPrompt);
+              displayReply = stripRawMediaUrlsForDisplay(rawReply) || `Now playing **${cleanPrompt}** in the Live Real Web stage above.`;
             }
           }
 
@@ -2992,7 +3026,7 @@
 
           if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
-          playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+          playTypewriter(displayReply, bodyDiv, skipBtn, (finalCleanText) => {
             if (routeType === "LIVE_WEB" && liveWebAutoSpeak) {
               speakTextAloud(finalCleanText);
             }
