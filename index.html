@@ -409,6 +409,85 @@
 
     .theme-dot.active { border-color: #fff; }
 
+    /* Live Real Web Stage (Tab 5) */
+    .live-web-stage {
+      display: none;
+      flex-direction: column;
+      background: #090e1a;
+      border-bottom: 1px solid var(--border);
+      max-width: 940px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .live-web-stage.open { display: flex; }
+
+    .live-web-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .live-web-url-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .live-web-url-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      outline: none;
+    }
+
+    .live-web-url-input:focus { border-color: var(--accent); }
+
+    .live-web-frame-wrap {
+      width: 100%;
+      height: 270px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #03060c;
+      position: relative;
+    }
+
+    .live-web-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      background: #03060c;
+    }
+
+    .live-web-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .live-web-placeholder.hidden { display: none; }
+
     /* Chat Area */
     #chat-container {
       flex: 1;
@@ -523,6 +602,7 @@
     .route-tag.url { background: rgba(168, 85, 247, 0.18); color: #d8b4fe; }
     .route-tag.media { background: rgba(236, 72, 153, 0.18); color: #f9a8d4; }
     .route-tag.vision { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
+    .route-tag.liveweb { background: rgba(14, 165, 233, 0.2); color: #7dd3fc; }
 
     .msg-actions { display: flex; gap: 6px; flex-wrap: wrap; }
 
@@ -536,9 +616,13 @@
       cursor: pointer;
       transition: all 0.12s;
       text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .mini-btn:hover { color: #fff; border-color: var(--accent); }
+    .mini-btn.active { border-color: var(--success); color: #6ee7b7; background: rgba(16,185,129,0.14); }
 
     .media-output-card {
       margin-top: 10px;
@@ -862,7 +946,7 @@
 
     .action-btn.stop { background: var(--danger); }
 
-    /* Modals (Camera, Stats, API Keys Pool) */
+    /* Modals */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -946,15 +1030,8 @@
       border-radius: 999px;
     }
 
-    .key-status.shared {
-      background: rgba(245, 158, 11, 0.16);
-      color: #fcd34d;
-    }
-
-    .key-status.avail {
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
-    }
+    .key-status.shared { background: rgba(245, 158, 11, 0.16); color: #fcd34d; }
+    .key-status.avail { background: rgba(16, 185, 129, 0.16); color: #6ee7b7; }
 
     .key-meta {
       display: flex;
@@ -987,7 +1064,6 @@
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
 
-    /* Phone & Tablet Breakpoints */
     @media (max-width: 768px) {
       aside {
         position: fixed;
@@ -1002,6 +1078,7 @@
       }
       .status-badge { display: none; }
       .controls { width: 100%; justify-content: flex-start; }
+      .live-web-frame-wrap { height: 220px; }
     }
   </style>
 </head>
@@ -1160,19 +1237,49 @@
       </div>
     </header>
 
+    <!-- Tab 5: Live Real Web & Media Stage -->
+    <section class="live-web-stage" id="live-web-stage">
+      <div class="live-web-bar">
+        <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player</span>
+        <div class="live-web-url-wrap">
+          <input type="text" class="live-web-url-input" id="live-web-url-input" placeholder="Paste YouTube / Spotify / Website URL or ask below..." />
+          <button type="button" class="mini-btn" id="live-web-go-btn">Go</button>
+          <button type="button" class="mini-btn" id="live-web-external-btn" title="Open in full browser tab">↗ Open</button>
+          <button type="button" class="mini-btn active" id="live-web-autospeak-btn" title="Toggle Auto-Speak">🔊 Auto-Speak: ON</button>
+        </div>
+      </div>
+      <div class="live-web-frame-wrap">
+        <div class="live-web-placeholder" id="live-web-placeholder">
+          <strong>🌍 Live YouTube, Spotify &amp; Real Web Stage</strong>
+          <span>Ask below like <em>"Go to Spotify and play Arijit Singh latest song"</em>, <em>"Play Kesariya on YouTube"</em>, or paste any website URL above.</span>
+        </div>
+        <iframe
+          id="live-web-iframe"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          allowfullscreen
+          referrerpolicy="strict-origin-when-cross-origin">
+        </iframe>
+      </div>
+    </section>
+
     <main id="chat-container"></main>
 
     <footer>
+      <!-- 5-Tab Mode Selector -->
       <div class="mode-pill-bar" id="mode-pill-bar">
         <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Google Search + Chat</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="video">🎬 Generate Video</button>
         <button type="button" class="gen-mode-btn" data-gen-mode="music">🎵 Generate Music (Lyria)</button>
+        <button type="button" class="gen-mode-btn" data-gen-mode="liveweb">🌍 Live Real Web</button>
       </div>
 
       <div class="attachment-tray" id="attachment-tray"></div>
 
       <div class="slash-menu" id="slash-menu">
+        <div class="slash-item" data-cmd="/live ">
+          <strong>/live</strong> <span>Open live YouTube, Spotify, or website inside Live Real Web tab</span>
+        </div>
         <div class="slash-item" data-cmd="/music ">
           <strong>/music</strong> <span>Generate AI instrumental or vocal track via Gemini Lyria</span>
         </div>
@@ -1184,9 +1291,6 @@
         </div>
         <div class="slash-item" data-cmd="Write clean, complete, single-file code in a fenced code block for: ">
           <strong>/code</strong> <span>Generate complete ready-to-run code with Copy button</span>
-        </div>
-        <div class="slash-item" data-cmd="Compare these options in a clean, structured Markdown table with all times converted to IST: ">
-          <strong>/table</strong> <span>Side-by-side comparison table (IST)</span>
         </div>
       </div>
 
@@ -1205,6 +1309,126 @@
     (() => {
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
+
+      // ==========================================================
+      // LIVE REAL WEB STAGE CONTROLLER (YouTube, Spotify, Sites + Voice)
+      // ==========================================================
+      const liveWebStage = document.getElementById("live-web-stage");
+      const liveWebUrlInput = document.getElementById("live-web-url-input");
+      const liveWebGoBtn = document.getElementById("live-web-go-btn");
+      const liveWebExternalBtn = document.getElementById("live-web-external-btn");
+      const liveWebAutoSpeakBtn = document.getElementById("live-web-autospeak-btn");
+      const liveWebIframe = document.getElementById("live-web-iframe");
+      const liveWebPlaceholder = document.getElementById("live-web-placeholder");
+
+      let liveWebAutoSpeak = true;
+      let currentExternalUrl = "https://open.spotify.com";
+
+      liveWebAutoSpeakBtn.onclick = () => {
+        liveWebAutoSpeak = !liveWebAutoSpeak;
+        liveWebAutoSpeakBtn.classList.toggle("active", liveWebAutoSpeak);
+        liveWebAutoSpeakBtn.textContent = liveWebAutoSpeak ? "🔊 Auto-Speak: ON" : "🔇 Auto-Speak: OFF";
+        if (!liveWebAutoSpeak) window.speechSynthesis?.cancel();
+      };
+
+      function speakTextAloud(text) {
+        if (!window.speechSynthesis || !text) return;
+        window.speechSynthesis.cancel();
+        const cleanSpoken = text
+          .replace(/```[\s\S]*?```/g, "Code block omitted.")
+          .replace(/https?:\/\/\S+/g, "")
+          .replace(/[#>*_`|\-\[\]]/g, " ")
+          .replace(/\s+/g, " ")
+          .trim()
+          .slice(0, 500);
+        if (cleanSpoken) {
+          const utter = new SpeechSynthesisUtterance(cleanSpoken);
+          utter.lang = "en-IN";
+          window.speechSynthesis.speak(utter);
+        }
+      }
+
+      // Convert YouTube, Spotify, or normal URL into an embeddable player URL
+      function toEmbeddableUrl(rawUrl) {
+        if (!rawUrl) return null;
+        let u = rawUrl.trim();
+        if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+
+        try {
+          const parsed = new URL(u);
+          const host = parsed.hostname.replace(/^www\./, "");
+
+          // YouTube watch / shorts / youtu.be -> youtube.com/embed/VIDEO_ID?autoplay=1
+          if (host === "youtu.be") {
+            const vid = parsed.pathname.slice(1).split("/")[0];
+            if (vid) return { embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1`, externalUrl: u };
+          }
+          if (host.includes("youtube.com")) {
+            if (parsed.pathname.startsWith("/embed/")) {
+              return { embedUrl: u, externalUrl: u };
+            }
+            const vid = parsed.searchParams.get("v");
+            if (vid) return { embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1`, externalUrl: u };
+            if (parsed.pathname.startsWith("/shorts/")) {
+              const sid = parsed.pathname.split("/shorts/")[1]?.split("/")[0];
+              if (sid) return { embedUrl: `https://www.youtube.com/embed/${sid}?autoplay=1`, externalUrl: u };
+            }
+          }
+
+          // Spotify track / artist / album / playlist -> open.spotify.com/embed/...
+          if (host === "open.spotify.com") {
+            if (parsed.pathname.startsWith("/embed/")) {
+              return { embedUrl: u, externalUrl: u.replace("/embed/", "/") };
+            }
+            const parts = parsed.pathname.split("/").filter(Boolean);
+            if (parts.length >= 2 && ["track", "artist", "album", "playlist", "episode", "show"].includes(parts[0])) {
+              return {
+                embedUrl: `https://open.spotify.com/embed/${parts[0]}/${parts[1]}?utm_source=generator&theme=0`,
+                externalUrl: u
+              };
+            }
+          }
+
+          return { embedUrl: u, externalUrl: u };
+        } catch {
+          return null;
+        }
+      }
+
+      function loadIntoLiveWebStage(targetUrl) {
+        const mapped = toEmbeddableUrl(targetUrl);
+        if (!mapped) return;
+        currentExternalUrl = mapped.externalUrl;
+        liveWebUrlInput.value = mapped.externalUrl;
+        liveWebPlaceholder.classList.add("hidden");
+        liveWebIframe.src = mapped.embedUrl;
+      }
+
+      liveWebGoBtn.onclick = () => {
+        if (liveWebUrlInput.value.trim()) loadIntoLiveWebStage(liveWebUrlInput.value.trim());
+      };
+
+      liveWebUrlInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (liveWebUrlInput.value.trim()) loadIntoLiveWebStage(liveWebUrlInput.value.trim());
+        }
+      });
+
+      liveWebExternalBtn.onclick = () => {
+        window.open(currentExternalUrl || "https://open.spotify.com", "_blank", "noopener,noreferrer");
+      };
+
+      // Extract best YouTube or Spotify URL from AI response or prompt
+      function findMediaOrSiteUrlInText(text) {
+        if (!text) return null;
+        const allUrls = [...text.matchAll(/https?:\/\/[^\s"'<>)]+/gi)].map(m => m[0].replace(/[.,;!?]+$/, ""));
+        const yt = allUrls.find(u => /(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)/i.test(u));
+        if (yt) return yt;
+        const sp = allUrls.find(u => /open\.spotify\.com\/(?:track|artist|album|playlist)\//i.test(u));
+        if (sp) return sp;
+        return allUrls[0] || null;
+      }
 
       // ==========================================================
       // SHARED API KEYS POOL + ACTIVE USAGE TRACKER
@@ -1379,8 +1603,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v23`,
-          activeKey: `nexus_studio_active_${slug}_v23`
+          sessionsKey: `nexus_studio_sessions_${slug}_v24`,
+          activeKey: `nexus_studio_active_${slug}_v24`
         };
       }
 
@@ -1503,7 +1727,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, Live SQLite Stats & Worker Pool Inspector, and User Sign Up/Login.\n` +
+              `Features: Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, Live Real Web Stage (YouTube/Spotify/Websites + Auto-Speak), AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, Multimodal Vision + MP4 Video Upload, and Live SQLite Stats.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1550,6 +1774,9 @@
           `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). ` +
           `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer. Never claim you have no recent web searches or live search access. Include clickable Markdown source links [Title](URL) for web facts. ` +
           `Always wrap code in fenced \`\`\`language blocks. ` +
+          (route === "LIVE_WEB"
+            ? `LIVE REAL WEB MODE ACTIVE: The user wants to open a live webpage, song, or video inside the Live Real Web player stage. Find the exact matching direct YouTube watch URL (https://www.youtube.com/watch?v=VIDEO_ID), Spotify URL (https://open.spotify.com/track/ID or /artist/ID), or direct website URL via Google Search, include that exact raw URL prominently in your response so the Live Real Web stage can auto-load and play it, and summarize/introduce the song, artist, or page concisely so it can be spoken aloud cleanly. `
+            : "") +
           (hasAttachments
             ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
             : `Use Google Search grounding with exact keywords, dates (${nowIST}), teams/entities, and venues to answer accurately. `) +
@@ -1575,9 +1802,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v23";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v23";
-      const THEME_KEY = "nexus_studio_theme_v23";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v24";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v24";
+      const THEME_KEY = "nexus_studio_theme_v24";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1629,11 +1856,14 @@
         document.querySelectorAll(".gen-mode-btn").forEach(btn => {
           btn.classList.toggle("active", btn.dataset.genMode === mode);
         });
+        liveWebStage.classList.toggle("open", mode === "liveweb");
+
         const placeholders = {
           web: "Ask anything (Google Search Grounded • All times in IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
-          music: "Describe the music track, genre, instruments & mood (Gemini Lyria)..."
+          music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
+          liveweb: "Ask to open Spotify, play a singer's latest song on YouTube, or browse any live site..."
         };
         promptInput.placeholder = placeholders[mode] || placeholders.web;
       }
@@ -1735,10 +1965,11 @@
       slashMenu.querySelectorAll(".slash-item").forEach(item => {
         item.onclick = () => {
           const cmd = item.dataset.cmd;
-          if (cmd === "/music ") setGenMode("music");
+          if (cmd === "/live ") setGenMode("liveweb");
+          else if (cmd === "/music ") setGenMode("music");
           else if (cmd === "/image ") setGenMode("image");
           else if (cmd === "/video ") setGenMode("video");
-          promptInput.value = cmd.startsWith("/music") || cmd.startsWith("/image") || cmd.startsWith("/video") ? "" : cmd;
+          promptInput.value = ["/live ", "/music ", "/image ", "/video "].includes(cmd) ? "" : cmd;
           slashMenu.classList.remove("open");
           promptInput.focus();
         };
@@ -2179,6 +2410,7 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
+        if (routeType === "LIVE_WEB") return `<span class="route-tag liveweb">🌍 Live Real Web + Voice</span>`;
         if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Search • IST</span>`;
         if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
@@ -2320,23 +2552,23 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Multi-Tier Google Search Grounding • Always-IST Schedules • Shared API Keys • All-Device Ready.</p>
+              <p>Google Search Grounded • Always-IST Schedules • Shared API Keys • Live Real Web &amp; Media Studio.</p>
               <div class="starter-grid">
+                <div class="starter-card" data-mode="liveweb" data-prompt="Go to YouTube and play Arijit Singh latest hit song video">
+                  <strong>🌍 Live Real Web: Play Song</strong>
+                  <span>Embeds YouTube/Spotify player + speaks aloud</span>
+                </div>
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket &amp; IST Schedule</strong>
                   <span>Always converts times to IST + verified search</span>
                 </div>
                 <div class="starter-card" data-mode="music" data-prompt="Upbeat Bollywood dance beat with dhol, synth bass, and energetic rhythm">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
-                  <span>Calls POST /music with detailed error reporting</span>
+                  <span>Calls POST /music with inline audio player</span>
                 </div>
                 <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car at night, ultra detailed 8k">
                   <strong>🎨 Generate AI Photo</strong>
                   <span>Renders generated images inline cleanly</span>
-                </div>
-                <div class="starter-card" data-mode="video" data-prompt="Cinematic drone shot flying over glowing futuristic skyscrapers at sunset">
-                  <strong>🎬 Generate AI Video</strong>
-                  <span>Generates &amp; plays MP4 video clip inline</span>
                 </div>
               </div>
             </div>
@@ -2496,12 +2728,18 @@
 
         let effectiveMode = activeGenMode;
         let cleanPrompt = userText;
-        if (/^\/music\b/i.test(userText)) { effectiveMode = "music"; cleanPrompt = userText.replace(/^\/music\s*/i, ""); }
+        if (/^\/live\b/i.test(userText)) { effectiveMode = "liveweb"; cleanPrompt = userText.replace(/^\/live\s*/i, ""); setGenMode("liveweb"); }
+        else if (/^\/music\b/i.test(userText)) { effectiveMode = "music"; cleanPrompt = userText.replace(/^\/music\s*/i, ""); }
         else if (/^\/image\b/i.test(userText)) { effectiveMode = "image"; cleanPrompt = userText.replace(/^\/image\s*/i, ""); }
         else if (/^\/video\b/i.test(userText)) { effectiveMode = "video"; cleanPrompt = userText.replace(/^\/video\s*/i, ""); }
 
-        const directUrl = effectiveMode === "web" ? extractUrlFromText(cleanPrompt) : null;
+        const directUrl = (effectiveMode === "web" || effectiveMode === "liveweb") ? extractUrlFromText(cleanPrompt) : null;
+        if (effectiveMode === "liveweb" && directUrl) {
+          loadIntoLiveWebStage(directUrl);
+        }
+
         const routeType =
+          effectiveMode === "liveweb" ? "LIVE_WEB" :
           effectiveMode === "music" ? "MUSIC" :
           effectiveMode === "image" ? "IMAGE" :
           effectiveMode === "video" ? "VIDEO" :
@@ -2530,6 +2768,7 @@
 
         const startTime = performance.now();
         let stageText =
+          routeType === "LIVE_WEB" ? "Loading live YouTube / Spotify / Web media" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
@@ -2555,7 +2794,7 @@
         }
 
         async function runSearchChat(extraEvidence = "") {
-          const sameOriginText = routeType === "URL_READ" && directUrl ? inspectSameOriginUrl(directUrl) : "";
+          const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
           const systemDirective = buildSystemDirective(
             routeType,
             directUrl,
@@ -2735,6 +2974,14 @@
 
           clearInterval(timerInterval);
 
+          // If in Live Real Web tab, load found YouTube / Spotify / Website into the stage and speak aloud
+          if (routeType === "LIVE_WEB") {
+            const discoveredUrl = directUrl || findMediaOrSiteUrlInText(rawReply);
+            if (discoveredUrl) {
+              loadIntoLiveWebStage(discoveredUrl);
+            }
+          }
+
           const mediaObj = extractMediaFromResponse(responseData, rawReply, "image");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
@@ -2746,6 +2993,9 @@
           if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
           playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+            if (routeType === "LIVE_WEB" && liveWebAutoSpeak) {
+              speakTextAloud(finalCleanText);
+            }
             session.messages.push({
               role: "assistant",
               content: finalCleanText,
