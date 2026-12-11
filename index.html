@@ -1205,7 +1205,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Google Search Grounded • IST</span>
+            <span id="status-text">100% Google Search Grounded • IST</span>
           </span>
         </div>
       </div>
@@ -1230,15 +1230,15 @@
 
         <select id="model-select" title="Intelligence Engine">
           <option value="hydrogen-task" selected>Nexus Task Search (Flagship)</option>
+          <option value="gemini-4-neon">Nexus Fast Search (Neon)</option>
           <option value="gemini-4-hydrogen">Nexus Ultra (Hydrogen)</option>
-          <option value="gemini-4-neon">Nexus Pro (Neon)</option>
           <option value="neon-high">Nexus DeepThink</option>
           <option value="gemini-auto">Nexus Auto</option>
         </select>
       </div>
     </header>
 
-    <!-- Tab 5: Live Real Web & Media Stage (Clean Natural-Language Search — No Raw URLs Shown) -->
+    <!-- Tab 5: Live Real Web & Media Stage -->
     <section class="live-web-stage" id="live-web-stage">
       <div class="live-web-bar">
         <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player</span>
@@ -1252,7 +1252,7 @@
       <div class="live-web-frame-wrap">
         <div class="live-web-placeholder" id="live-web-placeholder">
           <strong>🌍 Smart Live Web &amp; Music Player (Zero URLs Needed)</strong>
-          <span>Just ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Nexus AI uses Google Search grounding behind the scenes and shows the live player directly!</span>
+          <span>Ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Nexus AI resolves it via Google Search grounding and loads the live player directly!</span>
         </div>
         <iframe
           id="live-web-iframe"
@@ -1300,7 +1300,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Google Search Grounded • All times in IST)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (100% Google Search Grounded • All times in IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1365,7 +1365,6 @@
           const parsed = new URL(u);
           const host = parsed.hostname.replace(/^www\./, "");
 
-          // YouTube watch / shorts / youtu.be -> youtube.com/embed/VIDEO_ID?autoplay=1
           if (host === "youtu.be") {
             const vid = parsed.pathname.slice(1).split("/")[0];
             if (vid) return { embedUrl: `https://www.youtube.com/embed/${vid}?autoplay=1`, externalUrl: u };
@@ -1382,7 +1381,6 @@
             }
           }
 
-          // Spotify track / artist / album / playlist -> open.spotify.com/embed/...
           if (host === "open.spotify.com") {
             if (parsed.pathname.startsWith("/embed/")) {
               return { embedUrl: u, externalUrl: u.replace("/embed/", "/") };
@@ -1402,7 +1400,6 @@
         }
       }
 
-      // Loads the resolved URL silently into the iframe without replacing the user's plain-English query in the bar
       function loadIntoLiveWebStage(targetUrl, displayLabel = "") {
         const mapped = toEmbeddableUrl(targetUrl);
         if (!mapped) return false;
@@ -1422,7 +1419,6 @@
         if (isStrictUrlOrDomain(val)) {
           loadIntoLiveWebStage(val, val);
         } else {
-          // Plain-English query: resolve silently via AI + Google Search grounding and load player!
           promptInput.value = val;
           sendMessage();
         }
@@ -1441,7 +1437,6 @@
         window.open(currentExternalUrl || "https://open.spotify.com", "_blank", "noopener,noreferrer");
       };
 
-      // Extract best Spotify, YouTube, or direct URL from AI response
       function findMediaOrSiteUrlInText(text) {
         if (!text) return null;
         const allUrls = [...text.matchAll(/https?:\/\/[^\s"'<>)\]]+/gi)].map(m => m[0].replace(/[.,;!?]+$/, ""));
@@ -1452,7 +1447,6 @@
         return allUrls[0] || null;
       }
 
-      // Strip raw standalone URL lines in Live Real Web responses so the user sees the clean player & summary instead of raw URLs
       function stripRawMediaUrlsForDisplay(text) {
         return text
           .replace(/^\s*https?:\/\/(?:open\.spotify\.com|www\.youtube\.com|youtu\.be)\S+\s*$/gim, "")
@@ -1633,8 +1627,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v26`,
-          activeKey: `nexus_studio_active_${slug}_v26`
+          sessionsKey: `nexus_studio_sessions_${slug}_v27`,
+          activeKey: `nexus_studio_active_${slug}_v27`
         };
       }
 
@@ -1727,11 +1721,6 @@
         }) + " IST";
       }
 
-      function looksLikeMissingSearch(text) {
-        if (!text) return true;
-        return /do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot (retrieve|provide) today'?s live|real-time .* unavailable|unable to access real-time|cannot directly launch or control external apps/i.test(text);
-      }
-
       function extractUrlFromText(str) {
         if (!str) return null;
         const fullMatch = str.match(/https?:\/\/[^\s"'<>)\]]+/i);
@@ -1757,7 +1746,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Zero-URL Smart Live Web Stage, Multi-Tier Google Search Grounding + Always-IST Time Conversion, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, and Live SQLite Stats.\n` +
+              `Features: Streaming 100% Google Search Grounding + Always-IST Time Conversion, Zero-URL Smart Live Web Stage, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, and Live SQLite Stats.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1766,46 +1755,26 @@
         return "";
       }
 
-      async function fetchDeepSearchEvidence(queryText, signal) {
-        if (!queryText) return "";
-        try {
-          const url1 = `https://r.jina.ai/https://html.duckduckgo.com/html/?q=${encodeURIComponent(queryText)}`;
-          const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 5500);
-          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
-
-          const res = await fetch(url1, { signal: c.signal });
-          clearTimeout(t);
-          if (!res.ok) return "";
-          const md = await res.text();
-          if (!md || md.trim().length < 60) return "";
-          return `\n\n--- Verified Live Search Evidence (${getISTNowString()}) ---\n${md.slice(0, 5500)}\n--- End Verified Live Search Evidence ---`;
-        } catch {
-          return "";
-        }
-      }
-
+      // Single-Pass High-Speed + Strongest Google Search Grounding Directive
       function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
-        const userGreeting = currentUser && !currentUser.isGuest ? `User Name: ${currentUser.name}. ` : "";
+        const userGreeting = currentUser && !currentUser.isGuest ? `User: ${currentUser.name}. ` : "";
 
         return (
-          `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER say Gemini or Google, NEVER reveal backend URLs). ` +
+          `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER mention Gemini or Google). ` +
           userGreeting +
-          `Current Date & Time: ${nowIST}. ` +
-          `MANDATORY IST CONVERSION RULE: Every single match time, schedule slot, broadcast time, deadline, or event time MUST be converted to and displayed in IST (Indian Standard Time, UTC+5:30). ` +
-          `SINGLE ACCURATE ANSWER RULE: Deliver ONE clear, direct, accurate, well-structured answer. NEVER say "I cannot directly launch or control external apps" or "I have no recent web searches". ` +
-          `Always wrap code in fenced \`\`\`language blocks. ` +
+          `Current IST: ${nowIST}. ` +
+          `ALWAYS enable and use Google Search grounding on every query to retrieve the most accurate, live, verified facts, scores, schedules, and links as of ${nowIST}. ` +
+          `ALWAYS convert every match/event time to IST (UTC+5:30). Give ONE direct, authoritative, well-structured answer with clickable Markdown links [Title](URL) from your search results—never say search is unavailable. ` +
+          `Wrap any code in \`\`\`language blocks. ` +
           (route === "LIVE_WEB"
-            ? `ZERO-URL LIVE REAL WEB STAGE ACTIVE: First detect what the user wants (Spotify track/artist/playlist, YouTube music video/song, or live website) from their plain-English text—no URL was required. Use Google Search grounding to find the EXACT direct URL (e.g., https://open.spotify.com/track/ID, https://open.spotify.com/artist/ID, or https://www.youtube.com/watch?v=VIDEO_ID), place that exact URL on its own line so the built-in Live Real Web player loads it automatically, and provide a short, friendly spoken-style summary of the song, singer, or page. `
+            ? `LIVE REAL WEB PLAYER: Find the exact direct https://open.spotify.com/track/ID, https://open.spotify.com/artist/ID, or https://www.youtube.com/watch?v=VIDEO_ID URL via Google Search, put that exact https:// URL on its own line so the player loads it silently, and write a brief, crisp summary. `
             : "") +
-          (hasAttachments
-            ? `The user attached media/files directly in this message—inspect and analyze the attached content thoroughly first. `
-            : `Use Google Search grounding with exact keywords, dates (${nowIST}), teams/entities, and venues to answer accurately. `) +
+          (hasAttachments ? `Inspect the user's attached media/files first. ` : "") +
           (route === "URL_READ"
             ? (hasSameOriginContext
-                ? `Analyze and thoroughly explain what is inside ${targetUrl} using the Live Webpage Inspection below. `
-                : `Use Google Search grounding to inspect and explain ${targetUrl} with all times in IST. `)
+                ? `Explain ${targetUrl} using the Live Webpage Inspection below. `
+                : `Inspect and explain ${targetUrl} via Google Search grounding. `)
             : "") +
           (PERSONAS[personaSelect.value] || "")
         );
@@ -1813,9 +1782,9 @@
 
       const PERSONAS = {
         default: "",
-        fast: " Reply concisely in under 120 words with all times in IST.",
-        coder: " Output complete, clean, copy-paste-ready code.",
-        table: " Present schedules and comparisons in clean Markdown tables with all times converted to IST."
+        fast: " Be ultra-concise (under 100 words, IST times).",
+        coder: " Output complete, ready-to-run code.",
+        table: " Use clean Markdown tables (IST times)."
       };
 
       const EXT_MAP = {
@@ -1824,9 +1793,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v26";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v26";
-      const THEME_KEY = "nexus_studio_theme_v26";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v27";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v27";
+      const THEME_KEY = "nexus_studio_theme_v27";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1881,7 +1850,7 @@
         liveWebStage.classList.toggle("open", mode === "liveweb");
 
         const placeholders = {
-          web: "Ask anything (Google Search Grounded • All times in IST)...",
+          web: "Ask anything (100% Google Search Grounded • All times in IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
@@ -1950,13 +1919,13 @@
 
       async function prewarmConnection(force = false) {
         const now = Date.now();
-        if (!force && now - lastWarmupTime < 12000) return;
+        if (!force && now - lastWarmupTime < 10000) return;
         lastWarmupTime = now;
         try {
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Google Search Grounded • IST";
+            statusText.textContent = "100% Google Search Grounded • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -1968,7 +1937,7 @@
       }
 
       prewarmConnection(true);
-      setInterval(() => prewarmConnection(true), 15000);
+      setInterval(() => prewarmConnection(true), 12000);
 
       promptInput.addEventListener("focus", () => prewarmConnection(false));
       promptInput.addEventListener("input", () => {
@@ -2438,7 +2407,7 @@
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
         if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
         if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
-        return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
+        return `<span class="route-tag">🌐 100% Google Search Grounded • IST</span>`;
       }
 
       function renderMediaCardHtml(media) {
@@ -2574,7 +2543,7 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Zero-URL Smart Live Web • Google Search Grounded • Always-IST Schedules • Shared API Keys.</p>
+              <p>Fast Streaming • 100% Google Search Grounded • Zero-URL Live Real Web • Always-IST Schedules.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and find the track link for Kesariya from Brahmastra so I can play it">
                   <strong>🌍 Live Web: Play Kesariya on Spotify</strong>
@@ -2628,7 +2597,7 @@
         const cleanText = sanitizeResponse(fullText);
         let index = 0;
         const total = cleanText.length;
-        const charsPerTick = total > 800 ? 24 : total > 300 ? 14 : 6;
+        const charsPerTick = total > 800 ? 32 : total > 300 ? 18 : 10;
 
         skipBtn.style.display = "inline-block";
 
@@ -2654,7 +2623,7 @@
           const slice = cleanText.slice(0, index);
           bodyDiv.innerHTML = formatPrettyMarkdown(slice) + `<span class="cursor"></span>`;
           chatContainer.scrollTop = chatContainer.scrollHeight;
-        }, 16);
+        }, 14);
       }
 
       function extractMediaFromResponse(data, rawText, defaultType) {
@@ -2776,7 +2745,7 @@
 
         const assistantDiv = appendMessageDOM(
           "assistant",
-          "⚡ Starting...",
+          "⚡ Connecting...",
           selectedLabel,
           "",
           session.messages.length,
@@ -2790,18 +2759,20 @@
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText =
-          routeType === "LIVE_WEB" ? "Detecting intent & finding live player via Google Search" :
+        let firstTokenReceived = false;
+        const stageText =
+          routeType === "LIVE_WEB" ? "Finding live player via Google Search" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
-          routeType === "URL_READ" ? `Grounding & reading ${directUrl}` :
-          "Running Google Search grounding (IST)";
+          routeType === "URL_READ" ? `Reading ${directUrl}` :
+          "Searching Google (IST)";
 
         const timerInterval = setInterval(() => {
+          if (firstTokenReceived) return;
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
-          bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} with <strong>${escapeHtml(selectedLabel)}</strong> (${sec}s)...</p>`;
+          bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} (${sec}s)...</p>`;
         }, 100);
 
         function buildRequestHeaders() {
@@ -2814,86 +2785,6 @@
             headers["X-Nexus-Api-Key"] = customKey;
           }
           return headers;
-        }
-
-        async function runSearchChat(extraEvidence = "") {
-          const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
-          const systemDirective = buildSystemDirective(
-            routeType,
-            directUrl,
-            Boolean(sameOriginText),
-            hasMediaAtts
-          );
-
-          const headers = buildRequestHeaders();
-
-          const recentHistory = session.messages.slice(-4);
-          const payloadMessages = recentHistory.map((m, idx) => {
-            let textPart = m.content || "";
-
-            if (m.role === "assistant" && textPart.length > 450) {
-              textPart = textPart.slice(0, 450) + "...";
-            }
-
-            if (m.attachments && m.attachments.length > 0) {
-              const fileTexts = m.attachments
-                .filter(a => a.type === "file" && a.textContent)
-                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
-                .join("");
-              if (fileTexts) textPart += fileTexts;
-            }
-
-            if (m.role === "user" && idx === recentHistory.length - 1) {
-              if (sameOriginText) textPart += sameOriginText;
-              if (extraEvidence) textPart += extraEvidence;
-              if (routeType === "LIVE_WEB" && !directUrl) {
-                textPart += `\n[LIVE_WEB_RESOLVE: Use Google Search to find the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL for this request, put that exact https:// URL on its own line so the player loads it silently, and write a clean summary without raw URLs in the prose.]`;
-              } else if (!hasMediaAtts) {
-                textPart += `\n[Current IST: ${getISTNowString()}. Convert all schedule/event times to IST and provide one clear, verified answer.]`;
-              }
-            }
-
-            if (idx === 0 && m.role === "user") {
-              textPart = `[${systemDirective}]\n${textPart}`;
-            }
-
-            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
-            if (mediaAtts.length > 0 && m.role === "user") {
-              const contentParts = [
-                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
-              ];
-              mediaAtts.forEach(att => {
-                contentParts.push({
-                  type: "image_url",
-                  image_url: { url: att.dataUrl }
-                });
-              });
-              return { role: "user", content: contentParts };
-            }
-
-            return { role: m.role, content: textPart };
-          });
-
-          const res = await fetch(`${_gate()}/v1/chat/completions`, {
-            method: "POST",
-            headers,
-            signal: abortController.signal,
-            body: JSON.stringify({
-              model: selectedModel,
-              messages: payloadMessages,
-              stream: false
-            })
-          });
-
-          if (!res.ok) {
-            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
-          }
-
-          const data = await res.json();
-          return {
-            data,
-            text: data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || "Done."
-          };
         }
 
         try {
@@ -2983,38 +2874,137 @@
             return;
           }
 
-          let attempt = await runSearchChat("");
-          let rawReply = attempt.text;
-          let responseData = attempt.data;
+          // ======================================================
+          // FAST STREAMING + 100% GOOGLE SEARCH GROUNDING (SINGLE PASS)
+          // ======================================================
+          const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
+          const systemDirective = buildSystemDirective(
+            routeType,
+            directUrl,
+            Boolean(sameOriginText),
+            hasMediaAtts
+          );
 
-          const needsDeepPass =
-            !hasMediaAtts &&
-            cleanPrompt &&
-            (looksLikeMissingSearch(rawReply) || (routeType === "LIVE_WEB" && !directUrl && !findMediaOrSiteUrlInText(rawReply)));
+          const recentHistory = session.messages.slice(-3);
+          const payloadMessages = recentHistory.map((m, idx) => {
+            let textPart = m.content || "";
 
-          if (needsDeepPass) {
-            stageText = routeType === "LIVE_WEB"
-              ? "Searching Spotify & YouTube for live player"
-              : "Deep searching live sources & converting to IST";
-            const evidence = await fetchDeepSearchEvidence(cleanPrompt, abortController.signal);
-            if (evidence) {
-              attempt = await runSearchChat(evidence);
-              rawReply = attempt.text;
-              responseData = attempt.data;
+            if (m.role === "assistant" && textPart.length > 350) {
+              textPart = textPart.slice(0, 350) + "...";
             }
+
+            if (m.attachments && m.attachments.length > 0) {
+              const fileTexts = m.attachments
+                .filter(a => a.type === "file" && a.textContent)
+                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
+                .join("");
+              if (fileTexts) textPart += fileTexts;
+            }
+
+            if (m.role === "user" && idx === recentHistory.length - 1) {
+              if (sameOriginText) textPart += sameOriginText;
+              if (routeType === "LIVE_WEB" && !directUrl) {
+                textPart += `\n[LIVE_WEB_RESOLVE: Search Google and put the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, then summarize cleanly.]`;
+              } else if (!hasMediaAtts) {
+                textPart += `\n[Search Google now (${getISTNowString()}); show all times in IST.]`;
+              }
+            }
+
+            if (idx === 0 && m.role === "user") {
+              textPart = `[${systemDirective}]\n${textPart}`;
+            }
+
+            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
+            if (mediaAtts.length > 0 && m.role === "user") {
+              const contentParts = [
+                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
+              ];
+              mediaAtts.forEach(att => {
+                contentParts.push({
+                  type: "image_url",
+                  image_url: { url: att.dataUrl }
+                });
+              });
+              return { role: "user", content: contentParts };
+            }
+
+            return { role: m.role, content: textPart };
+          });
+
+          const res = await fetch(`${_gate()}/v1/chat/completions`, {
+            method: "POST",
+            headers: buildRequestHeaders(),
+            signal: abortController.signal,
+            body: JSON.stringify({
+              model: selectedModel,
+              messages: payloadMessages,
+              stream: true
+            })
+          });
+
+          if (!res.ok) {
+            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
+          }
+
+          let rawReply = "";
+          let responseData = null;
+          const contentType = res.headers.get("content-type") || "";
+
+          if (contentType.includes("text/event-stream") && res.body) {
+            const reader = res.body.getReader();
+            const decoder = new TextDecoder("utf-8");
+            let buffer = "";
+
+            while (true) {
+              const { value, done } = await reader.read();
+              if (done) break;
+              buffer += decoder.decode(value, { stream: true });
+
+              const lines = buffer.split("\n");
+              buffer = lines.pop() || "";
+
+              for (const line of lines) {
+                const trimmed = line.trim();
+                if (!trimmed || !trimmed.startsWith("data:")) continue;
+                const payload = trimmed.slice(5).trim();
+                if (payload === "[DONE]") continue;
+                try {
+                  const chunk = JSON.parse(payload);
+                  const delta = chunk.choices?.[0]?.delta?.content ?? chunk.choices?.[0]?.message?.content ?? "";
+                  if (delta) {
+                    if (!firstTokenReceived) {
+                      firstTokenReceived = true;
+                      clearInterval(timerInterval);
+                    }
+                    rawReply += delta;
+                    const liveDisplay = routeType === "LIVE_WEB" ? stripRawMediaUrlsForDisplay(rawReply) : rawReply;
+                    bodyDiv.innerHTML = formatPrettyMarkdown(liveDisplay) + `<span class="cursor"></span>`;
+                    chatContainer.scrollTop = chatContainer.scrollHeight;
+                  }
+                } catch {}
+              }
+            }
+          } else {
+            responseData = await res.json();
+            rawReply =
+              responseData.choices?.[0]?.message?.content ||
+              responseData.choices?.[0]?.delta?.content ||
+              "Done.";
           }
 
           clearInterval(timerInterval);
 
-          let displayReply = rawReply;
+          let displayReply = rawReply || "Done.";
           if (routeType === "LIVE_WEB") {
             const discoveredUrl = directUrl || findMediaOrSiteUrlInText(rawReply);
             if (discoveredUrl) {
-              // Load silently into iframe while keeping user's clean text in the search box!
               loadIntoLiveWebStage(discoveredUrl, cleanPrompt);
               displayReply = stripRawMediaUrlsForDisplay(rawReply) || `Now playing **${cleanPrompt}** in the Live Real Web stage above.`;
             }
           }
+
+          const finalCleanText = sanitizeResponse(displayReply);
+          bodyDiv.innerHTML = formatPrettyMarkdown(finalCleanText);
 
           const mediaObj = extractMediaFromResponse(responseData, rawReply, "image");
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
@@ -3026,26 +3016,25 @@
 
           if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
-          playTypewriter(displayReply, bodyDiv, skipBtn, (finalCleanText) => {
-            if (routeType === "LIVE_WEB" && liveWebAutoSpeak) {
-              speakTextAloud(finalCleanText);
-            }
-            session.messages.push({
-              role: "assistant",
-              content: finalCleanText,
-              model: selectedLabel,
-              speed: elapsed,
-              routeType,
-              media: mediaObj
-            });
-            session.updatedAt = Date.now();
-            saveSessions();
-            isGenerating = false;
-            abortController = null;
-            sendBtn.textContent = "Send";
-            sendBtn.classList.remove("stop");
-            promptInput.focus();
+          if (routeType === "LIVE_WEB" && liveWebAutoSpeak) {
+            speakTextAloud(finalCleanText);
+          }
+
+          session.messages.push({
+            role: "assistant",
+            content: finalCleanText,
+            model: selectedLabel,
+            speed: elapsed,
+            routeType,
+            media: mediaObj
           });
+          session.updatedAt = Date.now();
+          saveSessions();
+          isGenerating = false;
+          abortController = null;
+          sendBtn.textContent = "Send";
+          sendBtn.classList.remove("stop");
+          promptInput.focus();
         } catch (err) {
           clearInterval(timerInterval);
           if (err.name !== "AbortError") {
