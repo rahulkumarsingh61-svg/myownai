@@ -1205,7 +1205,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Always-On Google Search Grounding • IST</span>
+            <span id="status-text">Native Google Search Grounded • IST</span>
           </span>
         </div>
       </div>
@@ -1229,19 +1229,19 @@
         </select>
 
         <select id="model-select" title="Intelligence Engine">
-          <option value="hydrogen-task" selected>Nexus Task Search (100% Grounded)</option>
-          <option value="gemini-4-hydrogen">Nexus Ultra Search (Hydrogen)</option>
-          <option value="gemini-4-neon">Nexus Fast Search (Neon)</option>
+          <option value="gemini-4-hydrogen" selected>Nexus Ultra (Hydrogen)</option>
+          <option value="hydrogen-task">Nexus Task Search</option>
+          <option value="gemini-4-neon">Nexus Fast (Neon)</option>
           <option value="neon-high">Nexus DeepThink</option>
           <option value="gemini-auto">Nexus Auto</option>
         </select>
       </div>
     </header>
 
-    <!-- Tab 5: Live Real Web & Media Stage -->
+    <!-- Tab 5: Live Real Web & Media Stage (Powered by Nexus Ultra Google Search Grounding) -->
     <section class="live-web-stage" id="live-web-stage">
       <div class="live-web-bar">
-        <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player</span>
+        <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player (Ultra Grounded)</span>
         <div class="live-web-url-wrap">
           <input type="text" class="live-web-url-input" id="live-web-url-input" placeholder="Ask what to play or open (e.g. Play Kesariya on Spotify)..." />
           <button type="button" class="mini-btn" id="live-web-go-btn">Search &amp; Play</button>
@@ -1252,7 +1252,7 @@
       <div class="live-web-frame-wrap">
         <div class="live-web-placeholder" id="live-web-placeholder">
           <strong>🌍 Smart Live Web &amp; Music Player (Zero URLs Needed)</strong>
-          <span>Ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Nexus AI resolves it via Google Search grounding and loads the live player directly!</span>
+          <span>Ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Powered by Nexus Ultra Google Search grounding!</span>
         </div>
         <iframe
           id="live-web-iframe"
@@ -1278,7 +1278,7 @@
 
       <div class="slash-menu" id="slash-menu">
         <div class="slash-item" data-cmd="/live ">
-          <strong>/live</strong> <span>Search &amp; play any song, artist, YouTube video, or Spotify track without URLs</span>
+          <strong>/live</strong> <span>Search &amp; play any song, artist, YouTube video, or Spotify track via Ultra Grounding</span>
         </div>
         <div class="slash-item" data-cmd="/music ">
           <strong>/music</strong> <span>Generate AI instrumental or vocal track via Gemini Lyria</span>
@@ -1299,7 +1299,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Always-On Google Search Grounding • IST)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Native Google Search Grounded • All times in IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1626,8 +1626,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v29`,
-          activeKey: `nexus_studio_active_${slug}_v29`
+          sessionsKey: `nexus_studio_sessions_${slug}_v30`,
+          activeKey: `nexus_studio_active_${slug}_v30`
         };
       }
 
@@ -1720,38 +1720,6 @@
         }) + " IST";
       }
 
-      // Detect upstream error strings OR search refusals so we auto-recover immediately
-      function needsLiveSearchRecovery(text) {
-        if (!text || !text.trim()) return true;
-        return /hard time fulfilling your request|encountered an error doing what you asked|real-time search access is unavailable|do not have access to (live |recent )?search|no recent web searches|live search access is currently unavailable|cannot retrieve live/i.test(text);
-      }
-
-      // Live search fallback via r.jina.ai if upstream search ever skips a turn
-      async function fetchLiveSearchFallback(queryText, signal) {
-        if (!queryText) return "";
-        try {
-          const dateIST = new Date().toLocaleDateString("en-US", {
-            timeZone: "Asia/Kolkata",
-            month: "long",
-            day: "numeric",
-            year: "numeric"
-          });
-          const q = `${queryText} ${dateIST}`;
-          const url = `https://r.jina.ai/https://html.duckduckgo.com/html/?q=${encodeURIComponent(q)}`;
-          const c = new AbortController();
-          const t = setTimeout(() => c.abort(), 5000);
-          if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
-
-          const res = await fetch(url, { signal: c.signal });
-          clearTimeout(t);
-          if (!res.ok) return "";
-          const md = await res.text();
-          return md && md.trim().length > 60 ? md.slice(0, 5000) : "";
-        } catch {
-          return "";
-        }
-      }
-
       function extractUrlFromText(str) {
         if (!str) return null;
         const fullMatch = str.match(/https?:\/\/[^\s"'<>)\]]+/i);
@@ -1777,7 +1745,7 @@
             return (
               `\n\nLive Webpage Inspection (${targetUrl}):\n` +
               `Title: ${pageTitle}\n` +
-              `Features: Always-On Google Search Grounding (hydrogen-task + X-Gemini-Mode: task), Zero-URL Live Real Web Stage, Shared API Keys Pool, AI Music (POST /music), AI Photo & Video Generation, and Live SQLite Stats.\n` +
+              `Features: Pure Native Google Search Grounding across all models, Zero-URL Live Real Web Stage on Nexus Ultra (Hydrogen), Shared API Keys Pool, AI Music (POST /music), AI Photo & Video Generation, and Live SQLite Stats.\n` +
               `Controls: ${headerBtns}`
             );
           }
@@ -1791,9 +1759,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v29";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v29";
-      const THEME_KEY = "nexus_studio_theme_v29";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v30";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v30";
+      const THEME_KEY = "nexus_studio_theme_v30";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1848,7 +1816,7 @@
         liveWebStage.classList.toggle("open", mode === "liveweb");
 
         const placeholders = {
-          web: "Ask anything (Always-On Google Search Grounding • IST)...",
+          web: "Ask anything (Native Google Search Grounded • IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
@@ -1923,7 +1891,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Always-On Google Search Grounding • IST";
+            statusText.textContent = "Native Google Search Grounded • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -2399,7 +2367,7 @@
       });
 
       function renderRouteBadgeHtml(routeType) {
-        if (routeType === "LIVE_WEB") return `<span class="route-tag liveweb">🌍 Smart Live Web + Voice</span>`;
+        if (routeType === "LIVE_WEB") return `<span class="route-tag liveweb">🌍 Ultra Live Web + Voice</span>`;
         if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Search • IST</span>`;
         if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
@@ -2541,15 +2509,15 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Always-On Google Search Grounding • Zero-URL Live Real Web • Always-IST Schedules • Shared API Keys.</p>
+              <p>Pure Native Google Search Grounding on All Models • Zero-URL Live Real Web on Ultra • Always-IST Schedules.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
                   <strong>🏏 Live Cricket &amp; IST Schedule</strong>
-                  <span>Always uses live Google Search grounding + IST</span>
+                  <span>Pure native Google Search grounding + IST</span>
                 </div>
-                <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and find the track link for Kesariya from Brahmastra so I can play it">
-                  <strong>🌍 Live Web: Play Kesariya on Spotify</strong>
-                  <span>No URL needed—searches &amp; loads Spotify player</span>
+                <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and play Kesariya from Brahmastra">
+                  <strong>🌍 Live Web: Play Kesariya</strong>
+                  <span>Uses Nexus Ultra search &amp; loads live player</span>
                 </div>
                 <div class="starter-card" data-mode="liveweb" data-prompt="Play Arijit Singh latest hit song video on YouTube">
                   <strong>▶️ Live Web: Play on YouTube</strong>
@@ -2712,7 +2680,9 @@
         const lastUserMsg = lastUserIdx >= 0 ? session.messages[lastUserIdx] : null;
         const userText = lastUserMsg?.content || "";
         const hasMediaAtts = Boolean((lastUserMsg?.attachments || []).some(a => a.type === "image" || a.type === "video"));
-        const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
+
+        let targetModel = modelSelect.value;
+        let targetLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
         let effectiveMode = activeGenMode;
         let cleanPrompt = userText;
@@ -2725,6 +2695,9 @@
         if (effectiveMode === "liveweb") {
           liveWebUrlInput.value = cleanPrompt;
           if (directUrl) loadIntoLiveWebStage(directUrl, cleanPrompt);
+          // Use Nexus Ultra (Hydrogen) for Live Real Web search grounding
+          targetModel = "gemini-4-hydrogen";
+          targetLabel = "Nexus Ultra (Hydrogen)";
         }
 
         const routeType =
@@ -2743,7 +2716,7 @@
         const assistantDiv = appendMessageDOM(
           "assistant",
           "⚡ Searching Google...",
-          selectedLabel,
+          targetLabel,
           "",
           session.messages.length,
           [],
@@ -2756,21 +2729,22 @@
         const pill = assistantDiv.querySelector(".model-pill");
 
         const startTime = performance.now();
-        let stageText =
-          routeType === "LIVE_WEB" ? "Finding live player via Google Search" :
+        const stageText =
+          routeType === "LIVE_WEB" ? "Searching web with Nexus Ultra for live player" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
           routeType === "URL_READ" ? `Reading ${directUrl}` :
-          "Running Google Search Grounding (IST)";
+          `Searching Google with ${targetLabel} (IST)`;
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} (${sec}s)...</p>`;
         }, 100);
 
-        function buildGroundedHeaders() {
+        // Enable Google Search grounding on ALL models
+        function buildRequestHeaders() {
           const headers = {
             "Content-Type": "application/json",
             "X-Gemini-Mode": "task"
@@ -2782,87 +2756,11 @@
           return headers;
         }
 
-        // Clean, un-bracketed grounded request so hydrogen-task triggers Google Search every single time
-        async function executeGroundedSearch(extraLiveContext = "") {
-          const nowIST = getISTNowString();
-          const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
-
-          const recentHistory = session.messages.slice(-3);
-          const payloadMessages = recentHistory.map((m, idx) => {
-            let textPart = m.content || "";
-
-            if (m.role === "assistant" && textPart.length > 350) {
-              textPart = textPart.slice(0, 350) + "...";
-            }
-
-            if (m.attachments && m.attachments.length > 0) {
-              const fileTexts = m.attachments
-                .filter(a => a.type === "file" && a.textContent)
-                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
-                .join("");
-              if (fileTexts) textPart += fileTexts;
-            }
-
-            if (m.role === "user" && idx === recentHistory.length - 1) {
-              if (sameOriginText) textPart += sameOriginText;
-              if (extraLiveContext) {
-                textPart += `\n\nLive Web Search Results (${nowIST}):\n${extraLiveContext}`;
-              }
-              if (routeType === "LIVE_WEB" && !directUrl) {
-                textPart += `\n\nSearch Google now and include the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a concise summary. Never mention Google or Gemini.`;
-              } else if (!hasMediaAtts) {
-                const styleHint =
-                  personaSelect.value === "fast" ? " Keep it concise (under 100 words)." :
-                  personaSelect.value === "coder" ? " Output complete fenced code." :
-                  personaSelect.value === "table" ? " Format as a Markdown table." : "";
-                textPart += `\n\nSearch Google for the latest verified information as of ${nowIST}. Convert all match/event times to IST and include clickable [Title](URL) links.${styleHint}`;
-              }
-            }
-
-            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
-            if (mediaAtts.length > 0 && m.role === "user") {
-              const contentParts = [
-                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
-              ];
-              mediaAtts.forEach(att => {
-                contentParts.push({
-                  type: "image_url",
-                  image_url: { url: att.dataUrl }
-                });
-              });
-              return { role: "user", content: contentParts };
-            }
-
-            return { role: m.role, content: textPart };
-          });
-
-          const res = await fetch(`${_gate()}/v1/chat/completions`, {
-            method: "POST",
-            headers: buildGroundedHeaders(),
-            signal: abortController.signal,
-            body: JSON.stringify({
-              model: "hydrogen-task",
-              messages: payloadMessages,
-              stream: false
-            })
-          });
-
-          if (!res.ok) {
-            throw new Error(`Search engine busy (HTTP ${res.status}). Tap Regenerate.`);
-          }
-
-          const data = await res.json();
-          return {
-            data,
-            text: data.choices?.[0]?.message?.content || data.choices?.[0]?.delta?.content || ""
-          };
-        }
-
         try {
           if (routeType === "MUSIC") {
             const res = await fetch(`${_gate()}/music`, {
               method: "POST",
-              headers: buildGroundedHeaders(),
+              headers: buildRequestHeaders(),
               signal: abortController.signal,
               body: JSON.stringify({ prompt: cleanPrompt })
             });
@@ -2892,11 +2790,11 @@
             }
 
             const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
-            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml("MUSIC")}<span class="speed-tag">${elapsed}</span>`;
+            pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml("MUSIC")}<span class="speed-tag">${elapsed}</span>`;
             if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
             playTypewriter(replyText, bodyDiv, skipBtn, (finalCleanText) => {
-              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType: "MUSIC", media: mediaObj });
+              session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType: "MUSIC", media: mediaObj });
               saveSessions();
               isGenerating = false;
               abortController = null;
@@ -2914,10 +2812,10 @@
 
             const res = await fetch(`${_gate()}/v1/chat/completions`, {
               method: "POST",
-              headers: buildGroundedHeaders(),
+              headers: buildRequestHeaders(),
               signal: abortController.signal,
               body: JSON.stringify({
-                model: "hydrogen-task",
+                model: targetModel,
                 messages: [{ role: "user", content: genInstruction }],
                 stream: false
               })
@@ -2931,11 +2829,11 @@
             const mediaObj = extractMediaFromResponse(data, rawReply, routeType === "VIDEO" ? "video" : "image");
             const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
+            pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
             if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
             playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
-              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType, media: mediaObj });
+              session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType, media: mediaObj });
               saveSessions();
               isGenerating = false;
               abortController = null;
@@ -2946,22 +2844,79 @@
           }
 
           // ======================================================
-          // ALWAYS-ON GOOGLE SEARCH GROUNDING + LIVE FALLBACK
+          // PURE NATIVE GOOGLE SEARCH GROUNDING ON ALL MODELS (NO FALLBACKS)
           // ======================================================
-          let attemptResult = await executeGroundedSearch("");
+          const nowIST = getISTNowString();
+          const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
 
-          if (!hasMediaAtts && cleanPrompt && needsLiveSearchRecovery(attemptResult.text)) {
-            stageText = "Fetching live web results & grounding";
-            const liveFallbackText = await fetchLiveSearchFallback(cleanPrompt, abortController.signal);
-            if (liveFallbackText) {
-              attemptResult = await executeGroundedSearch(liveFallbackText);
+          const recentHistory = session.messages.slice(-3);
+          const payloadMessages = recentHistory.map((m, idx) => {
+            let textPart = m.content || "";
+
+            if (m.role === "assistant" && textPart.length > 350) {
+              textPart = textPart.slice(0, 350) + "...";
             }
-          }
+
+            if (m.attachments && m.attachments.length > 0) {
+              const fileTexts = m.attachments
+                .filter(a => a.type === "file" && a.textContent)
+                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
+                .join("");
+              if (fileTexts) textPart += fileTexts;
+            }
+
+            if (m.role === "user" && idx === recentHistory.length - 1) {
+              if (sameOriginText) textPart += sameOriginText;
+              if (routeType === "LIVE_WEB" && !directUrl) {
+                textPart += `\n\nSearch Google now and output the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a brief summary. Never mention Google or Gemini.`;
+              } else if (!hasMediaAtts) {
+                const styleHint =
+                  personaSelect.value === "fast" ? " Keep it concise (under 100 words)." :
+                  personaSelect.value === "coder" ? " Output complete fenced code." :
+                  personaSelect.value === "table" ? " Format as a Markdown table." : "";
+                textPart += `\n\nSearch Google for the latest verified information as of ${nowIST}. Convert all match/event times to IST and include clickable [Title](URL) links. Never mention Google or Gemini.${styleHint}`;
+              }
+            }
+
+            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
+            if (mediaAtts.length > 0 && m.role === "user") {
+              const contentParts = [
+                { type: "text", text: textPart || "Analyze the attached media in complete detail." }
+              ];
+              mediaAtts.forEach(att => {
+                contentParts.push({
+                  type: "image_url",
+                  image_url: { url: att.dataUrl }
+                });
+              });
+              return { role: "user", content: contentParts };
+            }
+
+            return { role: m.role, content: textPart };
+          });
+
+          const res = await fetch(`${_gate()}/v1/chat/completions`, {
+            method: "POST",
+            headers: buildRequestHeaders(),
+            signal: abortController.signal,
+            body: JSON.stringify({
+              model: targetModel,
+              messages: payloadMessages,
+              stream: false
+            })
+          });
 
           clearInterval(timerInterval);
 
-          const rawReply = attemptResult?.text || "Done.";
-          const responseData = attemptResult?.data || null;
+          if (!res.ok) {
+            throw new Error(`Engine busy (HTTP ${res.status}). Tap Regenerate.`);
+          }
+
+          const responseData = await res.json();
+          const rawReply =
+            responseData.choices?.[0]?.message?.content ||
+            responseData.choices?.[0]?.delta?.content ||
+            "Done.";
 
           let displayReply = rawReply;
           if (routeType === "LIVE_WEB") {
@@ -2976,7 +2931,7 @@
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
           pill.innerHTML =
-            `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
+            `<span>⚡ ${escapeHtml(targetLabel)}</span>` +
             renderRouteBadgeHtml(routeType) +
             `<span class="speed-tag">${elapsed}</span>`;
 
@@ -2989,7 +2944,7 @@
             session.messages.push({
               role: "assistant",
               content: finalCleanText,
-              model: selectedLabel,
+              model: targetLabel,
               speed: elapsed,
               routeType,
               media: mediaObj
