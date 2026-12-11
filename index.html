@@ -1205,7 +1205,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">100% Google Search Grounded • IST</span>
+            <span id="status-text">Google Search Grounded • IST</span>
           </span>
         </div>
       </div>
@@ -1230,7 +1230,7 @@
 
         <select id="model-select" title="Intelligence Engine">
           <option value="hydrogen-task" selected>Nexus Task Search (Flagship)</option>
-          <option value="gemini-4-neon">Nexus Fast Search (Neon)</option>
+          <option value="gemini-4-neon">Nexus Fast Chat (Neon)</option>
           <option value="gemini-4-hydrogen">Nexus Ultra (Hydrogen)</option>
           <option value="neon-high">Nexus DeepThink</option>
           <option value="gemini-auto">Nexus Auto</option>
@@ -1300,7 +1300,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (100% Google Search Grounded • All times in IST)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Google Search Grounded • All times in IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1627,8 +1627,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v27`,
-          activeKey: `nexus_studio_active_${slug}_v27`
+          sessionsKey: `nexus_studio_sessions_${slug}_v28`,
+          activeKey: `nexus_studio_active_${slug}_v28`
         };
       }
 
@@ -1721,6 +1721,12 @@
         }) + " IST";
       }
 
+      // Detect upstream error strings returned inside a 200 stream/response
+      function isUpstreamModelError(text) {
+        if (!text || !text.trim()) return true;
+        return /hard time fulfilling your request|encountered an error doing what you asked|something went wrong|try again later|rate limit exceeded/i.test(text);
+      }
+
       function extractUrlFromText(str) {
         if (!str) return null;
         const fullMatch = str.match(/https?:\/\/[^\s"'<>)\]]+/i);
@@ -1746,7 +1752,7 @@
             return (
               `\n\n--- Live Webpage Inspection (${targetUrl}) ---\n` +
               `Page Title: ${pageTitle}\n` +
-              `Features: Streaming 100% Google Search Grounding + Always-IST Time Conversion, Zero-URL Smart Live Web Stage, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, and Live SQLite Stats.\n` +
+              `Features: Streaming Google Search Grounding + Always-IST Time Conversion, Model-Matched X-Gemini-Mode + Auto-Retry, Zero-URL Smart Live Web Stage, Shared API Keys Pool, AI Music Generation (POST /music via Gemini Lyria), AI Photo & Video Generation, and Live SQLite Stats.\n` +
               `Toolbar Controls: ${headerBtns}\n` +
               `--- End Live Webpage Inspection ---`
             );
@@ -1755,7 +1761,6 @@
         return "";
       }
 
-      // Single-Pass High-Speed + Strongest Google Search Grounding Directive
       function buildSystemDirective(route, targetUrl, hasSameOriginContext, hasAttachments) {
         const nowIST = getISTNowString();
         const userGreeting = currentUser && !currentUser.isGuest ? `User: ${currentUser.name}. ` : "";
@@ -1764,7 +1769,7 @@
           `You are Nexus AI (created exclusively by the Nexus AI Team; NEVER mention Gemini or Google). ` +
           userGreeting +
           `Current IST: ${nowIST}. ` +
-          `ALWAYS enable and use Google Search grounding on every query to retrieve the most accurate, live, verified facts, scores, schedules, and links as of ${nowIST}. ` +
+          `Use Google Search grounding for live facts, scores, schedules, and links as of ${nowIST}. ` +
           `ALWAYS convert every match/event time to IST (UTC+5:30). Give ONE direct, authoritative, well-structured answer with clickable Markdown links [Title](URL) from your search results—never say search is unavailable. ` +
           `Wrap any code in \`\`\`language blocks. ` +
           (route === "LIVE_WEB"
@@ -1793,9 +1798,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v27";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v27";
-      const THEME_KEY = "nexus_studio_theme_v27";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v28";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v28";
+      const THEME_KEY = "nexus_studio_theme_v28";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1850,7 +1855,7 @@
         liveWebStage.classList.toggle("open", mode === "liveweb");
 
         const placeholders = {
-          web: "Ask anything (100% Google Search Grounded • All times in IST)...",
+          web: "Ask anything (Google Search Grounded • All times in IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
@@ -1925,7 +1930,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "100% Google Search Grounded • IST";
+            statusText.textContent = "Google Search Grounded • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -2407,7 +2412,7 @@
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
         if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
         if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
-        return `<span class="route-tag">🌐 100% Google Search Grounded • IST</span>`;
+        return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
       }
 
       function renderMediaCardHtml(media) {
@@ -2543,7 +2548,7 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Fast Streaming • 100% Google Search Grounded • Zero-URL Live Real Web • Always-IST Schedules.</p>
+              <p>Fast Streaming • Model-Matched Grounding • Zero-URL Live Real Web • Always-IST Schedules.</p>
               <div class="starter-grid">
                 <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and find the track link for Kesariya from Brahmastra so I can play it">
                   <strong>🌍 Live Web: Play Kesariya on Spotify</strong>
@@ -2714,8 +2719,8 @@
         const lastUserMsg = lastUserIdx >= 0 ? session.messages[lastUserIdx] : null;
         const userText = lastUserMsg?.content || "";
         const hasMediaAtts = Boolean((lastUserMsg?.attachments || []).some(a => a.type === "image" || a.type === "video"));
-        const selectedModel = modelSelect.value;
-        const selectedLabel = modelSelect.options[modelSelect.selectedIndex].text;
+        let activeModel = modelSelect.value;
+        let activeLabel = modelSelect.options[modelSelect.selectedIndex].text;
 
         let effectiveMode = activeGenMode;
         let cleanPrompt = userText;
@@ -2728,6 +2733,9 @@
         if (effectiveMode === "liveweb") {
           liveWebUrlInput.value = cleanPrompt;
           if (directUrl) loadIntoLiveWebStage(directUrl, cleanPrompt);
+          // Always route Live Real Web onto hydrogen-task so Google Search grounding succeeds
+          activeModel = "hydrogen-task";
+          activeLabel = "Nexus Task Search (Flagship)";
         }
 
         const routeType =
@@ -2746,7 +2754,7 @@
         const assistantDiv = appendMessageDOM(
           "assistant",
           "⚡ Connecting...",
-          selectedLabel,
+          activeLabel,
           "",
           session.messages.length,
           [],
@@ -2760,14 +2768,14 @@
 
         const startTime = performance.now();
         let firstTokenReceived = false;
-        const stageText =
+        let stageText =
           routeType === "LIVE_WEB" ? "Finding live player via Google Search" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
           routeType === "IMAGE" ? "Generating AI photo" :
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
           routeType === "URL_READ" ? `Reading ${directUrl}` :
-          "Searching Google (IST)";
+          `Searching with ${activeLabel}`;
 
         const timerInterval = setInterval(() => {
           if (firstTokenReceived) return;
@@ -2775,11 +2783,14 @@
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} (${sec}s)...</p>`;
         }, 100);
 
-        function buildRequestHeaders() {
+        // Match X-Gemini-Mode strictly to the model being called
+        function buildRequestHeaders(targetModel) {
           const headers = {
-            "Content-Type": "application/json",
-            "X-Gemini-Mode": "task"
+            "Content-Type": "application/json"
           };
+          if (targetModel === "hydrogen-task") {
+            headers["X-Gemini-Mode"] = "task";
+          }
           const customKey = (localStorage.getItem(ACTIVE_KEY_STORAGE) || "").trim();
           if (customKey) {
             headers["X-Nexus-Api-Key"] = customKey;
@@ -2787,96 +2798,7 @@
           return headers;
         }
 
-        try {
-          if (routeType === "MUSIC") {
-            const res = await fetch(`${_gate()}/music`, {
-              method: "POST",
-              headers: buildRequestHeaders(),
-              signal: abortController.signal,
-              body: JSON.stringify({ prompt: cleanPrompt })
-            });
-            clearInterval(timerInterval);
-
-            const contentType = res.headers.get("content-type") || "";
-            let mediaObj = null;
-            let replyText = `🎵 **Generated Music Track** for: *${cleanPrompt}*`;
-
-            if (!res.ok) {
-              const rawErr = await res.text().catch(() => "");
-              let parsedErr = rawErr;
-              try {
-                const errJson = JSON.parse(rawErr);
-                parsedErr = errJson.error || errJson.detail || errJson.message || rawErr;
-              } catch {}
-              throw new Error(`Lyria Music Error (HTTP ${res.status}): ${parsedErr || "Invalid music prompt or backend parameter"}`);
-            }
-
-            if (contentType.includes("audio/")) {
-              const blob = await res.blob();
-              mediaObj = { type: "audio", url: URL.createObjectURL(blob), label: cleanPrompt.slice(0, 45) };
-            } else {
-              const data = await res.json().catch(() => ({}));
-              replyText = data.message || data.choices?.[0]?.message?.content || replyText;
-              mediaObj = extractMediaFromResponse(data, replyText, "audio");
-            }
-
-            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
-            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml("MUSIC")}<span class="speed-tag">${elapsed}</span>`;
-            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
-
-            playTypewriter(replyText, bodyDiv, skipBtn, (finalCleanText) => {
-              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType: "MUSIC", media: mediaObj });
-              saveSessions();
-              isGenerating = false;
-              abortController = null;
-              sendBtn.textContent = "Send";
-              sendBtn.classList.remove("stop");
-            });
-            return;
-          }
-
-          if (routeType === "IMAGE" || routeType === "VIDEO") {
-            const genInstruction =
-              routeType === "IMAGE"
-                ? `Generate an image of: ${cleanPrompt}`
-                : `Generate a video of: ${cleanPrompt}`;
-
-            const res = await fetch(`${_gate()}/v1/chat/completions`, {
-              method: "POST",
-              headers: buildRequestHeaders(),
-              signal: abortController.signal,
-              body: JSON.stringify({
-                model: "hydrogen-task",
-                messages: [{ role: "user", content: genInstruction }],
-                stream: false
-              })
-            });
-            clearInterval(timerInterval);
-
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `Generation failed (${res.status})`);
-
-            const rawReply = data.choices?.[0]?.message?.content || `Generated ${routeType.toLowerCase()} for: ${cleanPrompt}`;
-            const mediaObj = extractMediaFromResponse(data, rawReply, routeType === "VIDEO" ? "video" : "image");
-            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
-
-            pill.innerHTML = `<span>⚡ ${escapeHtml(selectedLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
-            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
-
-            playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
-              session.messages.push({ role: "assistant", content: finalCleanText, model: selectedLabel, speed: elapsed, routeType, media: mediaObj });
-              saveSessions();
-              isGenerating = false;
-              abortController = null;
-              sendBtn.textContent = "Send";
-              sendBtn.classList.remove("stop");
-            });
-            return;
-          }
-
-          // ======================================================
-          // FAST STREAMING + 100% GOOGLE SEARCH GROUNDING (SINGLE PASS)
-          // ======================================================
+        function buildPayloadMessages() {
           const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
           const systemDirective = buildSystemDirective(
             routeType,
@@ -2886,7 +2808,7 @@
           );
 
           const recentHistory = session.messages.slice(-3);
-          const payloadMessages = recentHistory.map((m, idx) => {
+          return recentHistory.map((m, idx) => {
             let textPart = m.content || "";
 
             if (m.role === "assistant" && textPart.length > 350) {
@@ -2930,24 +2852,26 @@
 
             return { role: m.role, content: textPart };
           });
+        }
 
+        async function executeChatStream(targetModel, showLiveTokens = true) {
           const res = await fetch(`${_gate()}/v1/chat/completions`, {
             method: "POST",
-            headers: buildRequestHeaders(),
+            headers: buildRequestHeaders(targetModel),
             signal: abortController.signal,
             body: JSON.stringify({
-              model: selectedModel,
-              messages: payloadMessages,
+              model: targetModel,
+              messages: buildPayloadMessages(),
               stream: true
             })
           });
 
           if (!res.ok) {
-            throw new Error(`Engine busy (${res.status}). Tap Regenerate.`);
+            throw new Error(`HTTP ${res.status}`);
           }
 
-          let rawReply = "";
-          let responseData = null;
+          let textAccum = "";
+          let jsonData = null;
           const contentType = res.headers.get("content-type") || "";
 
           if (contentType.includes("text/event-stream") && res.body) {
@@ -2972,29 +2896,150 @@
                   const chunk = JSON.parse(payload);
                   const delta = chunk.choices?.[0]?.delta?.content ?? chunk.choices?.[0]?.message?.content ?? "";
                   if (delta) {
-                    if (!firstTokenReceived) {
-                      firstTokenReceived = true;
-                      clearInterval(timerInterval);
+                    textAccum += delta;
+                    // Hold rendering until we verify it is not an upstream error string
+                    if (showLiveTokens && textAccum.length > 45 && !isUpstreamModelError(textAccum)) {
+                      if (!firstTokenReceived) {
+                        firstTokenReceived = true;
+                        clearInterval(timerInterval);
+                      }
+                      const liveDisplay = routeType === "LIVE_WEB" ? stripRawMediaUrlsForDisplay(textAccum) : textAccum;
+                      bodyDiv.innerHTML = formatPrettyMarkdown(liveDisplay) + `<span class="cursor"></span>`;
+                      chatContainer.scrollTop = chatContainer.scrollHeight;
                     }
-                    rawReply += delta;
-                    const liveDisplay = routeType === "LIVE_WEB" ? stripRawMediaUrlsForDisplay(rawReply) : rawReply;
-                    bodyDiv.innerHTML = formatPrettyMarkdown(liveDisplay) + `<span class="cursor"></span>`;
-                    chatContainer.scrollTop = chatContainer.scrollHeight;
                   }
                 } catch {}
               }
             }
           } else {
-            responseData = await res.json();
-            rawReply =
-              responseData.choices?.[0]?.message?.content ||
-              responseData.choices?.[0]?.delta?.content ||
-              "Done.";
+            jsonData = await res.json();
+            textAccum =
+              jsonData.choices?.[0]?.message?.content ||
+              jsonData.choices?.[0]?.delta?.content ||
+              "";
+          }
+
+          return { text: textAccum, data: jsonData };
+        }
+
+        try {
+          if (routeType === "MUSIC") {
+            const res = await fetch(`${_gate()}/music`, {
+              method: "POST",
+              headers: buildRequestHeaders("hydrogen-task"),
+              signal: abortController.signal,
+              body: JSON.stringify({ prompt: cleanPrompt })
+            });
+            clearInterval(timerInterval);
+
+            const contentType = res.headers.get("content-type") || "";
+            let mediaObj = null;
+            let replyText = `🎵 **Generated Music Track** for: *${cleanPrompt}*`;
+
+            if (!res.ok) {
+              const rawErr = await res.text().catch(() => "");
+              let parsedErr = rawErr;
+              try {
+                const errJson = JSON.parse(rawErr);
+                parsedErr = errJson.error || errJson.detail || errJson.message || rawErr;
+              } catch {}
+              throw new Error(`Lyria Music Error (HTTP ${res.status}): ${parsedErr || "Invalid music prompt or backend parameter"}`);
+            }
+
+            if (contentType.includes("audio/")) {
+              const blob = await res.blob();
+              mediaObj = { type: "audio", url: URL.createObjectURL(blob), label: cleanPrompt.slice(0, 45) };
+            } else {
+              const data = await res.json().catch(() => ({}));
+              replyText = data.message || data.choices?.[0]?.message?.content || replyText;
+              mediaObj = extractMediaFromResponse(data, replyText, "audio");
+            }
+
+            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+            pill.innerHTML = `<span>⚡ ${escapeHtml(activeLabel)}</span>${renderRouteBadgeHtml("MUSIC")}<span class="speed-tag">${elapsed}</span>`;
+            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+
+            playTypewriter(replyText, bodyDiv, skipBtn, (finalCleanText) => {
+              session.messages.push({ role: "assistant", content: finalCleanText, model: activeLabel, speed: elapsed, routeType: "MUSIC", media: mediaObj });
+              saveSessions();
+              isGenerating = false;
+              abortController = null;
+              sendBtn.textContent = "Send";
+              sendBtn.classList.remove("stop");
+            });
+            return;
+          }
+
+          if (routeType === "IMAGE" || routeType === "VIDEO") {
+            const genInstruction =
+              routeType === "IMAGE"
+                ? `Generate an image of: ${cleanPrompt}`
+                : `Generate a video of: ${cleanPrompt}`;
+
+            const res = await fetch(`${_gate()}/v1/chat/completions`, {
+              method: "POST",
+              headers: buildRequestHeaders("hydrogen-task"),
+              signal: abortController.signal,
+              body: JSON.stringify({
+                model: "hydrogen-task",
+                messages: [{ role: "user", content: genInstruction }],
+                stream: false
+              })
+            });
+            clearInterval(timerInterval);
+
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok) throw new Error(data.error || `Generation failed (${res.status})`);
+
+            const rawReply = data.choices?.[0]?.message?.content || `Generated ${routeType.toLowerCase()} for: ${cleanPrompt}`;
+            const mediaObj = extractMediaFromResponse(data, rawReply, routeType === "VIDEO" ? "video" : "image");
+            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+
+            pill.innerHTML = `<span>⚡ ${escapeHtml(activeLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
+            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+
+            playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
+              session.messages.push({ role: "assistant", content: finalCleanText, model: activeLabel, speed: elapsed, routeType, media: mediaObj });
+              saveSessions();
+              isGenerating = false;
+              abortController = null;
+              sendBtn.textContent = "Send";
+              sendBtn.classList.remove("stop");
+            });
+            return;
+          }
+
+          // ======================================================
+          // PRIMARY EXECUTION + AUTO-RETRY ON HYDROGEN-TASK
+          // ======================================================
+          let attemptResult = null;
+          let needsFallback = false;
+
+          try {
+            attemptResult = await executeChatStream(activeModel, true);
+            if (isUpstreamModelError(attemptResult.text)) {
+              needsFallback = true;
+            }
+          } catch (primaryErr) {
+            if (primaryErr.name === "AbortError") throw primaryErr;
+            needsFallback = true;
+          }
+
+          // Auto-retry seamlessly onto hydrogen-task if Neon or another model failed
+          if (needsFallback && activeModel !== "hydrogen-task") {
+            firstTokenReceived = false;
+            activeModel = "hydrogen-task";
+            activeLabel = "Nexus Task Search (Auto-Grounded)";
+            stageText = "Retrying with Nexus Task Search Grounding";
+            attemptResult = await executeChatStream("hydrogen-task", true);
           }
 
           clearInterval(timerInterval);
 
-          let displayReply = rawReply || "Done.";
+          const rawReply = attemptResult?.text || "Done.";
+          const responseData = attemptResult?.data || null;
+
+          let displayReply = rawReply;
           if (routeType === "LIVE_WEB") {
             const discoveredUrl = directUrl || findMediaOrSiteUrlInText(rawReply);
             if (discoveredUrl) {
@@ -3010,7 +3055,7 @@
           const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
           pill.innerHTML =
-            `<span>⚡ ${escapeHtml(selectedLabel)}</span>` +
+            `<span>⚡ ${escapeHtml(activeLabel)}</span>` +
             renderRouteBadgeHtml(routeType) +
             `<span class="speed-tag">${elapsed}</span>`;
 
@@ -3023,7 +3068,7 @@
           session.messages.push({
             role: "assistant",
             content: finalCleanText,
-            model: selectedLabel,
+            model: activeLabel,
             speed: elapsed,
             routeType,
             media: mediaObj
