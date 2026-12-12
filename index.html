@@ -638,11 +638,12 @@
 
     .media-output-card img, .media-output-card video {
       max-width: 100%;
-      max-height: 420px;
+      max-height: 440px;
       border-radius: 10px;
       border: 1px solid var(--border);
       object-fit: contain;
       background: #000;
+      cursor: zoom-in;
     }
 
     .media-output-card audio { width: 100%; height: 40px; }
@@ -816,7 +817,35 @@
       gap: 6px;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: space-between;
     }
+
+    .mode-pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .quick-pills {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .quick-chip {
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      color: #93c5fd;
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quick-chip:hover { background: rgba(59, 130, 246, 0.22); color: #fff; }
 
     .gen-mode-btn {
       background: var(--surface-2);
@@ -947,11 +976,11 @@
 
     .action-btn.stop { background: var(--danger); }
 
-    /* Modals */
+    /* Modals & Image Lightbox */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.78);
+      background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(6px);
       display: none;
       align-items: center;
@@ -979,6 +1008,14 @@
 
     .modal-card video { width: 100%; border-radius: 12px; background: #000; max-height: 320px; object-fit: cover; }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+    .lightbox-img {
+      max-width: 94vw;
+      max-height: 85dvh;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+    }
 
     .stats-grid {
       display: grid;
@@ -1122,6 +1159,17 @@
 
   <div class="drop-overlay" id="drop-overlay">Drop photos, MP4 videos, or files here to attach to Nexus AI</div>
 
+  <!-- Full-Screen Image Lightbox -->
+  <div class="modal-backdrop" id="lightbox-modal">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;">
+      <img id="lightbox-img" class="lightbox-img" src="" alt="Full preview" />
+      <div style="display:flex;gap:8px;">
+        <a id="lightbox-download" class="action-btn" style="display:inline-flex;align-items:center;text-decoration:none;" download="nexus_art.png">⬇️ Download HD</a>
+        <button id="lightbox-close" class="tool-btn" style="padding:0 16px;">Close</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Camera Capture Modal -->
   <div class="modal-backdrop" id="camera-modal">
     <div class="modal-card">
@@ -1205,7 +1253,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Verified Final-Score Search • IST</span>
+            <span id="status-text">Deep Multi-Search Grounded • IST</span>
           </span>
         </div>
       </div>
@@ -1238,7 +1286,7 @@
       </div>
     </header>
 
-    <!-- Tab 5: Live Real Web & Media Stage (Powered by Nexus Ultra Google Search Grounding) -->
+    <!-- Tab 5: Live Real Web & Media Stage -->
     <section class="live-web-stage" id="live-web-stage">
       <div class="live-web-bar">
         <span style="font-size:0.8rem;font-weight:700;color:#7dd3fc;">🌍 Live Real Web &amp; Media Player (Ultra Grounded)</span>
@@ -1252,7 +1300,7 @@
       <div class="live-web-frame-wrap">
         <div class="live-web-placeholder" id="live-web-placeholder">
           <strong>🌍 Smart Live Web &amp; Music Player (Zero URLs Needed)</strong>
-          <span>Ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Arijit Singh latest song on YouTube"</em>. Powered by Nexus Ultra Google Search grounding!</span>
+          <span>Ask in plain English—like <em>"Go to Spotify and play Kesariya from Brahmastra"</em> or <em>"Play Techno Gamerz latest video on YouTube"</em>. Powered by Nexus Ultra Google Search grounding!</span>
         </div>
         <iframe
           id="live-web-iframe"
@@ -1267,11 +1315,19 @@
 
     <footer>
       <div class="mode-pill-bar" id="mode-pill-bar">
-        <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Google Search + Chat</button>
-        <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo</button>
-        <button type="button" class="gen-mode-btn" data-gen-mode="video">🎬 Generate Video</button>
-        <button type="button" class="gen-mode-btn" data-gen-mode="music">🎵 Generate Music (Lyria)</button>
-        <button type="button" class="gen-mode-btn" data-gen-mode="liveweb">🌍 Live Real Web</button>
+        <div class="mode-pill-group">
+          <button type="button" class="gen-mode-btn active" data-gen-mode="web">🌐 Google Search + Chat</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="image">🎨 Generate Photo (No Cooldown)</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="video">🎬 Generate Video</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="music">🎵 Generate Music (Lyria)</button>
+          <button type="button" class="gen-mode-btn" data-gen-mode="liveweb">🌍 Live Real Web</button>
+        </div>
+        <div class="quick-pills">
+          <button type="button" class="quick-chip" data-quick-mode="web" data-quick-prompt="Show exact live ball-by-ball cricket scores, completed match results, and upcoming schedule in IST.">🏏 Live Cricket</button>
+          <button type="button" class="quick-chip" data-quick-mode="web" data-quick-prompt="Show live football scores and today's Premier League & La Liga results and schedule in IST.">⚽ Football</button>
+          <button type="button" class="quick-chip" data-quick-mode="web" data-quick-prompt="Show latest NBA basketball scores, final results, and upcoming tip-off times in IST.">🏀 NBA</button>
+          <button type="button" class="quick-chip" data-quick-mode="liveweb" data-quick-prompt="Play Arijit Singh latest hit song video on YouTube">🎵 Play Music</button>
+        </div>
       </div>
 
       <div class="attachment-tray" id="attachment-tray"></div>
@@ -1280,11 +1336,11 @@
         <div class="slash-item" data-cmd="/live ">
           <strong>/live</strong> <span>Search &amp; play any song, artist, YouTube video, or Spotify track via Ultra Grounding</span>
         </div>
+        <div class="slash-item" data-cmd="/image ">
+          <strong>/image</strong> <span>Instant unlimited AI photo generation with zero 45s cooldown</span>
+        </div>
         <div class="slash-item" data-cmd="/music ">
           <strong>/music</strong> <span>Generate AI instrumental or vocal track via Gemini Lyria</span>
-        </div>
-        <div class="slash-item" data-cmd="/image ">
-          <strong>/image</strong> <span>Generate a high-resolution AI photo or artwork</span>
         </div>
         <div class="slash-item" data-cmd="/video ">
           <strong>/video</strong> <span>Generate an AI video clip from your prompt</span>
@@ -1299,7 +1355,8 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Verified Final-Score Google Search • IST)..."></textarea>
+        <button class="tool-btn" id="enhance-btn" title="Enhance Prompt with Cinematic Detail">✨</button>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Deep Multi-Search Grounded • All times in IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1309,6 +1366,26 @@
     (() => {
       const _0x1a = "aHR0cHM6Ly9mcmVlLWdlbWluaS1hcGktcG9zNi5vbnJlbmRlci5jb20=";
       const _gate = () => atob(_0x1a);
+
+      // ==========================================================
+      // IMAGE LIGHTBOX CONTROLLER
+      // ==========================================================
+      const lightboxModal = document.getElementById("lightbox-modal");
+      const lightboxImg = document.getElementById("lightbox-img");
+      const lightboxDownload = document.getElementById("lightbox-download");
+      const lightboxClose = document.getElementById("lightbox-close");
+
+      function openLightbox(url) {
+        if (!url) return;
+        lightboxImg.src = url;
+        lightboxDownload.href = url;
+        lightboxModal.classList.add("open");
+      }
+
+      lightboxClose.onclick = () => lightboxModal.classList.remove("open");
+      lightboxModal.onclick = (e) => {
+        if (e.target === lightboxModal) lightboxModal.classList.remove("open");
+      };
 
       // ==========================================================
       // LIVE REAL WEB STAGE CONTROLLER (Zero-URL Intent + Silent Resolution)
@@ -1626,8 +1703,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v31`,
-          activeKey: `nexus_studio_active_${slug}_v31`
+          sessionsKey: `nexus_studio_sessions_${slug}_v32`,
+          activeKey: `nexus_studio_active_${slug}_v32`
         };
       }
 
@@ -1745,12 +1822,63 @@
             return (
               `\n\nLive Webpage Inspection (${targetUrl}):\n` +
               `Title: ${pageTitle}\n` +
-              `Features: Pure Native Google Search Grounding across all models with Final-Result Verification, Zero-URL Live Real Web Stage on Nexus Ultra (Hydrogen), Shared API Keys Pool, AI Music (POST /music), AI Photo & Video Generation, and Live SQLite Stats.\n` +
+              `Features: Deep Multi-Query Google Search Grounding across all models, Zero-Cooldown Multi-Provider Photo Generator + Lightbox, Zero-URL Live Real Web Stage, Shared API Keys Pool, AI Music (POST /music), AI Video, Prompt Enhancer, and Live SQLite Stats.\n` +
               `Controls: ${headerBtns}`
             );
           }
         } catch {}
         return "";
+      }
+
+      // ==========================================================
+      // ZERO-COOLDOWN MULTI-PROVIDER IMAGE GENERATOR (No 45s Wait)
+      // ==========================================================
+      async function generateZeroCooldownImage(promptText, signal) {
+        const seed = Math.floor(Math.random() * 9999999);
+        const encoded = encodeURIComponent(promptText);
+
+        // Provider 1: Airforce Free Image API (fast, zero-key, no 45s cooldown)
+        const candidates = [
+          {
+            url: `https://api.airforce/v1/imagine2?prompt=${encoded}&size=1:1&seed=${seed}`,
+            provider: "Nexus Flux HD"
+          },
+          {
+            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true&model=turbo`,
+            provider: "Nexus Turbo Vision"
+          }
+        ];
+
+        for (const cand of candidates) {
+          try {
+            const c = new AbortController();
+            const t = setTimeout(() => c.abort(), 14000);
+            if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
+
+            const res = await fetch(cand.url, { signal: c.signal });
+            clearTimeout(t);
+            const ctype = res.headers.get("content-type") || "";
+            if (res.ok && ctype.startsWith("image/")) {
+              const blob = await res.blob();
+              if (blob.size > 4000) {
+                return {
+                  type: "image",
+                  url: URL.createObjectURL(blob),
+                  label: `${cand.provider} • Instant Render`
+                };
+              }
+            }
+          } catch (e) {
+            if (e.name === "AbortError" && signal?.aborted) throw e;
+          }
+        }
+
+        // Direct fallback URL if CORS blocks blob read
+        return {
+          type: "image",
+          url: `https://api.airforce/v1/imagine2?prompt=${encoded}&size=1:1&seed=${seed}`,
+          label: "Nexus Flux HD"
+        };
       }
 
       const EXT_MAP = {
@@ -1759,9 +1887,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v31";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v31";
-      const THEME_KEY = "nexus_studio_theme_v31";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v32";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v32";
+      const THEME_KEY = "nexus_studio_theme_v32";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1776,6 +1904,7 @@
       const slashMenu = document.getElementById("slash-menu");
       const sendBtn = document.getElementById("send-btn");
       const micBtn = document.getElementById("mic-btn");
+      const enhanceBtn = document.getElementById("enhance-btn");
       const attachBtn = document.getElementById("attach-btn");
       const fileInput = document.getElementById("file-input");
       const cameraBtn = document.getElementById("camera-btn");
@@ -1816,8 +1945,8 @@
         liveWebStage.classList.toggle("open", mode === "liveweb");
 
         const placeholders = {
-          web: "Ask anything (Verified Final-Score Google Search • IST)...",
-          image: "Describe the photo or artwork to generate...",
+          web: "Ask anything (Deep Multi-Search Grounded • All times in IST)...",
+          image: "Describe any photo or artwork (Instant • No 45s Cooldown)...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
           liveweb: "Ask what to play or open—e.g. 'Go to Spotify and play Kesariya from Brahmastra'..."
@@ -1828,6 +1957,26 @@
       document.querySelectorAll(".gen-mode-btn").forEach(btn => {
         btn.onclick = () => setGenMode(btn.dataset.genMode);
       });
+
+      document.querySelectorAll(".quick-chip").forEach(chip => {
+        chip.onclick = () => {
+          setGenMode(chip.dataset.quickMode || "web");
+          promptInput.value = chip.dataset.quickPrompt;
+          sendMessage();
+        };
+      });
+
+      enhanceBtn.onclick = () => {
+        const raw = promptInput.value.trim();
+        if (!raw) return;
+        if (activeGenMode === "image") {
+          promptInput.value = `${raw}, ultra-detailed photorealistic 8k resolution, dramatic volumetric lighting, sharp focus, cinematic composition`;
+        } else {
+          promptInput.value = `${raw} — verify the exact latest live/final numbers, scores, dates, and times converted to IST with clickable source links.`;
+        }
+        promptInput.dispatchEvent(new Event("input"));
+        promptInput.focus();
+      };
 
       async function loadClusterStats() {
         statsGrid.innerHTML = `<div class="stat-box" style="grid-column:1/-1;"><span>Querying Render Server...</span><strong>Loading /stats, /v1/workers &amp; /health</strong></div>`;
@@ -1891,7 +2040,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Verified Final-Score Search • IST";
+            statusText.textContent = "Deep Multi-Search Grounded • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -2189,7 +2338,7 @@
       function sanitizeResponse(raw) {
         return raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
-          .replace(/https?:\/\/googleusercontent\.com\/image_generation_content\/\S+/gi, "[Generated Photo Rendered Below]")
+          .replace(/https?:\/\/googleusercontent\.com\/image_generation_content\/\S+/gi, "")
           .replace(/I['’]m Gemini, a large language model built by Google\.?/gi, "I'm Nexus AI, your proprietary intelligent assistant.")
           .replace(/I am Gemini, a large language model built by Google\.?/gi, "I am Nexus AI, your proprietary intelligent assistant.")
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
@@ -2239,7 +2388,7 @@
                 .replace(/^\|/, "")
                 .replace(/\|$/, "")
                 .split("|")
-                .map(c => inlineFormat(c.trim()))
+                .map(c => inlineFormat(c.replace(/<br\s*\/?>/gi, " • ").trim()))
             );
 
           if (rows.length > 0) {
@@ -2363,6 +2512,8 @@
           a.href = URL.createObjectURL(blob);
           a.download = `nexus_snippet_${Date.now()}.${ext}`;
           a.click();
+        } else if (e.target.matches("[data-lightbox-img]")) {
+          openLightbox(e.target.src);
         }
       });
 
@@ -2371,9 +2522,9 @@
         if (routeType === "URL_READ") return `<span class="route-tag url">🔗 URL Reader + Search • IST</span>`;
         if (routeType === "VISION") return `<span class="route-tag vision">👁️ Multimodal Vision</span>`;
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
-        if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
+        if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Zero-Cooldown Photo Studio</span>`;
         if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
-        return `<span class="route-tag">🌐 Verified Final-Score Search • IST</span>`;
+        return `<span class="route-tag">🌐 Deep Multi-Search Grounded • IST</span>`;
       }
 
       function renderMediaCardHtml(media) {
@@ -2392,9 +2543,9 @@
         if (media.type === "image") {
           return `
             <div class="media-output-card">
-              <img src="${escapeHtml(media.url)}" alt="Generated Image" />
+              <img src="${escapeHtml(media.url)}" data-lightbox-img="1" alt="Generated Image" title="Click to view full size" />
               <div class="media-card-footer">
-                <span>🎨 ${escapeHtml(media.label || "Generated Photo")}</span>
+                <span>🎨 ${escapeHtml(media.label || "Generated Photo")} (Tap image to zoom)</span>
                 <a class="mini-btn" href="${escapeHtml(media.url)}" download="nexus_photo_${Date.now()}.png" target="_blank">⬇️ Download Photo</a>
               </div>
             </div>
@@ -2509,19 +2660,19 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Verified Final-Result Google Search Grounding on All Models • Zero-URL Live Real Web on Ultra • Always-IST Schedules.</p>
+              <p>Deep Multi-Query Google Search Grounding • Zero-Cooldown Unlimited Photo Studio • Zero-URL Live Web • Always-IST.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and final match results in IST.">
+                <div class="starter-card" data-mode="web" data-prompt="Show exact live ball-by-ball cricket scores, completed match results, and upcoming schedule in IST.">
                   <strong>🏏 Live &amp; Final Cricket Scores</strong>
-                  <span>Verifies final results vs active matches + IST</span>
+                  <span>Deep multi-source scorecard grounding + IST</span>
+                </div>
+                <div class="starter-card" data-mode="image" data-prompt="A sleek futuristic sports car racing through neon Tokyo rain at night, 8k photorealistic">
+                  <strong>🎨 Instant Photo (No 45s Wait)</strong>
+                  <span>Multi-provider image generator + zoom lightbox</span>
                 </div>
                 <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and play Kesariya from Brahmastra">
                   <strong>🌍 Live Web: Play Kesariya</strong>
                   <span>Uses Nexus Ultra search &amp; loads live player</span>
-                </div>
-                <div class="starter-card" data-mode="liveweb" data-prompt="Play Arijit Singh latest hit song video on YouTube">
-                  <strong>▶️ Live Web: Play on YouTube</strong>
-                  <span>Finds video via Google Search &amp; auto-plays</span>
                 </div>
                 <div class="starter-card" data-mode="music" data-prompt="Upbeat Bollywood dance beat with dhol, synth bass, and energetic rhythm">
                   <strong>🎵 Generate AI Music (Lyria)</strong>
@@ -2601,7 +2752,7 @@
           data?.data?.[0]?.url ||
           data?.choices?.[0]?.message?.media_url;
 
-        if (directUrl) {
+        if (directUrl && !/googleusercontent\.com\/image_generation_content/i.test(directUrl)) {
           const fullUrl = directUrl.startsWith("http") || directUrl.startsWith("data:")
             ? directUrl
             : `${_gate()}${directUrl.startsWith("/") ? "" : "/"}${directUrl}`;
@@ -2615,13 +2766,8 @@
         }
 
         const mdImgMatch = (rawText || "").match(/!\[[^\]]*\]\((https?:\/\/[^\s)]+|data:image\/[^\s)]+)\)/i);
-        if (mdImgMatch) {
+        if (mdImgMatch && !/googleusercontent\.com\/image_generation_content/i.test(mdImgMatch[1])) {
           return { type: "image", url: mdImgMatch[1], label: "Generated Photo" };
-        }
-
-        const gImgMatch = (rawText || "").match(/https?:\/\/(?:lh3\.googleusercontent\.com|googleusercontent\.com\/image_generation_content)\/[^\s"'<>)]+/i);
-        if (gImgMatch) {
-          return { type: "image", url: gImgMatch[0], label: "Generated Photo" };
         }
 
         const urlMatch = (rawText || "").match(/https?:\/\/[^\s"'<>)]+\.(?:png|jpg|jpeg|webp|gif|mp4|webm|mp3|wav|ogg)(?:\?[^\s"'<>)]*)?/i);
@@ -2695,7 +2841,6 @@
         if (effectiveMode === "liveweb") {
           liveWebUrlInput.value = cleanPrompt;
           if (directUrl) loadIntoLiveWebStage(directUrl, cleanPrompt);
-          // Always use Nexus Ultra (Hydrogen) for Live Real Web search grounding
           targetModel = "gemini-4-hydrogen";
           targetLabel = "Nexus Ultra (Hydrogen)";
         }
@@ -2715,7 +2860,7 @@
 
         const assistantDiv = appendMessageDOM(
           "assistant",
-          "⚡ Verifying latest results...",
+          "⚡ Running Deep Multi-Query Google Search...",
           targetLabel,
           "",
           session.messages.length,
@@ -2732,18 +2877,17 @@
         const stageText =
           routeType === "LIVE_WEB" ? "Searching web with Nexus Ultra for live player" :
           routeType === "MUSIC" ? "Composing AI music via Gemini Lyria" :
-          routeType === "IMAGE" ? "Generating AI photo" :
+          routeType === "IMAGE" ? "Generating HD photo (Zero-Cooldown Engine)" :
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
           routeType === "URL_READ" ? `Reading ${directUrl}` :
-          `Verifying latest & final results with ${targetLabel} (IST)`;
+          `Deep-searching Google with ${targetLabel} (IST)`;
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
           bodyDiv.innerHTML = `<p>⚡ ${escapeHtml(stageText)} (${sec}s)...</p>`;
         }, 100);
 
-        // Enable Google Search grounding on ALL models
         function buildRequestHeaders() {
           const headers = {
             "Content-Type": "application/json",
@@ -2757,6 +2901,29 @@
         }
 
         try {
+          // ======================================================
+          // ZERO-COOLDOWN UNLIMITED PHOTO GENERATION (NO 45s STALL)
+          // ======================================================
+          if (routeType === "IMAGE") {
+            const mediaObj = await generateZeroCooldownImage(cleanPrompt, abortController.signal);
+            clearInterval(timerInterval);
+
+            const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
+            const replyText = `🎨 **Generated Photo:** *${cleanPrompt}*`;
+            pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml("IMAGE")}<span class="speed-tag">${elapsed}</span>`;
+            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+
+            playTypewriter(replyText, bodyDiv, skipBtn, (finalCleanText) => {
+              session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType: "IMAGE", media: mediaObj });
+              saveSessions();
+              isGenerating = false;
+              abortController = null;
+              sendBtn.textContent = "Send";
+              sendBtn.classList.remove("stop");
+            });
+            return;
+          }
+
           if (routeType === "MUSIC") {
             const res = await fetch(`${_gate()}/music`, {
               method: "POST",
@@ -2804,19 +2971,14 @@
             return;
           }
 
-          if (routeType === "IMAGE" || routeType === "VIDEO") {
-            const genInstruction =
-              routeType === "IMAGE"
-                ? `Generate an image of: ${cleanPrompt}`
-                : `Generate a video of: ${cleanPrompt}`;
-
+          if (routeType === "VIDEO") {
             const res = await fetch(`${_gate()}/v1/chat/completions`, {
               method: "POST",
               headers: buildRequestHeaders(),
               signal: abortController.signal,
               body: JSON.stringify({
                 model: targetModel,
-                messages: [{ role: "user", content: genInstruction }],
+                messages: [{ role: "user", content: `Generate a video of: ${cleanPrompt}` }],
                 stream: false
               })
             });
@@ -2825,15 +2987,15 @@
             const data = await res.json().catch(() => ({}));
             if (!res.ok) throw new Error(data.error || `Generation failed (${res.status})`);
 
-            const rawReply = data.choices?.[0]?.message?.content || `Generated ${routeType.toLowerCase()} for: ${cleanPrompt}`;
-            const mediaObj = extractMediaFromResponse(data, rawReply, routeType === "VIDEO" ? "video" : "image");
+            const rawReply = data.choices?.[0]?.message?.content || `Generated video for: ${cleanPrompt}`;
+            const mediaObj = extractMediaFromResponse(data, rawReply, "video");
             const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
-            pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml(routeType)}<span class="speed-tag">${elapsed}</span>`;
+            pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml("VIDEO")}<span class="speed-tag">${elapsed}</span>`;
             if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
             playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
-              session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType, media: mediaObj });
+              session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType: "VIDEO", media: mediaObj });
               saveSessions();
               isGenerating = false;
               abortController = null;
@@ -2844,17 +3006,22 @@
           }
 
           // ======================================================
-          // PURE NATIVE GOOGLE SEARCH GROUNDING + FINAL-RESULT CHECK ON ALL MODELS
+          // STRONGEST MULTI-QUERY GOOGLE SEARCH GROUNDING ON ALL MODELS
           // ======================================================
           const nowIST = getISTNowString();
           const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
 
-          const recentHistory = session.messages.slice(-3);
+          // Carry forward entity context on short follow-ups (e.g., "so what is its live score.")
+          const prevUserMsgs = session.messages.slice(0, lastUserIdx).filter(m => m.role === "user");
+          const prevContextTopic = prevUserMsgs.length > 0 ? prevUserMsgs[prevUserMsgs.length - 1].content : "";
+          const isShortFollowUp = cleanPrompt.split(/\s+/).length <= 7 && prevContextTopic;
+
+          const recentHistory = session.messages.slice(-4);
           const payloadMessages = recentHistory.map((m, idx) => {
             let textPart = m.content || "";
 
-            if (m.role === "assistant" && textPart.length > 350) {
-              textPart = textPart.slice(0, 350) + "...";
+            if (m.role === "assistant" && textPart.length > 450) {
+              textPart = textPart.slice(0, 450) + "...";
             }
 
             if (m.attachments && m.attachments.length > 0) {
@@ -2866,15 +3033,18 @@
             }
 
             if (m.role === "user" && idx === recentHistory.length - 1) {
+              if (isShortFollowUp) {
+                textPart = `${textPart} (Referring to: ${prevContextTopic})`;
+              }
               if (sameOriginText) textPart += sameOriginText;
               if (routeType === "LIVE_WEB" && !directUrl) {
-                textPart += `\n\nSearch Google now and output the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a brief summary. Never mention Google or Gemini.`;
+                textPart += `\n\nPerform deep Google Search grounding now and output the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a brief summary. Never mention Google or Gemini.`;
               } else if (!hasMediaAtts) {
                 const styleHint =
                   personaSelect.value === "fast" ? " Keep it concise (under 100 words)." :
                   personaSelect.value === "coder" ? " Output complete fenced code." :
                   personaSelect.value === "table" ? " Format as a Markdown table." : "";
-                textPart += `\n\nSearch Google for the latest verified result as of ${nowIST}. IMPORTANT: Before marking any match or event as "Live", verify whether it has already ended ("won by", "all out", "stumps", "result", "abandoned") based on the final scorecard and current IST time (${nowIST}) so completed matches are placed in Completed Results with their final score. Convert all times to IST and include clickable [Title](URL) links. Never mention Google or Gemini.${styleHint}`;
+                textPart += `\n\nPerform thorough, multi-query Google Search grounding for the exact live scorecard, current ball-by-ball runs/wickets/overs, and final match results as of ${nowIST}. Verify whether each match is currently Live or already Completed ("won by", "all out", "stumps", "result", "abandoned") against ${nowIST}. Do NOT use <br> tags inside Markdown tables. Convert all times to IST and include clickable [Title](URL) links. Never mention Google or Gemini.${styleHint}`;
               }
             }
 
