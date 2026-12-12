@@ -1830,32 +1830,63 @@
         return "";
       }
 
-      // ==========================================================
-      // ZERO-COOLDOWN MULTI-PROVIDER IMAGE GENERATOR (No 45s Wait)
+     // ==========================================================
+      // VERIFIED MULTI-PROVIDER IMAGE GENERATOR (No Retired Endpoints)
       // ==========================================================
       async function generateZeroCooldownImage(promptText, signal) {
         const seed = Math.floor(Math.random() * 9999999);
         const encoded = encodeURIComponent(promptText);
 
-        // Provider 1: Airforce Free Image API (fast, zero-key, no 45s cooldown)
-        const candidates = [
+        try {
+          const c1 = new AbortController();
+          const t1 = setTimeout(() => c1.abort(), 10000);
+          if (signal) signal.addEventListener("abort", () => c1.abort(), { once: true });
+
+          const afRes = await fetch("https://api.airforce/v1/images/generations", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            signal: c1.signal,
+            body: JSON.stringify({ model: "flux", prompt: promptText, size: "1024x1024" })
+          });
+          clearTimeout(t1);
+
+          if (afRes.ok) {
+            const ctype = afRes.headers.get("content-type") || "";
+            if (ctype.startsWith("image/")) {
+              const blob = await afRes.blob();
+              if (blob.size > 4000) {
+                return { type: "image", url: URL.createObjectURL(blob), label: "Nexus Flux HD" };
+              }
+            } else {
+              const json = await afRes.json().catch(() => ({}));
+              const imgUrl = json?.data?.[0]?.url || json?.url;
+              const b64 = json?.data?.[0]?.b64_json;
+              if (b64) return { type: "image", url: `data:image/png;base64,${b64}`, label: "Nexus Flux HD" };
+              if (imgUrl) return { type: "image", url: imgUrl, label: "Nexus Flux HD" };
+            }
+          }
+        } catch (e) {
+          if (e.name === "AbortError" && signal?.aborted) throw e;
+        }
+
+        const imageUrls = [
           {
-            url: `https://api.airforce/v1/imagine2?prompt=${encoded}&size=1:1&seed=${seed}`,
-            provider: "Nexus Flux HD"
+            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true&model=flux`,
+            label: "Nexus Flux Studio"
           },
           {
-            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true&model=turbo`,
-            provider: "Nexus Turbo Vision"
+            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed + 1}&nologo=true&model=turbo`,
+            label: "Nexus Turbo Vision"
           }
         ];
 
-        for (const cand of candidates) {
+        for (const item of imageUrls) {
           try {
             const c = new AbortController();
-            const t = setTimeout(() => c.abort(), 14000);
+            const t = setTimeout(() => c.abort(), 16000);
             if (signal) signal.addEventListener("abort", () => c.abort(), { once: true });
 
-            const res = await fetch(cand.url, { signal: c.signal });
+            const res = await fetch(item.url, { signal: c.signal });
             clearTimeout(t);
             const ctype = res.headers.get("content-type") || "";
             if (res.ok && ctype.startsWith("image/")) {
@@ -1864,7 +1895,7 @@
                 return {
                   type: "image",
                   url: URL.createObjectURL(blob),
-                  label: `${cand.provider} • Instant Render`
+                  label: item.label
                 };
               }
             }
@@ -1873,14 +1904,8 @@
           }
         }
 
-        // Direct fallback URL if CORS blocks blob read
-        return {
-          type: "image",
-          url: `https://api.airforce/v1/imagine2?prompt=${encoded}&size=1:1&seed=${seed}`,
-          label: "Nexus Flux HD"
-        };
+        throw new Error("Image servers are busy right now — please wait a few seconds and tap Regenerate.");
       }
-
       const EXT_MAP = {
         html: "html", css: "css", js: "js", javascript: "js", ts: "ts", typescript: "ts",
         py: "py", python: "py", java: "java", cpp: "cpp", c: "c", json: "json",
