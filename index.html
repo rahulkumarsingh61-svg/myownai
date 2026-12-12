@@ -1205,7 +1205,7 @@
           <span>⚡ Nexus AI</span>
           <span class="status-badge">
             <span class="dot" id="status-dot"></span>
-            <span id="status-text">Native Google Search Grounded • IST</span>
+            <span id="status-text">Verified Final-Score Search • IST</span>
           </span>
         </div>
       </div>
@@ -1299,7 +1299,7 @@
         <button class="tool-btn" id="attach-btn" title="Upload Photos, MP4 Videos, or Files">📎</button>
         <button class="tool-btn" id="camera-btn" title="Take a Live Photo">📷</button>
         <button class="tool-btn" id="mic-btn" title="Voice Input">🎙️</button>
-        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Native Google Search Grounded • All times in IST)..."></textarea>
+        <textarea id="prompt-input" rows="1" placeholder="Ask anything (Verified Final-Score Google Search • IST)..."></textarea>
         <button class="action-btn" id="send-btn">Send</button>
       </div>
     </footer>
@@ -1626,8 +1626,8 @@
       function getStorageKeysForUser(user) {
         const slug = (user?.email || "guest").toLowerCase().replace(/[^a-z0-9]/g, "_");
         return {
-          sessionsKey: `nexus_studio_sessions_${slug}_v30`,
-          activeKey: `nexus_studio_active_${slug}_v30`
+          sessionsKey: `nexus_studio_sessions_${slug}_v31`,
+          activeKey: `nexus_studio_active_${slug}_v31`
         };
       }
 
@@ -1745,7 +1745,7 @@
             return (
               `\n\nLive Webpage Inspection (${targetUrl}):\n` +
               `Title: ${pageTitle}\n` +
-              `Features: Pure Native Google Search Grounding across all models, Zero-URL Live Real Web Stage on Nexus Ultra (Hydrogen), Shared API Keys Pool, AI Music (POST /music), AI Photo & Video Generation, and Live SQLite Stats.\n` +
+              `Features: Pure Native Google Search Grounding across all models with Final-Result Verification, Zero-URL Live Real Web Stage on Nexus Ultra (Hydrogen), Shared API Keys Pool, AI Music (POST /music), AI Photo & Video Generation, and Live SQLite Stats.\n` +
               `Controls: ${headerBtns}`
             );
           }
@@ -1759,9 +1759,9 @@
         sql: "sql", sh: "sh", bash: "sh", xml: "xml", yaml: "yaml", md: "md", lua: "lua"
       };
 
-      let SESSIONS_KEY = "nexus_studio_sessions_guest_v30";
-      let ACTIVE_KEY = "nexus_studio_active_guest_v30";
-      const THEME_KEY = "nexus_studio_theme_v30";
+      let SESSIONS_KEY = "nexus_studio_sessions_guest_v31";
+      let ACTIVE_KEY = "nexus_studio_active_guest_v31";
+      const THEME_KEY = "nexus_studio_theme_v31";
 
       const sidebar = document.getElementById("sidebar");
       const toggleSidebarBtn = document.getElementById("toggle-sidebar");
@@ -1816,7 +1816,7 @@
         liveWebStage.classList.toggle("open", mode === "liveweb");
 
         const placeholders = {
-          web: "Ask anything (Native Google Search Grounded • IST)...",
+          web: "Ask anything (Verified Final-Score Google Search • IST)...",
           image: "Describe the photo or artwork to generate...",
           video: "Describe the video scene to generate...",
           music: "Describe the music track, genre, instruments & mood (Gemini Lyria)...",
@@ -1891,7 +1891,7 @@
           const res = await fetch(`${_gate()}/health`, { cache: "no-store" });
           if (res.ok) {
             statusDot.className = "dot online";
-            statusText.textContent = "Native Google Search Grounded • IST";
+            statusText.textContent = "Verified Final-Score Search • IST";
           } else {
             statusDot.className = "dot offline";
             statusText.textContent = "Standby";
@@ -2373,7 +2373,7 @@
         if (routeType === "MUSIC") return `<span class="route-tag media">🎵 Lyria Music Studio</span>`;
         if (routeType === "IMAGE") return `<span class="route-tag media">🎨 Photo Generator</span>`;
         if (routeType === "VIDEO") return `<span class="route-tag media">🎬 Video Studio</span>`;
-        return `<span class="route-tag">🌐 Google Search Grounded • IST</span>`;
+        return `<span class="route-tag">🌐 Verified Final-Score Search • IST</span>`;
       }
 
       function renderMediaCardHtml(media) {
@@ -2509,11 +2509,11 @@
           chatContainer.innerHTML = `
             <div class="empty-state">
               <h1>Welcome${welcomeName} to Nexus AI</h1>
-              <p>Pure Native Google Search Grounding on All Models • Zero-URL Live Real Web on Ultra • Always-IST Schedules.</p>
+              <p>Verified Final-Result Google Search Grounding on All Models • Zero-URL Live Real Web on Ultra • Always-IST Schedules.</p>
               <div class="starter-grid">
-                <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and upcoming match schedule in IST.">
-                  <strong>🏏 Live Cricket &amp; IST Schedule</strong>
-                  <span>Pure native Google Search grounding + IST</span>
+                <div class="starter-card" data-mode="web" data-prompt="Show today's live cricket scores and final match results in IST.">
+                  <strong>🏏 Live &amp; Final Cricket Scores</strong>
+                  <span>Verifies final results vs active matches + IST</span>
                 </div>
                 <div class="starter-card" data-mode="liveweb" data-prompt="Go to Spotify and play Kesariya from Brahmastra">
                   <strong>🌍 Live Web: Play Kesariya</strong>
@@ -2695,7 +2695,7 @@
         if (effectiveMode === "liveweb") {
           liveWebUrlInput.value = cleanPrompt;
           if (directUrl) loadIntoLiveWebStage(directUrl, cleanPrompt);
-          // Use Nexus Ultra (Hydrogen) for Live Real Web search grounding
+          // Always use Nexus Ultra (Hydrogen) for Live Real Web search grounding
           targetModel = "gemini-4-hydrogen";
           targetLabel = "Nexus Ultra (Hydrogen)";
         }
@@ -2715,7 +2715,7 @@
 
         const assistantDiv = appendMessageDOM(
           "assistant",
-          "⚡ Searching Google...",
+          "⚡ Verifying latest results...",
           targetLabel,
           "",
           session.messages.length,
@@ -2736,7 +2736,7 @@
           routeType === "VIDEO" ? "Generating AI video" :
           routeType === "VISION" ? "Analyzing attached media" :
           routeType === "URL_READ" ? `Reading ${directUrl}` :
-          `Searching Google with ${targetLabel} (IST)`;
+          `Verifying latest & final results with ${targetLabel} (IST)`;
 
         const timerInterval = setInterval(() => {
           const sec = ((performance.now() - startTime) / 1000).toFixed(1);
@@ -2844,7 +2844,7 @@
           }
 
           // ======================================================
-          // PURE NATIVE GOOGLE SEARCH GROUNDING ON ALL MODELS (NO FALLBACKS)
+          // PURE NATIVE GOOGLE SEARCH GROUNDING + FINAL-RESULT CHECK ON ALL MODELS
           // ======================================================
           const nowIST = getISTNowString();
           const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
@@ -2874,7 +2874,7 @@
                   personaSelect.value === "fast" ? " Keep it concise (under 100 words)." :
                   personaSelect.value === "coder" ? " Output complete fenced code." :
                   personaSelect.value === "table" ? " Format as a Markdown table." : "";
-                textPart += `\n\nSearch Google for the latest verified information as of ${nowIST}. Convert all match/event times to IST and include clickable [Title](URL) links. Never mention Google or Gemini.${styleHint}`;
+                textPart += `\n\nSearch Google for the latest verified result as of ${nowIST}. IMPORTANT: Before marking any match or event as "Live", verify whether it has already ended ("won by", "all out", "stumps", "result", "abandoned") based on the final scorecard and current IST time (${nowIST}) so completed matches are placed in Completed Results with their final score. Convert all times to IST and include clickable [Title](URL) links. Never mention Google or Gemini.${styleHint}`;
               }
             }
 
