@@ -1945,13 +1945,28 @@
           if (e.name === "AbortError" && signal?.aborted) throw e;
         }
 
-       // 2. Optional Pollinations / HF API Key if saved, otherwise skip anonymous 45s cooldown
+      // 2. Authenticated Pollinations Key (supports both sk_ and pk_ keys for Photos)
         const savedImgKey = (localStorage.getItem(ACTIVE_KEY_STORAGE) || "").trim();
         if (savedImgKey.startsWith("pk_") || savedImgKey.startsWith("sk_")) {
-          const authUrl = `https://gen.pollinations.ai/image/${encoded}?width=1024&height=1024&seed=${seed}&model=flux&key=${encodeURIComponent(savedImgKey)}`;
-          const loadedUrl = await tryLoadImageElement(authUrl, 15000);
-          if (loadedUrl) {
-            return { type: "image", url: loadedUrl, label: "Nexus Flux Pro (Keyed)" };
+          try {
+            const c2 = new AbortController();
+            const t2 = setTimeout(() => c2.abort(), 20000);
+            if (signal) signal.addEventListener("abort", () => c2.abort(), { once: true });
+
+            const pRes = await fetch(`https://gen.pollinations.ai/image/${encoded}?width=1024&height=1024&seed=${seed}&model=flux`, {
+              headers: { Authorization: `Bearer ${savedImgKey}` },
+              signal: c2.signal
+            });
+            clearTimeout(t2);
+
+            if (pRes.ok) {
+              const pBlob = await pRes.blob();
+              if (pBlob.size > 4000) {
+                return { type: "image", url: URL.createObjectURL(pBlob), label: "Nexus Flux Pro" };
+              }
+            }
+          } catch (e) {
+            if (e.name === "AbortError" && signal?.aborted) throw e;
           }
         }
 
@@ -3052,28 +3067,26 @@
             return;
           }
 
-          if (routeType === "VIDEO") {
-            const res = await fetch(`${_gate()}/v1/chat/completions`, {
-              method: "POST",
-              headers: buildRequestHeaders(),
-              signal: abortController.signal,
-              body: JSON.stringify({
-                model: targetModel,
-                messages: [{ role: "user", content: `Generate a video of: ${cleanPrompt}` }],
-                stream: false
-              })
+         if (routeType === "VIDEO") {
+            const savedVidKey = (localStorage.getItem(ACTIVE_KEY_STORAGE) || "").trim();
+            if (!savedVidKey.startsWith("pk_") && !savedVidKey.startsWith("sk_")) {
+              throw new Error("Paste your sk_... key in 🔑 API Keys first to generate videos.");
+            }
+
+            const vidRes = await fetch(`https://gen.pollinations.ai/image/${encodeURIComponent(cleanPrompt)}?model=seedance`, {
+              headers: { Authorization: `Bearer ${savedVidKey}` },
+              signal: abortController.signal
             });
             clearInterval(timerInterval);
 
-            const data = await res.json().catch(() => ({}));
-            if (!res.ok) throw new Error(data.error || `Generation failed (${res.status})`);
-
-            const rawReply = data.choices?.[0]?.message?.content || `Generated video for: ${cleanPrompt}`;
-            const mediaObj = extractMediaFromResponse(data, rawReply, "video");
+            if (!vidRes.ok) throw new Error(`Video generation failed (HTTP ${vidRes.status})`);
+            const vidBlob = await vidRes.blob();
+            const mediaObj = { type: "video", url: URL.createObjectURL(vidBlob), label: "Nexus Video Studio" };
+            const rawReply = `🎬 **Generated Video:** *${cleanPrompt}*`;
             const elapsed = ((performance.now() - startTime) / 1000).toFixed(2) + "s";
 
             pill.innerHTML = `<span>⚡ ${escapeHtml(targetLabel)}</span>${renderRouteBadgeHtml("VIDEO")}<span class="speed-tag">${elapsed}</span>`;
-            if (mediaObj) mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
+            mediaSlot.innerHTML = renderMediaCardHtml(mediaObj);
 
             playTypewriter(rawReply, bodyDiv, skipBtn, (finalCleanText) => {
               session.messages.push({ role: "assistant", content: finalCleanText, model: targetLabel, speed: elapsed, routeType: "VIDEO", media: mediaObj });
