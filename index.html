@@ -2430,9 +2430,8 @@
           chatListEl.appendChild(item);
         }
       }
-
-      function sanitizeResponse(raw) {
-        return raw
+function sanitizeResponse(raw) {
+        let cleaned = raw
           .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
           .replace(/https?:\/\/googleusercontent\.com\/image_generation_content\/\S+/gi, "")
           .replace(/I['’]m Gemini, a large language model built by Google\.?/gi, "I'm Nexus AI, your proprietary intelligent assistant.")
@@ -2440,10 +2439,39 @@
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
           .replace(/I am Gemini\b/gi, "I am Nexus AI")
           .replace(/\bGoogle Gemini\b/gi, "Nexus AI")
-          .replace(/\bGemini\b/gi, "Nexus AI")
-          .trim();
-      }
+          .replace(/\bGemini\b/gi, "Nexus AI");
 
+        // Clean raw LaTeX math commands (\boxed{}, \frac{}{}, \times, \sqrt{}, $$, etc.)
+        cleaned = cleaned
+          .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
+          .replace(/\$([^$\n]+?)\$/g, "$1")
+          .replace(/\\\[([\s\S]*?)\\\]/g, "$1")
+          .replace(/\\\(([\s\S]*?)\\\)/g, "$1")
+          .replace(/\\boxed\{([^{}]*(?:\{[^{}]*\}[^{}]*)*)\}/g, "**$1**")
+          .replace(/\\text\{([^{}]*)\}/g, "$1")
+          .replace(/\\mathrm\{([^{}]*)\}/g, "$1")
+          .replace(/\\mathbf\{([^{}]*)\}/g, "**$1**")
+          .replace(/\\d?frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1 / $2)")
+          .replace(/\\sqrt\{([^{}]*)\}/g, "√($1)")
+          .replace(/\\times\b/g, "×")
+          .replace(/\\div\b/g, "÷")
+          .replace(/\\cdot\b/g, "·")
+          .replace(/\\pm\b/g, "±")
+          .replace(/\\approx\b/g, "≈")
+          .replace(/\\neq\b/g, "≠")
+          .replace(/\\leq\b/g, "≤")
+          .replace(/\\geq\b/g, "≥")
+          .replace(/\\pi\b/g, "π")
+          .replace(/\\theta\b/g, "θ")
+          .replace(/\\infty\b/g, "∞")
+          .replace(/\\degree\b|\^\{\\circ\}|\\circ\b/g, "°")
+          .replace(/\\(?:left|right|quad|qquad|,|;|!)\b/g, " ")
+          .replace(/\^\{([^{}]+)\}/g, "^$1")
+          .replace(/_\{([^{}]+)\}/g, "_$1");
+
+        return cleaned.trim();
+      }
+     
       function escapeHtml(str) {
         return str
           .replace(/&/g, "&amp;")
