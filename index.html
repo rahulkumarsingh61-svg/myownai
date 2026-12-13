@@ -1945,23 +1945,13 @@
           if (e.name === "AbortError" && signal?.aborted) throw e;
         }
 
-        // 2. Direct <img> element load (bypasses CORS fetch restrictions)
-        const directCandidates = [
-          {
-            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed}&nologo=true&model=flux`,
-            label: "Nexus Flux Studio"
-          },
-          {
-            url: `https://image.pollinations.ai/prompt/${encoded}?width=1024&height=1024&seed=${seed + 1}&nologo=true&model=turbo`,
-            label: "Nexus Turbo Vision"
-          }
-        ];
-
-        for (const item of directCandidates) {
-          if (signal?.aborted) throw new DOMException("Aborted", "AbortError");
-          const loadedUrl = await tryLoadImageElement(item.url, 15000);
+       // 2. Optional Pollinations / HF API Key if saved, otherwise skip anonymous 45s cooldown
+        const savedImgKey = (localStorage.getItem(ACTIVE_KEY_STORAGE) || "").trim();
+        if (savedImgKey.startsWith("pk_") || savedImgKey.startsWith("sk_")) {
+          const authUrl = `https://gen.pollinations.ai/image/${encoded}?width=1024&height=1024&seed=${seed}&model=flux&key=${encodeURIComponent(savedImgKey)}`;
+          const loadedUrl = await tryLoadImageElement(authUrl, 15000);
           if (loadedUrl) {
-            return { type: "image", url: loadedUrl, label: item.label };
+            return { type: "image", url: loadedUrl, label: "Nexus Flux Pro (Keyed)" };
           }
         }
 
