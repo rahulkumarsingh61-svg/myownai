@@ -3148,9 +3148,8 @@ function sanitizeResponse(raw) {
                 .join("");
               if (fileTexts) textPart += fileTexts;
             }
-            if (m.role === "user" && idx === recentHistory.length - 1) {
+           if (m.role === "user" && idx === recentHistory.length - 1) {
               textPart = `${textPart}\n\nSTRICT INSTRUCTION: Answer ONLY the user's latest question/request above. Use earlier messages in this chat ONLY if the user refers to them or asks about prior context—never re-answer earlier unrelated topics or add unrequested cricket/sports tables.`;
-            }
               if (sameOriginText) textPart += sameOriginText;
               if (routeType === "LIVE_WEB" && !directUrl) {
                 textPart += `\n\nPerform deep Google Search grounding now and output the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a brief summary. Never mention Google or Gemini.`;
