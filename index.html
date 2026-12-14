@@ -2441,8 +2441,10 @@
       }
 function sanitizeResponse(raw) {
         let cleaned = raw
-          .replace(/https?:\/\/googleusercontent\.com\/lmdx_content\/\S+/gi, "")
-          .replace(/https?:\/\/googleusercontent\.com\/image_generation_content\/\S+/gi, "")
+          // Convert [Label](http://googleusercontent.com/...) into plain Label so no broken internal link remains
+          .replace(/\[([^\]]+)\]\(https?:\/\/(?:[\w-]+\.)?googleusercontent\.com[^\s)]*\)/gi, "$1")
+          // Strip any bare http:// or https:// googleusercontent.com URLs (lmdx_content, youtube_content, search, etc.)
+          .replace(/https?:\/\/(?:[\w-]+\.)?googleusercontent\.com\S*/gi, "")
           .replace(/I['’]m Gemini, a large language model built by Google\.?/gi, "I'm Nexus AI, your proprietary intelligent assistant.")
           .replace(/I am Gemini, a large language model built by Google\.?/gi, "I am Nexus AI, your proprietary intelligent assistant.")
           .replace(/I['’]m Gemini\b/gi, "I'm Nexus AI")
