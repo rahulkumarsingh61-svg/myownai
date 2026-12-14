@@ -3174,9 +3174,10 @@ function sanitizeResponse(raw) {
               } else {
                 textPart += `\n\nPerform deep Google Search grounding now for ${isSpotifyReq ? "Spotify (site:open.spotify.com)" : isYoutubeReq ? "YouTube (site:youtube.com)" : "YouTube or Spotify"} and output the single best direct URL (https://open.spotify.com/track/... or https://www.youtube.com/watch?v=...) on its own line so it auto-plays immediately, followed by a brief 1-sentence summary. Never mention Google or Gemini.`;
               }
+             textPart += `\n\nIf this question requires live or current facts as of ${nowIST}, use Google Search grounding, convert any times to IST, avoid <br> tags inside Markdown tables, and include ONLY real public [Title](URL) links (NEVER output googleusercontent.com URLs or internal proxy links). If this is a pure math, coding, or general knowledge question, answer it directly without adding unrequested search tables. Write math in plain text or Markdown bold only (no LaTeX or \\boxed). Never mention Google or Gemini.${styleHint}`;
               } else if (!hasMediaAtts) {
                 const styleHint = personaSelect.value === "fast" ? " Keep it concise (under 100 words)." : personaSelect.value === "coder" ? " Output complete fenced code." : personaSelect.value === "table" ? " Format as a Markdown table." : "";
-                textPart += `\n\nIf this question requires live or current facts as of ${nowIST}, use Google Search grounding, convert any times to IST, avoid <br> tags inside Markdown tables, and include clickable [Title](URL) links. If this is a pure math, coding, or general knowledge question, answer it directly without adding unrequested search tables. Write math in plain text or Markdown bold only (no LaTeX or \\boxed). Never mention Google or Gemini.${styleHint}`;
+              oding, or general knowledge question, answer it directly without adding unrequested search tables. Write math in plain text or Markdown bold only (no LaTeX or \\boxed). Never mention Google or Gemini.${styleHint}`;
               }
             }
             const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
