@@ -3134,16 +3134,12 @@ function sanitizeResponse(raw) {
           const nowIST = getISTNowString();
           const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
 
-         // Only carry forward previous context on explicit follow-up pronouns
-          const prevUserMsgs = session.messages.slice(0, lastUserIdx).filter(m => m.role === "user");
-          const prevContextTopic = prevUserMsgs.length > 0 ? prevUserMsgs[prevUserMsgs.length - 1].content : "";
-          const isExplicitFollowUp = prevContextTopic && /\b(it|its|that|those|these|this|them|they|he|she|his|her|their|more details|explain further|continue|second innings|2nd innings|next match)\b/i.test(cleanPrompt);
-
-          const recentHistory = isExplicitFollowUp ? session.messages.slice(-3) : session.messages.slice(-1);
+        // Keep full recent chat history for memory, while instructing the AI to answer ONLY the current prompt
+          const recentHistory = session.messages.slice(-12);
           const payloadMessages = recentHistory.map((m, idx) => {
             let textPart = m.content || "";
-            if (m.role === "assistant" && textPart.length > 450) {
-              textPart = textPart.slice(0, 450) + "...";
+            if (m.role === "assistant" && textPart.length > 600) {
+              textPart = textPart.slice(0, 600) + "...";
             }
             if (m.attachments && m.attachments.length > 0) {
               const fileTexts = m.attachments
@@ -3153,11 +3149,8 @@ function sanitizeResponse(raw) {
               if (fileTexts) textPart += fileTexts;
             }
             if (m.role === "user" && idx === recentHistory.length - 1) {
-              if (isExplicitFollowUp) {
-                textPart = `Previous topic: "${prevContextTopic}"\nFollow-up question: ${textPart}\n\nSTRICT RULE: Answer ONLY the follow-up question above. Do NOT repeat unrelated topics from earlier in the chat.`;
-              } else {
-                textPart = `${textPart}\n\nSTRICT RULE: Answer ONLY this exact question/topic above. Ignore all earlier unrelated topics in this conversation. Do NOT add live cricket scores, sports tables, or extra sections unless specifically asked in this question.`;
-              }
+              textPart = `${textPart}\n\nSTRICT INSTRUCTION: Answer ONLY the user's latest question/request above. Use earlier messages in this chat ONLY if the user refers to them or asks about prior context—never re-answer earlier unrelated topics or add unrequested cricket/sports tables.`;
+            }
               if (sameOriginText) textPart += sameOriginText;
               if (routeType === "LIVE_WEB" && !directUrl) {
                 textPart += `\n\nPerform deep Google Search grounding now and output the exact direct https://open.spotify.com/... or https://www.youtube.com/watch?v=... URL on its own line, followed by a brief summary. Never mention Google or Gemini.`;
