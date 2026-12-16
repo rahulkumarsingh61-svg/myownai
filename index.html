@@ -3143,20 +3143,36 @@ function sanitizeResponse(raw) {
           const sameOriginText = (routeType === "URL_READ" || routeType === "LIVE_WEB") && directUrl ? inspectSameOriginUrl(directUrl) : "";
 
         // Keep full recent chat history for memory, while instructing the AI to answer ONLY the current prompt
-          const recentHistory = session.messages.slice(-12);
+         const recentHistory = session.messages.slice(-12);
+          const lastUserMsgObj = [...recentHistory].reverse().find(m => m.role === "user");
+          const hasMediaAtts = !!(lastUserMsgObj && lastUserMsgObj.attachments && lastUserMsgObj.attachments.some(a =>
+            (a.type === "image" || a.type === "video" || (a.mimeType && (a.mimeType.startsWith("image/") || a.mimeType.startsWith("video/")))) && (a.dataUrl || a.url || a.base64)
+          ));
+
           const payloadMessages = recentHistory.map((m, idx) => {
             let textPart = m.content || "";
             if (m.role === "assistant" && textPart.length > 600) {
               textPart = textPart.slice(0, 600) + "...";
             }
-            if (m.attachments && m.attachments.length > 0) {
-              const fileTexts = m.attachments
-                .filter(a => a.type === "file" && a.textContent)
-                .map(a => `\n\n--- File: ${a.name} ---\n${a.textContent}`)
+
+            const atts = Array.isArray(m.attachments) ? m.attachments : [];
+            if (atts.length > 0) {
+              const fileTexts = atts
+                .filter(a => a.textContent || a.content)
+                .map(a => `\n\n--- Attached File: ${a.name || "file"} ---\n${a.textContent || a.content}`)
                 .join("");
               if (fileTexts) textPart += fileTexts;
+
+              const rawFiles = atts.filter(a => !(a.textContent || a.content) && a.type === "file" && (a.dataUrl || a.url));
+              if (rawFiles.length > 0 && idx === recentHistory.length - 1) {
+                textPart += `\n\n[User attached ${rawFiles.length} file(s): ${rawFiles.map(f => f.name).join(", ")}]`;
+              }
             }
-         if (m.role === "user" && idx === recentHistory.length - 1) {
+
+            if (m.role === "user" && idx === recentHistory.length - 1) {
+              if (!textPart.trim() && atts.length > 0) {
+                textPart = "Analyze and describe the attached media/file(s) in detail.";
+              }
               textPart = `${textPart}\n\nSTRICT INSTRUCTION: Answer ONLY the user's latest question/request above. Use earlier messages in this chat ONLY if the user refers to them or asks about prior context—never re-answer earlier unrelated topics or add unrequested cricket/sports tables.`;
               if (sameOriginText) textPart += sameOriginText;
               if (routeType === "LIVE_WEB" && !directUrl) {
@@ -3174,14 +3190,18 @@ function sanitizeResponse(raw) {
                 }
               } else if (!hasMediaAtts) {
                 const styleHint = personaSelect.value === "fast" ? " Keep it concise (under 100 words)." : personaSelect.value === "coder" ? " Output complete fenced code." : personaSelect.value === "table" ? " Format as a Markdown table." : "";
-                textPart += `\n\nIf this question requires live or current facts as of ${nowIST}, use Google Search grounding, convert any times to IST, avoid <br> tags inside Markdown tables, and include ONLY real public [Title](URL) links (NEVER output googleusercontent.com URLs or internal proxy links). If this is a pure math, coding, or general knowledge question, answer it directly without adding unrequested search tables. Write math in plain text or Markdown bold only (no LaTeX or \\boxed). Never mention Google or Gemini.${styleHint}`;
+                textPart += `\n\nIf this question requires live or current facts as of ${nowIST}, use Google Search grounding, convert any times to IST, avoid <br> tags inside Markdown tables, and include ONLY real public [Title](URL) links (NEVER output googleusercontent.com URLs or internal proxy links). If this is a pure math, coding, or general knowledge question, answer it directly without adding unrequested search tables. Write math in plain text or Markdown bold only (no LaTeX or boxed commands). Never mention Google or Gemini.${styleHint}`;
               }
             }
-            const mediaAtts = (m.attachments || []).filter(a => (a.type === "image" || a.type === "video") && a.dataUrl);
+
+            const mediaAtts = atts.filter(a =>
+              (a.type === "image" || a.type === "video" || (a.mimeType && (a.mimeType.startsWith("image/") || a.mimeType.startsWith("video/")))) && (a.dataUrl || a.url || a.base64)
+            );
             if (mediaAtts.length > 0) {
               const parts = [{ type: "text", text: textPart }];
               for (const att of mediaAtts) {
-                parts.push({ type: "image_url", image_url: { url: att.dataUrl } });
+                const mediaSrc = att.dataUrl || att.url || att.base64;
+                parts.push({ type: "image_url", image_url: { url: mediaSrc } });
               }
               return { role: m.role, content: parts };
             }
